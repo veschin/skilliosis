@@ -34,6 +34,14 @@ What makes a skill deterministic, where to plant it - global or per project - an
 </tr>
 </table>
 
+### [gherkin](skills/gherkin/)
+
+Use `gherkin` to turn agreed business rules into acceptance scenarios and ask concrete questions when the rules conflict or leave an outcome open.
+
+### [llm-docs](skills/llm-docs/)
+
+Use `llm-docs` to document a repository with claims you can check against a specific Git commit. The bundle includes templates, a repository scout, and an evidence validator.
+
 ## Install
 
 The installer detects the harnesses present on your machine and asks where
