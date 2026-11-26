@@ -1,0 +1,21 @@
+{
+  "title": "Orders - Containers",
+  "nodes": [
+    {"id": "customer", "type": "person", "name": "Customer"},
+    {"id": "orders", "type": "system_boundary", "name": "Orders System"},
+    {"id": "spa", "type": "container_browser", "name": "SPA", "tech": "React", "parent": "orders"},
+    {"id": "api", "type": "container", "name": "API App", "tech": "Spring Boot", "parent": "orders"},
+    {"id": "orders-svc", "type": "container_microservice", "name": "Orders Service", "tech": "Go", "parent": "orders"},
+    {"id": "orders-db", "type": "container_db", "name": "Orders DB", "tech": "PostgreSQL 16", "parent": "orders"},
+    {"id": "events", "type": "container_queue", "name": "Event Bus", "tech": "Kafka", "parent": "orders"},
+    {"id": "wms", "type": "external_system", "name": "Warehouse WMS"}
+  ],
+  "edges": [
+    {"source": "customer", "target": "spa", "description": "Uses", "tech": "HTTPS"},
+    {"source": "spa", "target": "api", "description": "Calls API", "tech": "JSON, HTTPS"},
+    {"source": "api", "target": "orders-svc", "description": "Dispatches", "tech": "gRPC"},
+    {"source": "orders-svc", "target": "orders-db", "description": "Reads/writes", "tech": "SQL"},
+    {"source": "orders-svc", "target": "events", "description": "Publishes events"},
+    {"source": "events", "target": "wms", "description": "Streams fulfilment", "tech": "Kafka"}
+  ]
+}

@@ -1,0 +1,167 @@
+% ── Bundled preamble for org-md-docx-pdf ──────────────────────────────────
+% Battle-tested for Russian-language org->PDF via xelatex.
+% Language/font setup is handled by pandoc's LaTeX template (-V lang=ru, -V mainfont=...).
+% This preamble only adds styling on top.
+
+\usepackage{fvextra}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{mdframed}
+\usepackage{enumitem}
+\usepackage{etoolbox}
+
+% ── Compact lists ──────────────────────────────────────────────────────────
+% Pandoc generates \\ after each \item in org-mode lists, causing huge spacing.
+% We neutralize \\ inside list environments and force compact spacing.
+\setlist{noitemsep, topsep=2pt, partopsep=0pt, parsep=0pt}
+\renewcommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}}
+\AtBeginEnvironment{itemize}{\let\\\relax\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}}
+\AtBeginEnvironment{enumerate}{\let\\\relax\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}}
+
+% ── Section formatting ─────────────────────────────────────────────────────
+\titleformat{\section}{\fontsize{12pt}{14pt}\selectfont\bfseries\raggedright}{}{0em}{}
+\titleformat{\subsection}{\fontsize{11pt}{13pt}\selectfont\bfseries\raggedright}{}{0em}{}
+\titleformat{\subsubsection}{\fontsize{10pt}{12pt}\selectfont\bfseries\raggedright}{}{0em}{}
+%  {left}{before}{after} — generous spacing so sections breathe
+\titlespacing*{\section}{0pt}{2.5em}{1.0em}
+\titlespacing*{\subsection}{0pt}{1.8em}{0.7em}
+\titlespacing*{\subsubsection}{0pt}{1.2em}{0.5em}
+
+% ── Word spacing ───────────────────────────────────────────────────────────
+% Default inter-word glue from the font can feel cramped at 10pt.
+% Slightly wider: normal space ~0.33em, stretch to 0.18em, shrink to 0.08em.
+\spaceskip=0.33em plus 0.18em minus 0.08em
+
+% ── Prevent orphan headings at page bottom ─────────────────────────────────
+\usepackage{needspace}
+\AtBeginDocument{
+  \let\origsection\section
+  \let\origsubsection\subsection
+  \let\origsubsubsection\subsubsection
+}
+\AddToHook{cmd/section/before}{\needspace{4\baselineskip}}
+\AddToHook{cmd/subsection/before}{\needspace{3\baselineskip}}
+\AddToHook{cmd/subsubsection/before}{\needspace{2\baselineskip}}
+
+% ── Inline code (=verbatim= in org) ────────────────────────────────────────
+\definecolor{inlinecode}{HTML}{1A5276}
+\let\oldtexttt\texttt
+\renewcommand{\texttt}[1]{{\color{inlinecode}\oldtexttt{#1}}}
+
+% ── Blockquote styling ─────────────────────────────────────────────────────
+\definecolor{quoteframe}{HTML}{CCCCCC}
+\definecolor{quotebg}{HTML}{F8F8F8}
+\renewenvironment{quote}{
+  \par\vspace{12pt}
+  \begin{mdframed}[
+    linewidth=2pt,
+    linecolor=quoteframe,
+    backgroundcolor=quotebg,
+    leftline=true,
+    rightline=false,
+    topline=false,
+    bottomline=false,
+    innerleftmargin=20pt,
+    innerrightmargin=12pt,
+    innertopmargin=10pt,
+    innerbottommargin=10pt,
+    skipabove=14pt,
+    skipbelow=6pt,
+  ]
+  \small
+  \setlength{\parskip}{0.3em}
+}{
+  \end{mdframed}
+}
+
+% ── Code block background (markdown: pandoc wraps in Shaded) ──────────────
+% org-mode uses Highlighting directly; markdown wraps in Shaded -> Highlighting.
+% We make Shaded visually distinct with a left border and light background,
+% matching the quote styling but more subtle (code, not prose).
+\definecolor{codeframe}{HTML}{DDDDDD}
+\definecolor{codebg}{HTML}{F5F5F5}
+% Pandoc omits Shaded when the document has no highlighted code.
+\ProvideDocumentEnvironment{Shaded}{}{}{}
+\renewenvironment{Shaded}{
+  \par\vspace{8pt}
+  \begin{mdframed}[
+    linewidth=1pt,
+    linecolor=codeframe,
+    backgroundcolor=codebg,
+    leftline=true,
+    rightline=false,
+    topline=false,
+    bottomline=false,
+    innerleftmargin=12pt,
+    innerrightmargin=8pt,
+    innertopmargin=6pt,
+    innerbottommargin=6pt,
+    skipabove=8pt,
+    skipbelow=4pt,
+  ]
+}{
+  \end{mdframed}
+}
+
+% ── Code block rendering ───────────────────────────────────────────────────
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{
+breaklines,
+breakanywhere,
+breaknonspaceingroup,
+commandchars=\\\{\},
+fontsize=\scriptsize,
+breaksymbol={},
+breakanywheresymbolpre={},
+frame=leftline,
+framerule=0.8pt,
+rulecolor=\color{gray!40},
+fillcolor=\color{gray!4},
+xleftmargin=4pt,
+xrightmargin=0pt,
+}
+
+\fvset{
+breaklines=true,
+breakanywhere=true,
+breaknonspaceingroup=true,
+breaksymbol={},
+breakanywheresymbolpre={},
+}
+
+% ── Syntax highlighting colors ─────────────────────────────────────────────
+% Pandoc defines \KeywordTok etc. for org files; for md files it uses a
+% different mechanism and these commands don't exist. \providecommand stubs
+% make them no-ops for md, then \renewcommand overrides for org (and is a
+% no-op for md where \providecommand won).
+\providecommand{\KeywordTok}[1]{#1}
+\providecommand{\DataTypeTok}[1]{#1}
+\providecommand{\DecValTok}[1]{#1}
+\providecommand{\CommentTok}[1]{#1}
+\providecommand{\StringTok}[1]{#1}
+\providecommand{\BuiltInTok}[1]{#1}
+\providecommand{\OperatorTok}[1]{#1}
+\providecommand{\FunctionTok}[1]{#1}
+\renewcommand{\KeywordTok}[1]{\textcolor[HTML]{7B2C8B}{\textbf{#1}}}
+\renewcommand{\DataTypeTok}[1]{\textcolor[HTML]{2E7D32}{#1}}
+\renewcommand{\DecValTok}[1]{\textcolor[HTML]{1565C0}{#1}}
+\renewcommand{\CommentTok}[1]{\textcolor[HTML]{6A737D}{\textit{#1}}}
+\renewcommand{\StringTok}[1]{\textcolor[HTML]{C62828}{#1}}
+\renewcommand{\BuiltInTok}[1]{\textcolor[HTML]{2E7D32}{\textbf{#1}}}
+\renewcommand{\OperatorTok}[1]{\textcolor[HTML]{D81B60}{#1}}
+\renewcommand{\FunctionTok}[1]{\textcolor[HTML]{0D47A1}{#1}}
+
+% ── Title page ─────────────────────────────────────────────────────────────
+\makeatletter
+\renewcommand{\maketitle}{
+  \begin{titlepage}
+    \centering
+    \vspace*{3cm}
+    {\Huge\bfseries \@title \par}
+    \vspace{1.5cm}
+    {\Large \@author \par}
+    \vspace{1cm}
+    {\large \@date \par}
+    \vfill
+  \end{titlepage}
+}
+\makeatother

@@ -1,0 +1,22 @@
+{
+  "title": "Orders - Components (API App)",
+  "nodes": [
+    {"id": "customer", "type": "person", "name": "Customer"},
+    {"id": "orders", "type": "system_boundary", "name": "Orders System"},
+    {"id": "spa", "type": "container", "name": "SPA", "tech": "React", "parent": "orders"},
+    {"id": "api", "type": "container_boundary", "name": "API App", "parent": "orders"},
+    {"id": "ctrl", "type": "component", "name": "Orders Controller", "tech": "Spring MVC", "parent": "api"},
+    {"id": "svc", "type": "component", "name": "Orders Service", "tech": "Spring Service", "parent": "api"},
+    {"id": "repo", "type": "component", "name": "Orders Repository", "tech": "Spring Data", "parent": "api"},
+    {"id": "auth", "type": "component", "name": "Auth Facade", "tech": "Spring Security", "parent": "api"},
+    {"id": "identity", "type": "external_system", "name": "Identity Provider"}
+  ],
+  "edges": [
+    {"source": "spa", "target": "ctrl", "description": "Calls API", "tech": "JSON, HTTPS"},
+    {"source": "ctrl", "target": "svc", "description": "Delegates"},
+    {"source": "svc", "target": "repo", "description": "Uses", "tech": "JPA"},
+    {"source": "ctrl", "target": "auth", "description": "Verifies token"},
+    {"source": "auth", "target": "identity", "description": "Validates", "tech": "OIDC"},
+    {"source": "customer", "target": "spa", "description": "Uses", "tech": "HTTPS"}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Orders - System Context",
+  "subtitle": "Scope: order taking and fulfilment",
+  "legend": true,
+  "nodes": [
+    {"id": "customer", "type": "person", "name": "Customer", "description": "Places and tracks orders"},
+    {"id": "orders", "type": "system", "name": "Orders System", "description": "Takes and fulfils orders"},
+    {"id": "wms", "type": "external_system", "name": "Warehouse WMS", "description": "Physical fulfilment"},
+    {"id": "support", "type": "external_person", "name": "Support Agent", "description": "Resolves order issues"}
+  ],
+  "edges": [
+    {"source": "customer", "target": "orders", "description": "Places orders", "tech": "HTTPS", "arrow": false},
+    {"source": "orders", "target": "wms", "description": "Sends fulfilment requests", "tech": "REST", "arrow": false},
+    {"source": "support", "target": "orders", "description": "Looks up orders", "arrow": false}
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Demo - Connections",
+  "subtitle": "Edges on the semantic placement: users top, DBs bottom, externals at the edges",
+  "legend": true,
+  "nodes": [
+    {"id": "auditor", "type": "external_person", "name": "Auditor", "row": 0},
+    {"id": "system", "type": "system_boundary", "name": "Example Platform", "row": 1},
+    {"id": "sub-a", "type": "container_boundary", "name": "Subsystem A", "parent": "system", "row": 0},
+    {"id": "sub-b", "type": "container_boundary", "name": "Subsystem B", "parent": "system", "row": 0},
+    {"id": "sub-c", "type": "container_boundary", "name": "Subsystem C", "parent": "system", "row": 0},
+    {"id": "a-api", "type": "container", "name": "Orders API", "tech": "Java, Spring Boot", "parent": "sub-a"},
+    {"id": "a-web", "type": "container_browser", "name": "Orders Web", "tech": "JavaScript, React", "parent": "sub-a"},
+    {"id": "b-api", "type": "container", "name": "Billing API", "tech": "Java, Spring Boot", "parent": "sub-b"},
+    {"id": "b-web", "type": "container_browser", "name": "Billing Web", "tech": "JavaScript, React", "parent": "sub-b"},
+    {"id": "c-api", "type": "container", "name": "Reports API", "tech": "Java, Spring Boot", "parent": "sub-c"},
+    {"id": "c-web", "type": "container_browser", "name": "Reports Web", "tech": "JavaScript, React", "parent": "sub-c"},
+    {"id": "kafka", "type": "container_queue", "name": "Event Bus", "tech": "Kafka", "parent": "system", "row": 1},
+    {"id": "pg", "type": "container_db", "name": "Primary DB", "tech": "PostgreSQL", "parent": "system", "row": 2},
+    {"id": "ch", "type": "container_db", "name": "Analytics DB", "tech": "ClickHouse", "parent": "system", "row": 2},
+    {"id": "minio", "type": "container_db", "name": "File Storage", "tech": "MinIO", "parent": "system", "row": 2},
+    {"id": "crm", "type": "external_system", "name": "Customer CRM", "side": "left"},
+    {"id": "payment", "type": "external_system", "name": "Payment Gateway", "side": "right"}
+  ],
+  "edges": [
+    {"source": "a-web", "target": "a-api", "description": "Calls", "tech": "HTTPS"},
+    {"source": "b-web", "target": "b-api", "description": "Calls", "tech": "HTTPS"},
+    {"source": "c-web", "target": "c-api", "description": "Calls", "tech": "HTTPS"},
+    {"source": "a-api", "target": "kafka", "description": "Publishes", "tech": "Kafka"},
+    {"source": "b-api", "target": "kafka", "description": "Publishes", "tech": "Kafka"},
+    {"source": "c-api", "target": "kafka", "description": "Publishes", "tech": "Kafka"},
+    {"source": "a-api", "target": "ch", "description": "Analytics", "tech": "HTTP"},
+    {"source": "b-api", "target": "pg", "description": "CRUD", "tech": "SQL"},
+    {"source": "c-api", "target": "minio", "description": "Files", "tech": "S3"},
+    {"source": "c-web", "target": "payment", "description": "Pays", "tech": "HTTPS"},
+    {"source": "crm", "target": "b-api", "description": "Syncs", "tech": "HTTPS"}
+  ]
+}
