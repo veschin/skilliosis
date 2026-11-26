@@ -4,46 +4,43 @@
 
 - [Install](#install)
 - [The agents](#the-agents)
-  - [Base](#base)
-  - [Analytics](#analytics)
-  - [Development](#development)
-  - [Research](#research)
+  - [Base](#base): [write-a-skill](#write-a-skill), [llm-docs](#llm-docs), [reflection](#reflection), [distill](#distill), [todo-planning](#todo-planning)
+  - [Analytics](#analytics): [architect-partner](#architect-partner), [calculator](#calculator), [data-architect](#data-architect), [gherkin](#gherkin), [autodrawio-v2](#autodrawio-v2)
+  - [Development](#development): [development](#development-work-orders), [code-guard](#code-guard), [issue-acceptance](#issue-acceptance), [issue-authoring](#issue-authoring), [org-md-docx-pdf](#org-md-docx-pdf), [skill-opensource](#skill-opensource)
+  - [Research](#research): [web-research-protocol](#web-research-protocol), [summarize-media](#summarize-media)
 
 ## Install
 
-The installer detects the harnesses present on your machine and asks where
-to put the skills. Point it at a folder yourself with `--dest` when you know
-better.
+Run the installer for your platform, then choose a detected harness.
 
-Linux, macOS:
+### Linux and macOS
 
 ```sh
-curl -fsSL -o /tmp/skilliosis-install.sh https://raw.githubusercontent.com/veschin/skilliosis/main/install.sh
-bash /tmp/skilliosis-install.sh
+installer="$(mktemp)" &&
+  curl -fsSL https://raw.githubusercontent.com/veschin/skilliosis/main/install.sh -o "$installer" &&
+  bash "$installer"
 ```
 
-Windows (PowerShell 5.1+):
+### Windows
+
+Run this in PowerShell 5.1 or later:
 
 ```powershell
-Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/veschin/skilliosis/main/install.ps1" -OutFile "$env:TEMP\skilliosis-install.ps1"
-& "$env:TEMP\skilliosis-install.ps1"
+$installer = Join-Path $env:TEMP 'skilliosis-install.ps1'
+Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Uri 'https://raw.githubusercontent.com/veschin/skilliosis/main/install.ps1' -OutFile $installer
+& $installer
 ```
 
-No questions? Pick the destination folder yourself:
+### Installer options
 
-```sh
-bash /tmp/skilliosis-install.sh --dest ~/.claude/skills
-```
+Pass these options to `bash "$installer"` on Linux and macOS or `& $installer` on Windows:
 
-```powershell
-& "$env:TEMP\skilliosis-install.ps1" -Dest "$env:USERPROFILE\.claude\skills"
-```
-
-The other flags (PowerShell spellings in parentheses):
-
-- `--skill NAME` (`-Skill NAME`) - install a single skill, e.g. `--skill write-a-skill`
-- `-y` (`-Yes`) - install into every detected harness, no picker
-- `--list` (`-List`) - show what was detected, install nothing
+| Action | Linux and macOS | Windows |
+| --- | --- | --- |
+| List detected harnesses without installing | `--list` | `-List` |
+| Install to a specific folder without the picker | `--dest DIR` | `-Dest DIR` |
+| Install one top-level skill, such as `write-a-skill` | `--skill write-a-skill` | `-Skill write-a-skill` |
+| Install into every detected harness without the picker | `-y` | `-Yes` |
 
 > [!TIP]
 > One folder can feed several tools: `.claude/skills` serves Claude Code and
@@ -85,109 +82,150 @@ is a directory with a `SKILL.md` and any files it needs.
 
 ### Base
 
-<table>
-<tr>
-<td width="30%"><img src="images/write-a-skill.webp" alt="Skillogenesis" width="240"></td>
-<td><strong><a href="skills/write-a-skill/">write-a-skill</a></strong><br>
-Create, revise, or audit an OMP skill. A new skill is installed globally or in the project as a <code>SKILL.md</code>; an audit identifies which rules need revision. No bundled scripts.</td>
-</tr>
-<tr>
-<td><img src="images/llm-docs.webp" alt="Flash-cilla" width="240"></td>
-<td><strong><a href="skills/llm-docs/">llm-docs</a></strong><br>
-Document a repository or bring its documentation up to date after a code change. The result is a set of pages in <code>docs/llm/</code> and a <code>verify.json</code> manifest that ties claims to evidence at a Git revision.<br>
-<code>scout-repo.py</code> inventories the repository; <code>validate.sh</code>, <code>validate.py</code>, and <code>markdown.lua</code> check links and replay evidence; <code>symbols.py</code>, <code>symbols.cjs</code>, <code>symbols.rb</code>, and <code>lsp_symbols.py</code> extract code symbols; <code>run-limited.py</code> limits CPU and memory, <code>check-resource-scope.sh</code> checks that those limits can be applied, and <code>backfill-dates.sh</code> fills in missing document dates.</td>
-</tr>
-<tr>
-<td><img src="images/reflection.webp" alt="Reflectospira" width="240"></td>
-<td><strong><a href="skills/architect-partner/reflection/">reflection</a></strong><br>
-Review a work session for confirmed mistakes and conventions the owner approved. The result is a set of prevention notes and conventions in <code>AGENTS.md</code>, plus a shorter <code>QUOTES.md</code> once the removed material is recorded elsewhere. No scripts of its own.</td>
-</tr>
-<tr>
-<td><img src="images/distill.webp" alt="Distillospora" width="240"></td>
-<td><strong><a href="skills/distill/">distill</a></strong><br>
-Save research findings for later verification. The report records facts, measurements, and verbatim quotes with their sources, plus the commands needed to reproduce the findings. <code>check.sh</code> checks the required sections, source labels, and wording.</td>
-</tr>
-<tr>
-<td><img src="images/todo-planning.webp" alt="Plancton" width="240"></td>
-<td><strong><a href="skills/todo-planning/">todo-planning</a></strong><br>
-Turn a specification into a backlog a team can schedule and verify. Each task names an observable result, its source requirement, its prerequisites, and a check that can reject the wrong result. No bundled scripts.</td>
-</tr>
-</table>
+#### [write-a-skill](skills/write-a-skill/)
+
+<img src="images/write-a-skill.webp" alt="Skillogenesis" width="160">
+
+- **Purpose:** Create, revise, or audit an OMP skill.
+- **Result:** An installed `SKILL.md` for a new or revised skill, or a list of rules that need fixing after an audit.
+- **Scripts:** None.
+
+#### [llm-docs](skills/llm-docs/)
+
+<img src="images/llm-docs.webp" alt="Flash-cilla" width="160">
+
+- **Purpose:** Document a repository or update its docs after a code change.
+- **Result:** Pages in `docs/llm/` and a `verify.json` manifest that ties claims to evidence at a Git revision.
+- **Scripts:** `scout-repo.py` inventories the repo; `validate.sh`, `validate.py`, and `markdown.lua` check links and replay evidence. `symbols.py`, `symbols.cjs`, `symbols.rb`, and `lsp_symbols.py` extract code symbols. `run-limited.py` limits CPU and memory, `check-resource-scope.sh` checks support for those limits, and `backfill-dates.sh` fills in missing document dates.
+
+#### [reflection](skills/architect-partner/reflection/)
+
+<img src="images/reflection.webp" alt="Reflectospira" width="160">
+
+- **Purpose:** Turn confirmed mistakes and owner-approved conventions from a work session into project rules.
+- **Result:** Prevention notes and conventions in `AGENTS.md`; `QUOTES.md` drops entries once their content is recorded elsewhere.
+- **Scripts:** None of its own.
+
+#### [distill](skills/distill/)
+
+<img src="images/distill.webp" alt="Distillospora" width="160">
+
+- **Purpose:** Preserve research facts without carrying over the author's opinions or recommendations.
+- **Result:** A report with measurements, verbatim quotes, source references, and reproduction commands.
+- **Scripts:** `check.sh` checks required sections, provenance labels, and wording.
+
+#### [todo-planning](skills/todo-planning/)
+
+<img src="images/todo-planning.webp" alt="Plancton" width="160">
+
+- **Purpose:** Break a specification into tasks that can be scheduled and checked.
+- **Result:** A backlog where each task names an observable outcome, its source requirement, prerequisites, and an acceptance check.
+- **Scripts:** None.
 
 ### Analytics
 
-<table>
-<tr>
-<td width="30%"><img src="images/architect-partner.webp" alt="Architectococcus" width="240"></td>
-<td><strong><a href="skills/architect-partner/">architect-partner</a></strong><br>
-Design a subsystem, storage layout, or data flow within an existing system. The main result is an agreed specification with decisions backed by verbatim user quotes and linked evidence. <code>guard.sh</code> checks protected artifacts, <code>quotes.sh</code> maintains the quote book, <code>ref.sh</code> maintains the SQLite claims graph, and <code>check-links.sh</code> checks links in older Markdown reference files.</td>
-</tr>
-<tr>
-<td><img src="images/calculator.webp" alt="Calculobacillus" width="240"></td>
-<td><strong><a href="skills/architect-partner/calculator/">calculator</a></strong><br>
-Size a system from agreed inputs and documented estimates. The result is an XLSX workbook with formulas and a written justification for the inputs. <code>create.py</code> builds the workbook, <code>check.py</code> evaluates formulas, <code>check_usage.py</code> finds unused inputs, and <code>unwind.py</code> prints the calculation tree for a result.</td>
-</tr>
-<tr>
-<td><img src="images/data-architect.webp" alt="Databacter" width="240"></td>
-<td><strong><a href="skills/architect-partner/data-architect/">data-architect</a></strong><br>
-Learn how databases, storage formats, and data pipelines work. The answer explains the constraint behind a design, works through an example, and names the cost of the approach. No bundled scripts.</td>
-</tr>
-<tr>
-<td><img src="images/gherkin.webp" alt="Gherkinella" width="240"></td>
-<td><strong><a href="skills/gherkin/">gherkin</a></strong><br>
-Turn agreed business rules into acceptance scenarios and find cases where two rules give different results. Settled behavior appears as English <code>Given</code>/<code>When</code>/<code>Then</code> scenarios; unresolved decisions appear as questions outside them. No bundled scripts.</td>
-</tr>
-<tr>
-<td><img src="images/autodrawio-v2.webp" alt="Drawioeba" width="240"></td>
-<td><strong><a href="skills/autodrawio-v2/">autodrawio-v2</a></strong><br>
-Build or inspect C4 architecture diagrams using draw.io's native shapes. <code>build_c4.py</code> turns a JSON specification into an editable <code>.drawio</code> file; <code>parse_c4.py</code> extracts JSON from an existing diagram. <code>open_c4.py</code> opens the diagram in Desktop or emits editor URLs, <code>route_links.py</code> routes connectors, and <code>fix_layout.py</code> adjusts container frames and connector attachments.</td>
-</tr>
-</table>
+#### [architect-partner](skills/architect-partner/)
+
+<img src="images/architect-partner.webp" alt="Architectococcus" width="160">
+
+- **Purpose:** Design a subsystem, storage layout, or data flow within an existing system.
+- **Result:** An agreed specification with decisions tied to verbatim user quotes and linked evidence.
+- **Scripts:** `guard.sh` checks protected artifacts; `quotes.sh` maintains the quote book; `ref.sh` maintains the SQLite claims graph; `check-links.sh` checks links in older Markdown reference files.
+
+#### [calculator](skills/architect-partner/calculator/)
+
+<img src="images/calculator.webp" alt="Calculobacillus" width="160">
+
+- **Purpose:** Size a system using agreed inputs and documented estimates.
+- **Result:** An XLSX workbook with formulas and a written justification for the inputs.
+- **Scripts:** `create.py` builds the workbook; `check.py` evaluates formulas; `check_usage.py` flags unused inputs; `unwind.py` prints a result's calculation tree.
+
+#### [data-architect](skills/architect-partner/data-architect/)
+
+<img src="images/data-architect.webp" alt="Databacter" width="160">
+
+- **Purpose:** Explain how databases, storage formats, and data pipelines work.
+- **Result:** A plain-language explanation with a concrete example and the tradeoff behind the design.
+- **Scripts:** None.
+
+#### [gherkin](skills/gherkin/)
+
+<img src="images/gherkin.webp" alt="Gherkinella" width="160">
+
+- **Purpose:** Turn business rules into acceptance scenarios and expose conflicts before implementation.
+- **Result:** English `Given`/`When`/`Then` scenarios for agreed behavior, with open decisions written as separate questions.
+- **Scripts:** None.
+
+#### [autodrawio-v2](skills/autodrawio-v2/)
+
+<img src="images/autodrawio-v2.webp" alt="Drawioeba" width="160">
+
+- **Purpose:** Build or inspect C4 diagrams that use draw.io's native shapes.
+- **Result:** An editable `.drawio` diagram built from JSON, or JSON extracted from an existing diagram.
+- **Scripts:** `build_c4.py` builds diagrams; `parse_c4.py` extracts their contents; `open_c4.py` opens Desktop or emits editor URLs; `route_links.py` routes connectors; `fix_layout.py` adjusts container frames and connector attachments.
 
 ### Development
 
-<table>
-<tr>
-<td width="30%"><img src="images/development.webp" alt="Gearococcus" width="240"></td>
-<td><strong><a href="skills/architect-partner/development/">development</a></strong><br>
-Delegate research, implementation, experiments, or benchmarks with a fixed scope. The work order names the required artifact, where it goes, and how to verify it. The worker returns that artifact or a refusal report that explains what is missing. No scripts of its own.</td>
-</tr>
-<tr>
-<td><img src="images/code-guard.webp" alt="Guardococcus" width="240"></td>
-<td><strong><a href="skills/code-guard/">code-guard</a></strong><br>
-Check changed Python, shell, Go, Rust, JavaScript, and TypeScript files. <code>guard.py</code> runs the available tools and reports lint and formatting findings as text or JSON; it can also apply supported fixes.</td>
-</tr>
-<tr>
-<td><img src="images/issue-acceptance-and-issue-authoring.webp" alt="Issuella" width="240"></td>
-<td><strong><a href="skills/issue-acceptance/">issue-acceptance</a></strong><br>
-Decide which parts of an existing issue justify a change. The review records each claim, its evidence, and the decision: accept, narrow, already satisfied, disagree, or unresolved. No bundled scripts.
-<br><br>
-<strong><a href="skills/issue-authoring/">issue-authoring</a></strong><br>
-Draft a tracker issue from observed behavior and write checks for the expected result. The draft includes reproduction steps and the observed and expected results when applicable. <code>create-issue.sh</code> produces a local JSON preview or, with approval, submits the issue to GitHub or GitLab.</td>
-</tr>
-<tr>
-<td><img src="images/org-md-docx-pdf.webp" alt="Formatella" width="240"></td>
-<td><strong><a href="skills/org-md-docx-pdf/">org-md-docx-pdf</a></strong><br>
-Export Markdown or Org documents as DOCX or PDF, including documents with Russian text. <code>convert-md-org.py</code> runs the Pandoc conversion; <code>scout-deps.sh</code> reports which conversion tools are installed.</td>
-</tr>
-<tr>
-<td><img src="images/skill-opensource.webp" alt="Openospora" width="240"></td>
-<td><strong><a href="skills/skill-opensource/">skill-opensource</a></strong><br>
-Prepare an OMP skill for sharing without editing the original. The result is a separate copy or ZIP archive with personal details and session history removed. <code>scan-personal.sh</code> reports possible personal markers as JSON.</td>
-</tr>
-</table>
+#### [development](skills/architect-partner/development/) work orders
+
+<img src="images/development.webp" alt="Gearococcus" width="160">
+
+- **Purpose:** Delegate research, implementation, experiments, or benchmarks within a fixed scope.
+- **Result:** A work order with the expected artifact, output location, and verification command. The worker returns the artifact or a refusal report.
+- **Scripts:** None of its own.
+
+#### [code-guard](skills/code-guard/)
+
+<img src="images/code-guard.webp" alt="Guardococcus" width="160">
+
+- **Purpose:** Check changed Python, shell, Go, Rust, JavaScript, and TypeScript files.
+- **Result:** A text or JSON report of lint and formatting findings, with supported fixes applied when requested.
+- **Scripts:** `guard.py` runs the available checks and fixes.
+
+<img src="images/issue-acceptance-and-issue-authoring.webp" alt="Issuella, shared by issue-acceptance and issue-authoring" width="160">
+
+#### [issue-acceptance](skills/issue-acceptance/)
+
+- **Purpose:** Decide which parts of an existing issue justify a change.
+- **Result:** A review that records each claim, its evidence, and whether to accept it, narrow it, reject it, or leave it open.
+- **Scripts:** None.
+
+#### [issue-authoring](skills/issue-authoring/)
+
+- **Purpose:** Draft a tracker issue from verifiable evidence.
+- **Result:** A title and body with reproduction steps where applicable, observed and expected results, and acceptance checks.
+- **Scripts:** `create-issue.sh` prints a local JSON preview or submits an approved issue to GitHub or GitLab.
+
+#### [org-md-docx-pdf](skills/org-md-docx-pdf/)
+
+<img src="images/org-md-docx-pdf.webp" alt="Formatella" width="160">
+
+- **Purpose:** Export Markdown or Org documents, including documents with Russian text.
+- **Result:** A DOCX or PDF file.
+- **Scripts:** `convert-md-org.py` runs the Pandoc conversion; `scout-deps.sh` reports which conversion tools are installed.
+
+#### [skill-opensource](skills/skill-opensource/)
+
+<img src="images/skill-opensource.webp" alt="Openospora" width="160">
+
+- **Purpose:** Prepare an OMP skill for sharing without editing the original.
+- **Result:** A separate directory or ZIP archive with personal details and session history removed.
+- **Scripts:** `scan-personal.sh` reports possible personal markers in JSON.
 
 ### Research
 
-<table>
-<tr>
-<td width="30%"><img src="images/web-research-protocol.webp" alt="Scoutella" width="240"></td>
-<td><strong><a href="skills/web-research-protocol/">web-research-protocol</a></strong><br>
-Investigate a question that needs multiple sources within a fixed search budget. Standard mode records claims and source quotes in <code>synthesis.md</code>; deep mode adds a <code>research.json</code> ledger. <code>scout-research-state.py</code> validates deep-mode artifacts, <code>scout-web-search-health.py</code> reports search-provider status, and <code>scout-searxng-health.sh</code> probes a SearXNG endpoint.</td>
-</tr>
-<tr>
-<td><img src="images/summarize-media.webp" alt="Recapella" width="240"></td>
-<td><strong><a href="skills/summarize-media/">summarize-media</a></strong><br>
-Summarize or critique a YouTube video, article, or pasted text. The result is a Markdown post with a source link, contents, a neutral summary in source order, and a separate critique. <code>scout-video.sh</code> checks video metadata and caption availability; <code>fetch-transcript.py</code> fetches captions and writes plain text and chunks.</td>
-</tr>
-</table>
+#### [web-research-protocol](skills/web-research-protocol/)
+
+<img src="images/web-research-protocol.webp" alt="Scoutella" width="160">
+
+- **Purpose:** Research a question that requires multiple sources without letting the search run indefinitely.
+- **Result:** A `synthesis.md` with claims and source quotes in standard mode, or a `research.json` evidence ledger in deep mode.
+- **Scripts:** `scout-research-state.py` validates deep-mode artifacts; `scout-web-search-health.py` reports search-provider status; `scout-searxng-health.sh` probes a SearXNG endpoint.
+
+#### [summarize-media](skills/summarize-media/)
+
+<img src="images/summarize-media.webp" alt="Recapella" width="160">
+
+- **Purpose:** Summarize or critique a YouTube video, article, or pasted text.
+- **Result:** A Markdown post with a source link, contents, a summary in source order, and a separate critique.
+- **Scripts:** `scout-video.sh` checks video metadata and caption availability; `fetch-transcript.py` fetches captions and writes plain text and chunks.
