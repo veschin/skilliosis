@@ -96,7 +96,18 @@ is a directory with a `SKILL.md` and any files it needs.
 
 - **Purpose:** Document a repository or update its docs after a code change.
 - **Result:** Pages in `docs/llm/` and a `verify.json` manifest that ties claims to evidence at a Git revision.
-- **Scripts:** `scout-repo.py` inventories the repo; `validate.sh`, `validate.py`, and `markdown.lua` check links and replay evidence. `symbols.py`, `symbols.cjs`, `symbols.rb`, and `lsp_symbols.py` extract code symbols. `run-limited.py` limits CPU and memory, `check-resource-scope.sh` checks support for those limits, and `backfill-dates.sh` fills in missing document dates.
+- **Scripts:**
+  - `scout-repo.py` inventories the repository.
+  - `validate.sh` launches the documentation validator.
+  - `validate.py` checks links and replays evidence.
+  - `markdown.lua` extracts Markdown structure for validation.
+  - `symbols.py` dispatches symbol extraction.
+  - `symbols.cjs` extracts JavaScript and TypeScript declarations.
+  - `symbols.rb` extracts Ruby declarations.
+  - `lsp_symbols.py` reads symbols from language servers.
+  - `run-limited.py` limits CPU and memory.
+  - `check-resource-scope.sh` checks support for those limits.
+  - `backfill-dates.sh` fills in missing document dates.
 
 #### [reflection](skills/architect-partner/reflection/)
 
@@ -112,7 +123,8 @@ is a directory with a `SKILL.md` and any files it needs.
 
 - **Purpose:** Preserve research facts without carrying over the author's opinions or recommendations.
 - **Result:** A report with measurements, verbatim quotes, source references, and reproduction commands.
-- **Scripts:** `check.sh` checks required sections, provenance labels, and wording.
+- **Scripts:**
+  - `check.sh` checks required sections, provenance labels, and wording.
 
 #### [todo-planning](skills/todo-planning/)
 
@@ -130,7 +142,11 @@ is a directory with a `SKILL.md` and any files it needs.
 
 - **Purpose:** Design a subsystem, storage layout, or data flow within an existing system.
 - **Result:** An agreed specification with decisions tied to verbatim user quotes and linked evidence.
-- **Scripts:** `guard.sh` checks protected artifacts; `quotes.sh` maintains the quote book; `ref.sh` maintains the SQLite claims graph; `check-links.sh` checks links in older Markdown reference files.
+- **Scripts:**
+  - `guard.sh` checks protected artifacts.
+  - `quotes.sh` maintains the quote book.
+  - `ref.sh` maintains the SQLite claims graph.
+  - `check-links.sh` checks links in older Markdown reference files.
 
 #### [calculator](skills/architect-partner/calculator/)
 
@@ -138,7 +154,11 @@ is a directory with a `SKILL.md` and any files it needs.
 
 - **Purpose:** Size a system using agreed inputs and documented estimates.
 - **Result:** An XLSX workbook with formulas and a written justification for the inputs.
-- **Scripts:** `create.py` builds the workbook; `check.py` evaluates formulas; `check_usage.py` flags unused inputs; `unwind.py` prints a result's calculation tree.
+- **Scripts:**
+  - `create.py` builds the workbook.
+  - `check.py` evaluates formulas.
+  - `check_usage.py` flags unused inputs.
+  - `unwind.py` prints a result's calculation tree.
 
 #### [data-architect](skills/architect-partner/data-architect/)
 
@@ -162,7 +182,12 @@ is a directory with a `SKILL.md` and any files it needs.
 
 - **Purpose:** Build or inspect C4 diagrams that use draw.io's native shapes.
 - **Result:** An editable `.drawio` diagram built from JSON, or JSON extracted from an existing diagram.
-- **Scripts:** `build_c4.py` builds diagrams; `parse_c4.py` extracts their contents; `open_c4.py` opens Desktop or emits editor URLs; `route_links.py` routes connectors; `fix_layout.py` adjusts container frames and connector attachments.
+- **Scripts:**
+  - `build_c4.py` builds diagrams.
+  - `parse_c4.py` extracts diagram contents.
+  - `open_c4.py` opens diagrams in draw.io Desktop or emits editor URLs.
+  - `route_links.py` routes connectors.
+  - `fix_layout.py` adjusts container frames and connector attachments.
 
 ### Development
 
@@ -180,7 +205,8 @@ is a directory with a `SKILL.md` and any files it needs.
 
 - **Purpose:** Check changed Python, shell, Go, Rust, JavaScript, and TypeScript files.
 - **Result:** A text or JSON report of lint and formatting findings, with supported fixes applied when requested.
-- **Scripts:** `guard.py` runs the available checks and fixes.
+- **Scripts:**
+  - `guard.py` runs the available checks and fixes.
 
 <img src="images/issue-acceptance-and-issue-authoring.webp" alt="Issuella, shared by issue-acceptance and issue-authoring" width="160">
 
@@ -194,7 +220,8 @@ is a directory with a `SKILL.md` and any files it needs.
 
 - **Purpose:** Draft a tracker issue from verifiable evidence.
 - **Result:** A title and body with reproduction steps where applicable, observed and expected results, and acceptance checks.
-- **Scripts:** `create-issue.sh` prints a local JSON preview or submits an approved issue to GitHub or GitLab.
+- **Scripts:**
+  - `create-issue.sh` prints a local JSON preview or submits an approved issue to GitHub or GitLab.
 
 #### [org-md-docx-pdf](skills/org-md-docx-pdf/)
 
@@ -202,7 +229,9 @@ is a directory with a `SKILL.md` and any files it needs.
 
 - **Purpose:** Export Markdown or Org documents, including documents with Russian text.
 - **Result:** A DOCX or PDF file.
-- **Scripts:** `convert-md-org.py` runs the Pandoc conversion; `scout-deps.sh` reports which conversion tools are installed.
+- **Scripts:**
+  - `convert-md-org.py` runs the Pandoc conversion.
+  - `scout-deps.sh` reports which conversion tools are installed.
 
 #### [skill-opensource](skills/skill-opensource/)
 
@@ -210,7 +239,8 @@ is a directory with a `SKILL.md` and any files it needs.
 
 - **Purpose:** Prepare an OMP skill for sharing without editing the original.
 - **Result:** A separate directory or ZIP archive with personal details and session history removed.
-- **Scripts:** `scan-personal.sh` reports possible personal markers in JSON.
+- **Scripts:**
+  - `scan-personal.sh` reports possible personal markers in JSON.
 
 ### Research
 
@@ -220,7 +250,10 @@ is a directory with a `SKILL.md` and any files it needs.
 
 - **Purpose:** Research a question that requires multiple sources without letting the search run indefinitely.
 - **Result:** A `synthesis.md` with claims and source quotes in standard mode, or a `research.json` evidence ledger in deep mode.
-- **Scripts:** `scout-research-state.py` validates deep-mode artifacts; `scout-web-search-health.py` reports search-provider status; `scout-searxng-health.sh` probes a SearXNG endpoint.
+- **Scripts:**
+  - `scout-research-state.py` validates deep-mode artifacts.
+  - `scout-web-search-health.py` reports search-provider status.
+  - `scout-searxng-health.sh` probes a SearXNG endpoint.
 
 #### [summarize-media](skills/summarize-media/)
 
@@ -228,4 +261,6 @@ is a directory with a `SKILL.md` and any files it needs.
 
 - **Purpose:** Summarize or critique a YouTube video, article, or pasted text.
 - **Result:** A Markdown post with a source link, contents, a summary in source order, and a separate critique.
-- **Scripts:** `scout-video.sh` checks video metadata and caption availability; `fetch-transcript.py` fetches captions and writes plain text and chunks.
+- **Scripts:**
+  - `scout-video.sh` checks video metadata and caption availability.
+  - `fetch-transcript.py` fetches captions and writes plain text and chunks.
