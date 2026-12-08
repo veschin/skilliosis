@@ -21,16 +21,16 @@ Use `met`, `not met`, `not assessed`, or `not applicable`. Mark a checkbox compl
 
 Keep the full checklist in the working record. Show the owner only a decision they need to make, a material finding that changes the plan, or a usable result.
 
-## 0. Select applicable guidance from MA
+## 0. Select applicable methodological guidance
 
 - [ ] Read the `evidence-based-research` skill.
-- [ ] Read MA `TZ.md` FR-11-FR-12 and FR-20-FR-25.
-- [ ] For each MA catalogue used, match its SHA-256 against `datasets/catalogue-lock.json`.
-- [ ] For each selected archetype, record its ID, pinned source locator, and the part of the request it covers.
-- [ ] For each uncovered part of the request, record `no_match` without removing the requirement. Use `unknown` only when the meaning or selection is unresolved.
-- [ ] If MA material is unavailable or fails integrity verification, record that fact and continue under this protocol without claiming to have applied that material.
+- [ ] Identify any methodological guidance supplied or required for this study. If none applies, use the checklist below.
+- [ ] For each additional guide used, verify the original and pin its version or digest.
+- [ ] For each method selected from additional guidance, record its source locator and the part of the study it covers.
+- [ ] Keep every requirement that existing guidance does not cover. Identify unresolved meaning or method choices separately.
+- [ ] If required guidance is unavailable or cannot be verified, record the gap. Continue with work that does not depend on it.
 
-For technical alternatives, read `dogfood/07-research-options/template.json`. Apply `alternative_discovery`, `eligibility_screen`, and `comparative_evaluation` according to their actual scope. Use `process_controls` for decision gates and `performance_report` for observed process metrics where applicable. MA examples inform the method; they are not results of the current study.
+Methodological examples can inform the design but do not count as results of the current study. Sections 3 and 4 define the checks for discovery, screening and comparison. Section 6 defines the checks for measurements and calculations.
 
 ## 1. A - Understand the request before choosing a method
 

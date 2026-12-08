@@ -130,7 +130,8 @@ install_to() { # dest dir
   member="$ARCHIVE_ROOT"
   if [ -n "$SKILL" ]; then
     member="$ARCHIVE_ROOT/$SKILL"
-    if ! tar -tzf "$tmp" | grep -qx "$member/"; then
+    # Read the full listing so pipefail cannot mistake tar's SIGPIPE for a missing skill.
+    if ! tar -tzf "${tmp}" | grep -Fx -- "${member}/" >/dev/null; then
       echo "No such skill: $SKILL" >&2
       echo "Available: $(tar -tzf "$tmp" | sed -n "s#^$ARCHIVE_ROOT/\([^/]*\)/.*#\1#p" | sort -u | tr '\n' ' ')"
       rm -f "$tmp"

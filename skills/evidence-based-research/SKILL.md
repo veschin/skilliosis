@@ -9,7 +9,7 @@ Resolve `SKILL_ROOT` to the absolute directory containing this `SKILL.md`. Run `
 
 By default, use `~/.config/evidence-based-research/studies/<study>/` for protocols, reports, source snapshots, audits and repeat runs. Honor an explicit project output path. Use one writer per study. Keep study data out of the skill repository. Never expose private inputs or archives by default.
 
-Use this workflow as the single entry point when the request covers research through delivery. Do not start separate `researcher`, `web-research-protocol` or `distill` workflows for the same study. Use their standalone workflows for narrower requests that stop at proposing alternatives, finding web sources, or extracting facts from an existing result.
+Use this workflow for research that runs from planning through delivery. For a narrow request that stops at finding sources or extracting facts, do only the relevant work; do not start a full study.
 
 ## Run the protocol
 
@@ -34,16 +34,6 @@ For decisions based on a model, rerun a plausible assumption that could reverse 
 
 For cross-layer success claims, define the acknowledgement point and verify the actual state visible to its consumer at that point. Identify work still in flight, state that could remain uncertain after an error, and which versions actually coexist. Do not equate an upstream success signal with downstream correctness or infer rollback from a failed acknowledgement.
 
-## Reuse MA at the method boundary
-
-MA is the optional `metacognitive-autonomy` method catalogue. If you have an authorized checkout, verify each selected catalogue against that checkout's `datasets/catalogue-lock.json`. Read only the matching archetype. Preserve the catalogue digest and archetype ID in the working protocol; MA examples are design inputs, never observations from the current study.
-Read `TZ.md` FR-11–FR-12 and FR-20–FR-25 from that MA checkout. For technical alternatives also read `dogfood/07-research-options/template.json`. Use `no_match` for the clear but uncovered part of a request and `unknown` only for unresolved meaning or selection. Record the exact source locator, archetype ID, verified digest and scope whenever MA material is used.
-
-- **Discovery and screening:** in `datasets/engineering-intake/archetypes.json`, use outcome `candidate_list` from `alternative_discovery` to require a source and a fit note per candidate, then use `eligibility_screen` to distinguish pass, fail and unknown for each mandatory criterion. A preferred feature is not a mandatory filter. Do not rank a discovery-only list.
-- **Comparative design:** use `comparative_evaluation` in the same catalogue. Register common conditions, measure, units and a source or test for each candidate/measure pair. If comparable published observations answer the question, use them; otherwise design a controlled test. Mark non-comparability in the working record and do not rank incomparable results.
-- **Completion and measurement:** use `process_controls` and outcome `observed_process_performance_reported` from `performance_report` in `datasets/framework-design/archetypes.json`. Check both sufficient- and insufficient-evidence cases; record population, observation window and missing values separately from zero. Recompute the result from registered inputs within the predeclared rounding or tolerance.
-- **Boundary:** MA intake formalizes the request. The research protocol owns execution and publication. If the optional MA checkout is absent or its catalogue hash differs, continue under the protocol without importing it and record the reason.
-
 ## Build the evidence package
 
 - `source S1 INPUT --authority primary`: capture a public HTTP(S) URL or local file. Use `--origin` for a public citation or neutral file name, `--format` to override format detection and `--sha256` for a publisher digest. The tool retains original bytes and normalized text, deduplicated by SHA-256, with URL, retrieval time and declared authority in `evidence.json`. Text types are UTF-8; HTML/DOCX use Pandoc and PDF uses `pdftotext`. If extraction distorts a table, cite the matching row with headings, units, conditions and caption or select unambiguous original prose. Scanned material requires checked transcription; retain the original.
@@ -63,7 +53,7 @@ Read `TZ.md` FR-11–FR-12 and FR-20–FR-25 from that MA checkout. For technica
 - **LLM:** one JSON object per claim with fields `id`, `kind`, `statement`, `evidence`. Preserve evidence IDs and the exact quote or recalculated result. Omit filler and duplicate narration. Treat this as a local artifact until disclosure is reviewed.
 - Both formats reject recognized workspace locators, private-key headers, and recognizable GitHub and GitLab token strings before emitting the artifact; release rechecks the exact artifact. The error does not print the matching text. Keep verbatim captured evidence local; for a deliverable select a safe excerpt or use a redacted example clearly identified as such. Inspect claims, quotations, source labels, code, and metadata separately for other sensitive material and authorization. Passing the local check does not authorize disclosure.
 - Put `[C1]` references in prose, not inside fenced examples. Remove workstation paths from the whole document, including commands. An example in the report must work with neutral relative paths or explicit inputs.
-- Optional Jev: when installed, configured and permitted, use the host route to fact-check the exact draft and claim inventory with verbatim source excerpts. For external deliverables use the available anti-slop review when applicable. Never send private excerpts without authorization. Local verification stays mandatory even when Jev is used; absence or inconclusive verdict does not become approval. Honor any host-mandated checks.
+- If independent review is available, check the exact draft and claim inventory against verbatim source excerpts. Keep local verification mandatory and never share private excerpts without authorization.
 
 ## Current state
 
@@ -95,6 +85,5 @@ None recorded in this distribution.
 | `$SKILL_ROOT/features/steps/research_steps.py` | Run the CLI from the scenarios in `features/research.feature`. |
 
 Run the unit tests with `python3 -m unittest discover -s "$SKILL_ROOT/scripts"`. With curl, Pandoc and uv installed, run the scenarios with `uvx --from behave==1.3.3 behave "$SKILL_ROOT/features"`.
-The MA checkout and Jev are not required.
 
 Self-check before delivery: every published claim follows from replayed evidence; external originals are local; statistics honor the registered method; artifacts disclose no unapproved material.
