@@ -7,7 +7,7 @@
   - [Base](#base): [write-a-skill](#write-a-skill), [llm-docs](#llm-docs), [reflection](#reflection), [distill](#distill), [todo-planning](#todo-planning)
   - [Analytics](#analytics): [architect-partner](#architect-partner), [calculator](#calculator), [data-architect](#data-architect), [gherkin](#gherkin), [autodrawio-v2](#autodrawio-v2)
   - [Development](#development): [development](#development-work-orders), [code-guard](#code-guard), [issue-acceptance](#issue-acceptance), [issue-authoring](#issue-authoring), [org-md-docx-pdf](#org-md-docx-pdf), [skill-opensource](#skill-opensource)
-  - [Research](#research): [web-research-protocol](#web-research-protocol), [summarize-media](#summarize-media)
+  - [Research](#research): [evidence-based-research](#evidence-based-research), [web-research-protocol](#web-research-protocol), [summarize-media](#summarize-media)
 
 ## Install
 
@@ -243,6 +243,18 @@ is a directory with a `SKILL.md` and any files it needs.
   - `scan-personal.sh` reports possible personal markers in JSON.
 
 ### Research
+
+#### [evidence-based-research](skills/evidence-based-research/)
+
+<img src="images/evidence-based-research.webp" alt="Evidentella" width="160">
+
+- **Purpose:** Set the research method and criteria before collecting results, then test claims against archived sources and recorded measurements.
+- **Result:** A Markdown report or JSONL claim records, with a local ZIP archive for replaying quotes and calculations.
+- **Scripts:**
+  - `research.py` archives sources, extracts quotes, computes statistics, and checks and releases reports.
+  - `test_research.py` tests evidence replay and both report formats.
+  - `test_protocol.py` tests protocol freezing, release, revision, and acceptance.
+  - `research_steps.py` runs the CLI from the Behave scenarios.
 
 #### [web-research-protocol](skills/web-research-protocol/)
 
