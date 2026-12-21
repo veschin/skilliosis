@@ -4,7 +4,7 @@
 
 - [Install](#install)
 - [The agents](#the-agents)
-  - [Base](#base): [write-a-skill](#write-a-skill), [llm-docs](#llm-docs), [reflection](#reflection), [distill](#distill), [todo-planning](#todo-planning)
+  - [Base](#base): [write-a-skill](#write-a-skill), [llm-docs](#llm-docs), [reflection](#reflection), [distill](#distill), [todo-planning](#todo-planning), [rdd](#rdd)
   - [Analytics](#analytics): [architect-partner](#architect-partner), [calculator](#calculator), [data-architect](#data-architect), [gherkin](#gherkin), [autodrawio-v2](#autodrawio-v2)
   - [Development](#development): [development](#development-work-orders), [code-guard](#code-guard), [issue-acceptance](#issue-acceptance), [issue-authoring](#issue-authoring), [org-md-docx-pdf](#org-md-docx-pdf), [skill-opensource](#skill-opensource)
   - [Research](#research): [evidence-based-research](#evidence-based-research), [web-research-protocol](#web-research-protocol), [summarize-media](#summarize-media)
@@ -133,6 +133,13 @@ is a directory with a `SKILL.md` and any files it needs.
 - **Purpose:** Break a specification into tasks that can be scheduled and checked.
 - **Result:** A backlog where each task names an observable outcome, its source requirement, prerequisites, and an acceptance check.
 - **Scripts:** None.
+
+#### [rdd](skills/rdd/)
+
+- **Purpose:** Start a task request with a result card: a picture of the desired result, with what changes and what stays.
+- **Result:** One agreed card, then a `TZ.md` with requirements, stories and tasks, and an audit of the delivered result against the card.
+- **Scripts:**
+  - `todo.py` validates the checklist, lists ready tasks, and records task state and evidence.
 
 ### Analytics
 
