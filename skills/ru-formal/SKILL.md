@@ -8,7 +8,7 @@ HARD GATE: every statement in the text is taken from the owner's material, suppo
 ## Current state
 | Item | State | Date |
 |---|---|---|
-| Revision | Rebuilt from scratch on the owner's requirements: formal near-legal language, frame Goal -> Givens -> Conclusions, glossary, tables with units, sources of record; every rule cites the reference pack; quotes of the pack are verified by a script | 2026-12-22 |
+| Revision | Rebuilt from scratch on the owner's requirements: formal near-legal language, frame Goal -> Givens -> Conclusions, glossary as two tables with fixed columns, nested lists for enumerations inside items, tables with units, sources of record; every rule cites the reference pack; quotes of the pack are verified by a script | 2026-12-22 |
 | Sub-files | `~/.omp/agent/managed-skills/ru-formal/patterns.md` (constructions, skeletons, stop-list, examples); `.../refs/gost.md`, `.../refs/science.md`, `.../refs/sources.md` (reference pack; dated catalogue - verify at use time); `.../refs/evidence.json` (one record per quote); `.../README.md` (demo: how the skill was developed) | 2026-12-22 |
 | Typography in files | Files are written in ASCII typography: `--` for a dash, straight quotes, `->`, `...`, `-` for a bullet; `ё` is kept. Write ASCII directly; a harness that rewrites other characters after a write is not resisted. | 2026-12-22 |
 | Reuse mirror | None: the skill is loaded by pointer; a subagent that writes Russian text gets the path of this file in its brief | 2026-12-22 |
@@ -34,9 +34,9 @@ A document delivered in the chat remains a document: the sentence norm R3 govern
 ## Language rules
 - R1 Terms. A word is used as a term only when the glossary defines it or a standard, a law or the manufacturer's official documentation fixes it; every other word is plain literary Russian. A glossary definition is taken from a standard or an academic dictionary, or is labelled as a working definition of the document. One notion - one term; a synonym of a term is prohibited; no coined word. A term is written in lowercase and in the singular; glossary entries follow the alphabet. A designation from the owner's material is kept and defined, or replaced with the replacement reported. [G1 4.1.5; G1 3.9; L1]
 - R2 No jargon. Prohibited: colloquial turns, technicisms and professionalisms; foreign words that have a Russian equivalent; calques of English syntax; agent-internal words (issue numbers, flag names, tool names) in text meant for a reader; first and second person verbs; emotional evaluation. Stop-list, each hit replaced and the replacement reported: `баг`, `костыль`, `прогнать тесты`, `зелёные тесты`, `стек` in the meaning of a question-and-answer site; `играть важную роль`, `на сегодняшний день`, `в современном мире`; `очень`, `крайне`, `эффективный`, `оптимальный`, `уникальный`; `очевидно`, `все знают`, `как известно`. Allowed: the standard turns of the formal register - `в соответствии с`, `на основании`, `в целях`, `в случае, если ..., то ...`, `настоящий`, `указанный`. The full stop-list is in `patterns.md`, section 12. [G1 4.1.5; L1; S16]
-- R3 Sentence. A full sentence with a predicate; impersonal and infinitive sentences of the register are allowed (`не допускается`, `требуется`). Norm: 20-60 words. Fixed order of parts: condition or basis, claim, qualification, consequence. A sentence over 80 words is split into basis and consequence joined by a connector. Known information precedes new information. Parallel content gets parallel grammar. Conjunction connection prevails over asyndeton; every sentence is linked to the previous one by an explicit connector naming the relation. [S16]
+- R3 Sentence. A full sentence with a predicate; impersonal and infinitive sentences of the register are allowed (`не допускается`, `требуется`). Norm: 20-60 words. Fixed order of parts: condition or basis, claim, qualification, consequence. A sentence over 80 words is split into basis and consequence joined by a connector. Known information precedes new information. Parallel content gets parallel grammar. Conjunction connection prevails over asyndeton; every sentence is linked to the previous one by an explicit connector naming the relation. A cell of a table, a glossary definition and a nominal list item are not sentences and carry no predicate. [S16]
 - R4 Modality. One meaning - one word of the standard: obligation `должен`, `следует`, `подлежит`, `необходимо`, `требуется`; limit `должно быть не более (не менее)`, `не должно превышать`; prohibition `не допускается`, `запрещается`, `не следует`; option `могут быть`, `как правило`, `при необходимости`, `допускается`, `разрешается`; recommendation `рекомендуется`, `не рекомендуется`. No other modal word. [G1 4.1.4]
-- R5 Enumerations. Three or more homogeneous items form a list: a dash bullet `-` for items of equal rank, numbers for steps and for items that are referenced. Complex items end with a semicolon, the last with a full stop; one-word items are separated by commas. One or two items stay inside the sentence. [G2 6.4.6]
+- R5 Enumerations. Three or more homogeneous items form a list, never a chain inside a sentence: a dash bullet `-` for items of equal rank, numbers for steps and for items that are referenced. An enumeration inside a numbered item is a nested bullet list under that item. Complex items end with a semicolon, the last with a full stop; one-word items are separated by commas. One or two items stay inside the sentence. [G2 6.4.6]
 - R6 Numbers, units, dates. A unit follows its number; the unit designation is fixed once in the passport by the acting state standard; decimal comma; digits in groups of three; a range as `от ... до ...`. [G2 5.8.3; G3]
 - R7 Typography. Files: ASCII only (`--`, straight quotes, `->`, `...`); `ё` is kept.
 - R8 Linearity. Sections follow the frame; a section without data is omitted and the order is kept; nothing is used before it is introduced. Each section after the first opens with one sentence that names what the previous section established and what this section adds. [G2 5.3.2.2; L2 п. 6]
@@ -46,7 +46,7 @@ A document delivered in the chat remains a document: the sentence norm R3 govern
 | Section | Content | Basis |
 |---|---|---|
 | 1 Цель | One infinitive phrase: the result and the reader it serves; then the tasks as a numbered list, each with a checkable result | G2 5.7.2; G5 1.4; S1; S2 |
-| 2 Термины и сокращения | The glossary: term in lowercase, definition in one sentence with its source, or a labelled working definition; entries in alphabetical order; abbreviations with full forms | G2 6.14, 6.15; G1 3.9 |
+| 2 Термины и сокращения | Two tables with fixed columns: `Термин`, `Определение`, `Источник` and `Сокращение`, `Полная форма`; captions `Таблица N - Термины` and `Таблица N - Сокращения` in the common numbering; a term in lowercase, a definition in one sentence; rows in alphabetical order | G2 6.14, 6.15; G1 3.9 |
 | 3 Дано | Numbered statements of fact, each with its source `[n]` or the label `принимается в качестве допущения`; only what the conclusions need | G2 5.7.1; S9; S6 |
 | 4 Тогда | Numbered conclusions, each opened by the numbers of the givens: `из положений 1 и 3 следует, что ...`; a conclusion without a given is moved to Дано with a source or removed | S8; S9; S3; S4 |
 | 5 Заключение | Brief results answering the goal; completeness of solving each task; what is not established; recommendations for use with a date and an executor | G2 5.9; S12 |
@@ -77,14 +77,14 @@ Section sets for a report, a technical specification and a letter, constructions
 7. Deliver: the text as a picture in the chat, a file when the task asks for one.
 
 ## Acceptance list
-- [ ] Every special term is in the glossary and has one meaning; every definition is taken from a standard or an academic dictionary or is labelled as a working definition; terms are in lowercase; entries follow the alphabet; every abbreviation is introduced at first use.
+- [ ] Every special term is in the glossary and has one meaning; the glossary is a table with the columns `Термин`, `Определение`, `Источник` and abbreviations are a table `Сокращение`, `Полная форма`; every definition is taken from a standard or an academic dictionary or is labelled as a working definition; terms are in lowercase; rows follow the alphabet; every abbreviation is introduced at first use.
 - [ ] No jargon, synonym of a term, coined word, foreign characters or agent-internal word; each replacement of the owner's wording is reported.
 - [ ] Only the fixed modal words are used, each in one meaning.
 - [ ] Sections follow the frame; nothing is used before it is introduced; each section after the first opens with a linking sentence.
 - [ ] Every sentence has a predicate, 20-60 words as a rule, and an explicit link to the previous sentence.
-- [ ] Every enumeration of three or more items is a list with uniform punctuation.
+- [ ] Every enumeration of three or more items is a list with uniform punctuation, also inside a numbered item; no chain of items joined by semicolons stands inside a sentence.
 - [ ] Every Тогда item refers to numbers of Дано items; every Дано item has a source or the assumption label.
-- [ ] Every table: one indicator per row, a unit column or a unit in the header, no unit inside a cell, one value per cell, no empty cell, numbers aligned by the decimal comma.
+- [ ] Every table: one indicator per row, a unit column or a unit in the header, no unit inside a cell, one value per cell, no empty cell, numbers aligned by the decimal comma; the glossary tables are numbered in the common order.
 - [ ] Every figure, date and unit follows the passport.
 - [ ] Spelling and punctuation follow the academic handbook (S17); the text is re-read before delivery and contains no misprint.
 - [ ] Every source is of record and was opened; the list has no local file or agent artifact.
@@ -97,6 +97,8 @@ Section sets for a report, a technical specification and a letter, constructions
 | One notion carries two names | a synonym tolerated | keep the glossary term, replace the other |
 | A glossary definition cites a text that does not contain it | a coined definition hidden behind a source | take the definition from a standard or a dictionary, or label it a working definition |
 | A glossary out of alphabetical order, terms capitalised | the list written in the order of use | sort the entries, lowercase the terms |
+| A glossary written as a definition list | the form of the first published revision | make the two tables with the fixed columns |
+| Items joined by semicolons inside a numbered item | an enumeration left in the sentence | put the items into a nested bullet list under the item |
 | A conclusion has no basis | a given is missing | add a sourced Дано item, or label an assumption, or remove the conclusion |
 | Units written inside table cells | no unit column | add `Единица измерения`; leave a bare number in the cell |
 | Short telegraphic sentences in the document | the chat format carried into the document | join by the relation: condition, basis, consequence; 20-60 words |
@@ -114,6 +116,7 @@ Section sets for a report, a technical specification and a letter, constructions
 - The first registry named a superseded edition of the units standard; the card on docs.cntd.ru showed the acting edition. Dated catalogues are checked at use time.
 - Fresh sessions at a low effort level wrote a glossary out of alphabetical order, kept a stop-list word, wrote units inside table cells and delivered telegraphic sentences, while their own acceptance report showed every line passed. The report of the writer is not evidence: the orchestrator re-checks order, stop-list and figures, and a large document gets the evidence file.
 - Registry quotes were first typed by hand, and the address of one full copy was incomplete. Quotes are now generated from the fetched text and verified by the script.
+- The first published revision had the glossary as a definition list and let ten items stand in one numbered item joined by semicolons. The owner required a formalized table and nested bullet lists; both are now rules and acceptance lines.
 
 ## Scripts
 | Script | Use |

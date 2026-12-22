@@ -31,13 +31,24 @@ A section without data is omitted; the order of the remaining sections is kept. 
 
 ## 2 Термины и сокращения
 
-В настоящем документе применяют следующие термины с соответствующими определениями:
-- **<термин>** - <Определение: род и видовое отличие> [n]
-- **<термин>** - <Определение> [n]
-- **<термин>** - <понятие настоящего документа> (рабочее определение настоящего документа)
-В настоящем документе применяют следующие сокращения и обозначения:
-- <АБВ> - <полное наименование>
-- <ГДЕ> - <полное наименование>
+В настоящем документе применяют термины, приведённые в таблице 1.
+
+Таблица 1 - Термины
+
+| Термин | Определение | Источник |
+|---|---|---|
+| <термин> | <Определение: род и видовое отличие> | [n] |
+| <термин> | <понятие, в котором термин употребляется в настоящем документе> | рабочее определение настоящего документа |
+
+В настоящем документе применяют сокращения, приведённые в таблице 2.
+
+Таблица 2 - Сокращения
+
+| Сокращение | Полная форма |
+|---|---|
+| <АБВ> | <полное наименование> |
+| <ГДЕ> | <полное наименование> |
+
 Иные термины применяются в значениях, установленных [n].
 
 ## 3 Исходные положения
@@ -82,9 +93,13 @@ A goal names the result and the decision it serves. A task names a result that c
 2. <Положение-факт> [n].
 3. В качестве допущения принимается: <положение, источник которого не найден>.
 4. Положение <n> действует до <событие>; после <событие> требуется повторная проверка.
+5. <Источник> называет элементы, которые приведены в перечне [n]:
+   - <элемент>;
+   - <элемент>;
+   - <элемент>.
 ```
 
-One item carries one fact. A number carries its unit; a fact that changes carries its date. A fact without a source of record is an assumption and is labelled as one. [G2, S6, S8, S9]
+One item carries one fact. A number carries its unit; a fact that changes carries its date. A fact without a source of record is an assumption and is labelled as one. An enumeration of three or more items inside an item is a nested bullet list under that item; items are never joined by semicolons inside the sentence (rule R5). [G2, S6, S8, S9]
 
 ## 5 Conclusions
 
@@ -145,21 +160,33 @@ One meaning has one word; a modal word outside this table is replaced. [G1, 4.1.
 | Purpose | `с целью`, `для того чтобы` |
 | Limitation | `в пределах`, `не позднее`, `по состоянию на` |
 
-## 9 Glossary entry and abbreviation entry
+## 9 Glossary and abbreviations
+
+The glossary is a table with fixed columns; abbreviations are a second table. Both are numbered in the common order of the tables of the document.
 
 ```markdown
-- **<термин>** - <Определение: род и видовое отличие> [n]
-- <АБВ> - <полное наименование>
+В настоящем документе применяют термины, приведённые в таблице 1.
+
+Таблица 1 - Термины
+
+| Термин | Определение | Источник |
+|---|---|---|
+| <термин> | <Определение: род и видовое отличие> | [n] |
+| <термин> | <понятие, в котором термин употребляется в настоящем документе> | рабочее определение настоящего документа |
+
+В настоящем документе применяют сокращения, приведённые в таблице 2.
+
+Таблица 2 - Сокращения
+
+| Сокращение | Полная форма |
+|---|---|
+| <АБВ> | <полное наименование> |
 ```
 
-- The term is in lowercase, in the singular and in bold; the definition is one sentence that starts with a capital letter, names the genus and the difference and does not repeat the term.
-- The definition is taken from a standard or an academic dictionary and cites it `[n]`. When neither source has the term, the entry carries a working definition of the document:
-
-```markdown
-- **<термин>** - <понятие, в котором термин употребляется в настоящем документе> (рабочее определение настоящего документа)
-```
-
+- The term is in lowercase and in the singular; the definition is one sentence that starts with a capital letter, names the genus and the difference and does not repeat the term; no punctuation stands at the end of a cell.
+- The definition is taken from a standard or an academic dictionary, and the column `Источник` carries the number of that source `[n]`. When neither source has the term, the column carries `рабочее определение настоящего документа`.
 - A working definition never cites a source that does not contain it.
+- Rows follow the alphabet. The tables are compiled when more than three designations need an explanation; otherwise the explanation stands at the first mention in the text.
 - Entries follow the alphabet; a dash stands between the term and the definition; no punctuation stands at the end of an entry.
 - The list is compiled when more than three designations need an explanation; otherwise the explanation stands at the first mention in the text.
 
@@ -185,7 +212,7 @@ A table replaces prose when figures are listed or compared: "Цифровой м
 - The unit stands in the column `Единица измерения` or in the header after a comma: `Ресурс SSD, ТБ`. A column never mixes units. The designation is fixed once in the passport by the acting state standard [G3]; the examples follow the Russian designations.
 - One value per cell; an absent value is a dash; a repeated number is written again, not replaced by quotes [G2, 6.6.7].
 - Numbers are aligned by the decimal comma; the fractional part is separated by a comma.
-- Tables are numbered consecutively; the caption stands above the table with a capital letter and no full stop; the text refers to the table before it [G2, 6.6.2-6.6.4].
+- Tables are numbered consecutively, the glossary tables included; the caption stands above the table with a capital letter and no full stop; the text refers to the table before it [G2, 6.6.2-6.6.4].
 
 ## 11 Examples: before and after
 
@@ -216,6 +243,17 @@ A table replaces prose when figures are listed or compared: "Цифровой м
 - журнал транзакций;
 - доступ к накопителю;
 - окно обслуживания.
+```
+
+```markdown
+Было: Скилл содержит правила языка, каркас документа, список приёмки, образцы и реестр
+первоисточников.
+Стало: Скилл содержит составные части, названные в перечне:
+- правила языка;
+- каркас документа;
+- список приёмки;
+- образцы;
+- реестр первоисточников.
 ```
 
 ```markdown
