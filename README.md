@@ -6,7 +6,7 @@
 - [The agents](#the-agents)
   - [Base](#base): [write-a-skill](#write-a-skill), [llm-docs](#llm-docs), [reflection](#reflection), [distill](#distill), [todo-planning](#todo-planning), [rdd](#rdd)
   - [Analytics](#analytics): [architect-partner](#architect-partner), [calculator](#calculator), [data-architect](#data-architect), [gherkin](#gherkin), [autodrawio-v2](#autodrawio-v2)
-  - [Development](#development): [development](#development-work-orders), [code-guard](#code-guard), [issue-acceptance](#issue-acceptance), [issue-authoring](#issue-authoring), [org-md-docx-pdf](#org-md-docx-pdf), [skill-opensource](#skill-opensource)
+  - [Development](#development): [development](#development-work-orders), [code-guard](#code-guard), [issue-acceptance](#issue-acceptance), [issue-authoring](#issue-authoring), [org-md-docx-pdf](#org-md-docx-pdf), [ru-formal](#ru-formal), [skill-opensource](#skill-opensource)
   - [Research](#research): [evidence-based-research](#evidence-based-research), [web-research-protocol](#web-research-protocol), [summarize-media](#summarize-media)
 
 ## Install
@@ -239,6 +239,14 @@ is a directory with a `SKILL.md` and any files it needs.
 - **Scripts:**
   - `convert-md-org.py` runs the Pandoc conversion.
   - `scout-deps.sh` reports which conversion tools are installed.
+
+#### [ru-formal](skills/ru-formal/)
+
+- **Purpose:** Write or revise a Russian document in the formal, near-legal register: a specification, a report, an explanatory note, a presale proposal, an official letter.
+- **Result:** A text in the frame Goal, Givens, Conclusions with a glossary, tables with units, sources of record and an acceptance report; a large document also gets an evidence file with verbatim quotes.
+- **Demo:** [README.md](skills/ru-formal/README.md) - a report on the development of the skill, written by the skill itself: goals, tasks, measurements of time, tokens and cost (in Russian).
+- **Scripts:**
+  - `check-evidence.py` verifies every quote of an evidence file against its web source.
 
 #### [skill-opensource](skills/skill-opensource/)
 

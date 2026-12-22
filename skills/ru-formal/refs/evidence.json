@@ -1,0 +1,629 @@
+{
+ "document": "ru-formal reference pack",
+ "as_of": "2026-12-22",
+ "records": [
+  {
+   "id": "G2 3.1",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 5, 3.1",
+   "quote": "Отчет о НИР - документ, который содержит систематизированные данные о научно-исследовательской работе, описывает состояние научно-технической проблемы, процесс, результаты научно-технического исследования.",
+   "check": "text"
+  },
+  {
+   "id": "G2 3.4",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 5, 3.4",
+   "quote": "Ответственность за достоверность данных, содержащихся в отчете о НИР, и за соответствие его требованиям настоящего стандарта несет организация",
+   "check": "text"
+  },
+  {
+   "id": "G2 3.5",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 5, 3.5",
+   "quote": "Отчет о НИР подлежит обязательному нормоконтролю",
+   "check": "text"
+  },
+  {
+   "id": "G2 4",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 6, 4",
+   "quote": "Структурными элементами отчета о НИР являются: - титульный лист; - список исполнителей; - реферат; - содержание; - термины и определения; - перечень сокращений и обозначений; - введение; - основная часть отчета о НИР; - заключение; - список использованных источников; - приложения.",
+   "check": "text"
+  },
+  {
+   "id": "G2 5.3.2.2",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 7, 5.3.2.2",
+   "quote": "Текст реферата должен отражать: - объект исследования или разработки; - цель работы; - методы или методологию проведения работы; - результаты работы и их новизну; - область применения результатов; - рекомендации по внедрению или итоги внедрения результатов НИР; - экономическую эффективность или значимость работы; - прогнозные предположения о развитии объекта исследования",
+   "check": "text"
+  },
+  {
+   "id": "G2 5.5.2",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 8, 5.5.2",
+   "quote": "В настоящем отчете о НИР применяют следующие термины",
+   "check": "text"
+  },
+  {
+   "id": "G2 5.6.2",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 9, 5.6.2",
+   "quote": "более трех условных обозначений, требующих пояснения (включая специальные сокращения слов и словосочетаний, обозначения единиц физических величин и другие специальные символы), составляется их перечень",
+   "check": "text"
+  },
+  {
+   "id": "G2 5.7.1",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 9, 5.7.1",
+   "quote": "Введение должно содержать оценку современного состояния решаемой научнотехнической проблемы, основание и исходные данные для разработки темы, обоснование необходимости проведения НИР, сведения о планируемом научнотехническом уровне разработки, о патентных исследованиях и выводы из них, сведения о метрологическом обеспечении НИР",
+   "check": "text"
+  },
+  {
+   "id": "G2 5.7.2",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 9, 5.7.2",
+   "quote": "должны быть указаны цели и задачи исследований, выполненных на данном этапе, их место в выполнении отчета о НИР в целом",
+   "check": "text"
+  },
+  {
+   "id": "G2 5.8.1",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 9, 5.8.1",
+   "quote": "В основной части отчета о НИР приводят данные, отражающие сущность, методику и основные результаты выполненной НИР",
+   "check": "text"
+  },
+  {
+   "id": "G2 5.8.2",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 9, 5.8.2",
+   "quote": "выбор направления исследований, включающий обоснование направления исследования, методы решения задач и их сравнительную оценку, описание выбранной общей методики проведения НИР",
+   "check": "text"
+  },
+  {
+   "id": "G2 5.8.3",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 10, 5.8.3",
+   "quote": "Единицы физических величин в отчете о НИР приводят",
+   "check": "text"
+  },
+  {
+   "id": "G2 5.9",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 10, 5.9",
+   "quote": "Заключение должно содержать: - краткие выводы по результатам выполненной НИР или отдельных ее этапов; - оценку полноты решений поставленных задач; - разработку рекомендаций и исходных данных по конкретному использованию результатов НИР; - результаты оценки технико-экономической эффективности внедрения; - результаты оценки научно-технического уровня выполненной НИР в сравнении с лучшими достижениями в этой области",
+   "check": "text"
+  },
+  {
+   "id": "G2 5.10.2",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 10, 5.10.2",
+   "quote": "библиографические записи на документы, использованные при составлении отчета, ссылки на которые оформляют арабскими цифрами в квадратных скобках",
+   "check": "text"
+  },
+  {
+   "id": "G2 6.4.1",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 11, 6.4.1",
+   "quote": "Разделы должны иметь порядковые номера в пределах всего отчета, обозначенные арабскими цифрами без точки и расположенные с абзацного отступа. Подразделы должны иметь нумерацию в пределах каждого раздела. Номер подраздела состоит из номеров раздела и подраздела, разделенных точкой. В конце номера подраздела точка не ставится",
+   "check": "text"
+  },
+  {
+   "id": "G2 6.4.6",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 12, 6.4.6",
+   "quote": "Перед каждым элементом перечисления следует ставить тире",
+   "check": "text"
+  },
+  {
+   "id": "G2 6.4.6b",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 12, 6.4.6",
+   "quote": "Простые перечисления отделяются запятой, сложные - точкой с запятой",
+   "check": "text"
+  },
+  {
+   "id": "G2 6.6.1",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 13, 6.6.1",
+   "quote": "Цифровой материал должен оформляться в виде таблиц. Таблицы применяют для наглядности и удобства сравнения показателей",
+   "check": "text"
+  },
+  {
+   "id": "G2 6.6.2",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 13, 6.6.2",
+   "quote": "Таблицу следует располагать непосредственно после текста, в котором она упоминается впервые, или на следующей странице. На все таблицы в отчете должны быть ссылки. При ссылке следует печатать слово \"таблица\" с указанием ее номера",
+   "check": "text"
+  },
+  {
+   "id": "G2 6.6.3",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 13, 6.6.3",
+   "quote": "Наименование таблицы, при ее наличии, должно отражать ее содержание, быть точным, кратким. Наименование следует помещать над таблицей слева, без абзацного отступа в следующем формате: Таблица Номер таблицы - Наименование таблицы. Наименование таблицы приводят с прописной буквы без точки в конце",
+   "check": "text"
+  },
+  {
+   "id": "G2 6.6.4",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 13, 6.6.4",
+   "quote": "следует нумеровать арабскими цифрами сквозной нумерацией",
+   "check": "text"
+  },
+  {
+   "id": "G2 6.6.7",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 14, 6.6.7",
+   "quote": "Ставить кавычки вместо повторяющихся цифр, буквенно-цифровых обозначений, знаков и символов не допускается",
+   "check": "text"
+  },
+  {
+   "id": "G2 6.9.1",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 14, 6.9.1",
+   "quote": "Порядковый номер ссылки (отсылки) приводят арабскими цифрами в квадратных скобках в конце текста ссылки. Порядковый номер библиографического описания источника в списке использованных источников соответствует номеру ссылки",
+   "check": "text"
+  },
+  {
+   "id": "G2 6.9.3",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 14, 6.9.3",
+   "quote": "допускается не указывать год их утверждения",
+   "check": "text"
+  },
+  {
+   "id": "G2 6.14",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 16, 6.14",
+   "quote": "Список терминологических статей располагается столбцом без знаков препинания в конце. Слева без абзацного отступа в алфавитном порядке приводятся термины, справа через тире - их определения. Допустимо оформление перечня терминов и определений в виде таблицы, состоящей из двух колонок: термин, определение",
+   "check": "text"
+  },
+  {
+   "id": "G2 6.15",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 16, 6.15",
+   "quote": "должен располагаться столбцом без знаков препинания в конце строки. Слева без абзацного отступа в алфавитном порядке приводятся сокращения, условные обозначения, символы, единицы физических величин, а справа через тире - их детальная расшифровка",
+   "check": "text"
+  },
+  {
+   "id": "G2 6.16",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 16, 6.16",
+   "quote": "Сведения об источниках следует располагать в порядке появления ссылок на источники в тексте отчета и нумеровать арабскими цифрами с точкой",
+   "check": "text"
+  },
+  {
+   "id": "G2 status",
+   "url": "https://docs.cntd.ru/document/1200157208",
+   "locator": "card: status",
+   "quote": "Сравнения ГОСТ 7.32-2017 с ГОСТ 7.32-2001",
+   "check": "text"
+  },
+  {
+   "id": "G3 4.1",
+   "url": "https://docs.cntd.ru/document/1306329255",
+   "locator": "4.1",
+   "quote": "Подлежат обязательному применению единицы Международной системы единиц , а также десятичные кратные и дольные этих единиц (разделы 5 и 7)",
+   "check": "text"
+  },
+  {
+   "id": "G3 4.10a",
+   "url": "https://docs.cntd.ru/document/1306329255",
+   "locator": "4.10",
+   "quote": "В публикациях допускается применять международные либо русские обозначения единиц. Одновременное применение обозначений обоих видов в одном и том же издании не допускается, за исключением публикаций по единицам величин",
+   "check": "text"
+  },
+  {
+   "id": "G3 4.10b",
+   "url": "https://docs.cntd.ru/document/1306329255",
+   "locator": "4.10",
+   "quote": "русские обозначения единиц применяют только в текстах на русском языке",
+   "check": "text"
+  },
+  {
+   "id": "G3 4.12",
+   "url": "https://docs.cntd.ru/document/1306329255",
+   "locator": "4.12",
+   "quote": "Единицы количества информации, используемые при обработке, хранении и передаче результатов измерений величин, указаны в приложении Б",
+   "check": "text"
+  },
+  {
+   "id": "G3 status",
+   "url": "https://docs.cntd.ru/document/1306329255",
+   "locator": "card: status",
+   "quote": "Сравнения ГОСТ 8.417-2024 с ГОСТ 8.417-2002",
+   "check": "text"
+  },
+  {
+   "id": "G4 1",
+   "url": "https://docs.cntd.ru/document/1200142871",
+   "locator": "section 1",
+   "quote": "Настоящий стандарт распространяется на организационно-распорядительные документы: уставы, положения, правила, инструкции, регламенты, постановления, распоряжения, приказы, решения, протоколы, договоры, акты, письма, справки и др",
+   "check": "text"
+  },
+  {
+   "id": "G4 3.4",
+   "url": "https://docs.cntd.ru/document/1200142871",
+   "locator": "3.4",
+   "quote": "Абзацный отступ текста документа - 1,25 см",
+   "check": "text"
+  },
+  {
+   "id": "G4 status",
+   "url": "https://docs.cntd.ru/document/1200142871",
+   "locator": "card: status",
+   "quote": "Сравнения ГОСТ Р 7.0.97-2016 с ГОСТ Р 6.30-2003",
+   "check": "text"
+  },
+  {
+   "id": "G5 1.4a",
+   "url": "https://docs.cntd.ru/document/1200007648",
+   "locator": "1.4 (preview)",
+   "quote": "Техническое задание должно содержать следующие разделы: введение; основания для разработки; назначение разработки",
+   "check": "text"
+  },
+  {
+   "id": "G5 1.4b",
+   "url": "http://tdocs.su/12215",
+   "locator": "1.4 (secondary copy)",
+   "quote": "Техническое задание должно содержать следующие разделы : введение ( 1 ); основания для разработки ( 2 ); назначение разработки ( 3 ); требования к программе или программному изделию ( 4 ); требования к программной документации ( 5 ); технико-экономические показатели ( 6 ); стадии и этапы разработки ( 7 ); порядок контроля и приемки",
+   "check": "text"
+  },
+  {
+   "id": "G5 1.4c",
+   "url": "http://tdocs.su/12215",
+   "locator": "1.4 (secondary copy)",
+   "quote": "В зависимости от особенностей программы или программного изделия допускается уточнять содержание разделов , вводить новые разделы или объединять отдельные из них",
+   "check": "text"
+  },
+  {
+   "id": "G5 2.3",
+   "url": "http://tdocs.su/12215",
+   "locator": "2.3 (secondary copy)",
+   "quote": "должно быть указано функциональное ( 3.1 ) и эксплуатационное назначение программы или программного изделия",
+   "check": "text"
+  },
+  {
+   "id": "G6",
+   "url": "https://gostperevod.com/gost-34-602-2020.html",
+   "locator": "card",
+   "quote": "ГОСТ 34.602-2020",
+   "check": "text"
+  },
+  {
+   "id": "G9",
+   "url": "https://gostperevod.com/gost-r-54869-2011.html",
+   "locator": "card",
+   "quote": "ГОСТ Р 54869-2011",
+   "check": "text"
+  },
+  {
+   "id": "L1 art1 p6",
+   "url": "http://pravo.gov.ru/proxy/ips/?savertf=&nd=102092715&page=all",
+   "locator": "article 1, part 6",
+   "quote": "При использовании русского языка как государственного языка Российской Федерации не допускается употребление слов и выражений, не соответствующих нормам современного русского литературного языка (в том числе нецензурной брани), за исключением иностранных слов, которые не имеют общеупотребительных аналогов в русском языке и перечень которых содержится в нормативных словарях, предусмотренных частью 3 настоящей статьи",
+   "check": "text"
+  },
+  {
+   "id": "L1 art1 p3",
+   "url": "http://pravo.gov.ru/proxy/ips/?savertf=&nd=102092715&page=all",
+   "locator": "article 1, part 3",
+   "quote": "под нормами современного русского литературного языка понимаются правила использования языковых средств, зафиксированные в нормативных словарях, справочниках и грамматиках",
+   "check": "text"
+  },
+  {
+   "id": "L1 art3 p1",
+   "url": "http://pravo.gov.ru/proxy/ips/?savertf=&nd=102092715&page=all",
+   "locator": "article 3, part 1, item 1",
+   "quote": "Государственный язык Российской Федерации подлежит обязательному использованию: 1) в деятельности федеральных органов государственной власти, органов государственной власти субъектов Российской Федерации, иных государственных органов, органов местного самоуправления, организаций всех форм собственности, в том числе в деятельности по ведению делопроизводства",
+   "check": "text"
+  },
+  {
+   "id": "L2 p2",
+   "url": "https://www.consultant.ru/document/cons_doc_LAW_15490/700cf785424b3ad484e2a07cde91e267a077e01f/",
+   "locator": "clause 2",
+   "quote": "Нормативные правовые акты издаются в виде постановлений, приказов, правил, инструкций и положений, если иное не предусмотрено законодательством Российской Федерации. Акты, издаваемые в ином виде, не должны содержать предписания нормативно-правового характера. (в ред. Постановления Правительства РФ от 14.02.2023 N 218) (см. текст в предыдущей редакции ) Издание нормативных правовых актов в виде писем, распоряжений и телеграмм не допускается",
+   "check": "text"
+  },
+  {
+   "id": "L2 p6a",
+   "url": "https://www.consultant.ru/document/cons_doc_LAW_15490/700cf785424b3ad484e2a07cde91e267a077e01f/",
+   "locator": "clause 6",
+   "quote": "Структура нормативного правового акта должна обеспечивать логическое развитие темы правового регулирования. В нормативном правовом акте дается вступительная часть - преамбула для разъяснения оснований, целей и мотивов принятия нормативного правового акта. Положения нормативного характера в преамбулу не включаются",
+   "check": "text"
+  },
+  {
+   "id": "L2 p6b",
+   "url": "https://www.consultant.ru/document/cons_doc_LAW_15490/700cf785424b3ad484e2a07cde91e267a077e01f/",
+   "locator": "clause 6",
+   "quote": "Нормативные предписания оформляются в виде пунктов, которые нумеруются арабскими цифрами с точкой и заголовков не имеют",
+   "check": "text"
+  },
+  {
+   "id": "L2 p6c",
+   "url": "https://www.consultant.ru/document/cons_doc_LAW_15490/700cf785424b3ad484e2a07cde91e267a077e01f/",
+   "locator": "clause 6",
+   "quote": "Если в нормативном правовом акте приводятся таблицы, графики, карты, схемы, то они, как правило, должны оформляться в виде приложений, а соответствующие пункты акта должны иметь ссылки на эти приложения",
+   "check": "text"
+  },
+  {
+   "id": "S1 abstract",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=12237980&rettype=abstract&retmode=text",
+   "locator": "abstract",
+   "quote": "The authors summarize 35 years of empirical research on goal-setting theory. They describe the core findings of the theory, the mechanisms by which goals operate, moderators of goal effects",
+   "check": "text"
+  },
+  {
+   "id": "S1 record",
+   "url": "https://api.crossref.org/works/10.1037/0003-066X.57.9.705",
+   "locator": "Crossref record",
+   "quote": "Building a practically useful theory of goal setting and task motivation: A 35-year odyssey",
+   "check": "text"
+  },
+  {
+   "id": "S2 citing",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13872613&rettype=xml",
+   "locator": "introduction",
+   "quote": "reports that a goal should be specific, by defining a concrete area for improvement; measurable, by quantifying or indicating parameters for progress; assignable, by clearly identifying who is responsible for its execution; realistic, by establishing achievable outcomes considering available resources; and time-based, by determining a deadline for completion",
+   "check": "text"
+  },
+  {
+   "id": "S2 record",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13872613&rettype=xml",
+   "locator": "reference list",
+   "quote": "There's a S.M.A.R.T. way to write management's goals and objectives Manag Review 1981",
+   "check": "text"
+  },
+  {
+   "id": "S3 record",
+   "url": "https://api.crossref.org/works/10.1037/0003-066X.54.7.493",
+   "locator": "Crossref record",
+   "quote": "Implementation intentions: Strong effects of simple plans",
+   "check": "text"
+  },
+  {
+   "id": "S4 record",
+   "url": "https://api.crossref.org/works/10.1016/S0065-2601(06)38002-1",
+   "locator": "Crossref record",
+   "quote": "Implementation Intentions and Goal Achievement: A Meta\\u2010analysis of Effects and Processes",
+   "check": "text"
+  },
+  {
+   "id": "S4 citing",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=12750492&rettype=xml",
+   "locator": "introduction",
+   "quote": "A meta-analysis of 94 studies demonstrated that forming if-then plans yields medium-to-large improvements in goal attainment ( d = .65) compared to merely forming goal intentions",
+   "check": "text"
+  },
+  {
+   "id": "S5 record",
+   "url": "https://archive.org/metadata/outofcrisis0000demi",
+   "locator": "archive.org record",
+   "quote": "Out of the crisis",
+   "check": "text"
+  },
+  {
+   "id": "S5 citing",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13866713&rettype=xml",
+   "locator": "introduction",
+   "quote": "The Plan-Do-Check-Act (PDCA) cycle, originally conceptualized by Walter A. Shewhart and rigorously formalized by W. Edwards Deming as the \"Deming Cycle,\" represents a foundational, iterative quality improvement methodology",
+   "check": "text"
+  },
+  {
+   "id": "S6 record",
+   "url": "https://openlibrary.org/search.json?q=how+to+solve+it+polya&limit=5",
+   "locator": "Open Library record",
+   "quote": "\"title\":\"How to solve it\"",
+   "check": "text"
+  },
+  {
+   "id": "S7 record",
+   "url": "https://openlibrary.org/search.json?q=human+problem+solving+newell+simon&limit=5",
+   "locator": "Open Library record",
+   "quote": "\"title\":\"Human problem solving\"",
+   "check": "text"
+  },
+  {
+   "id": "S8 record",
+   "url": "https://archive.org/metadata/usesofargument0000toul",
+   "locator": "archive.org record",
+   "quote": "The uses of argument",
+   "check": "text"
+  },
+  {
+   "id": "S9 claim",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13269104&rettype=xml",
+   "locator": "Table 1",
+   "quote": "It refers to the conclusion to be argued",
+   "check": "text"
+  },
+  {
+   "id": "S9 data",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13269104&rettype=xml",
+   "locator": "Table 1",
+   "quote": "It refers to the specific facts relied on to support a given claim",
+   "check": "text"
+  },
+  {
+   "id": "S9 warrant",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13269104&rettype=xml",
+   "locator": "Table 1",
+   "quote": "It serves as the bridge to justify how the claim is derived from the data",
+   "check": "text"
+  },
+  {
+   "id": "S9 backing",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13269104&rettype=xml",
+   "locator": "Table 1",
+   "quote": "It refers to facts, authorities, or explanations used to strengthen",
+   "check": "text"
+  },
+  {
+   "id": "S10 record",
+   "url": "https://api.crossref.org/works/10.1002/sce.20012",
+   "locator": "Crossref record",
+   "quote": "TAPping into argumentation: Developments in the application of Toulmin's Argument Pattern for studying science discourse",
+   "check": "text"
+  },
+  {
+   "id": "S11 abstract",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=442179&rettype=xml",
+   "locator": "abstract",
+   "quote": "In the 1970s, it reached 80% and, in the 1980s, was the only pattern adopted in original papers",
+   "check": "text"
+  },
+  {
+   "id": "S11 record",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=15243643&rettype=medline&retmode=text",
+   "locator": "PubMed record",
+   "quote": "The introduction, methods, results, and discussion (IMRAD) structure: a fifty-year survey",
+   "check": "text"
+  },
+  {
+   "id": "S16 definition",
+   "url": "https://stylistics.academic.ru/100/",
+   "locator": "article",
+   "quote": "это функциональная разновидность современного литературного языка, обслуживающая сферу права, власти, администрации, коммерции внутри- и межгосударственных отношений",
+   "check": "text"
+  },
+  {
+   "id": "S16 modality",
+   "url": "https://stylistics.academic.ru/100/",
+   "locator": "article",
+   "quote": "стилевая окраска долженствования",
+   "check": "text"
+  },
+  {
+   "id": "S16 precision",
+   "url": "https://stylistics.academic.ru/100/",
+   "locator": "article",
+   "quote": "точностью, не допускающей инотолкования",
+   "check": "text"
+  },
+  {
+   "id": "S16 terms",
+   "url": "https://stylistics.academic.ru/100/",
+   "locator": "article",
+   "quote": "ограниченным использованием синонимов, лексическими повторами",
+   "check": "text"
+  },
+  {
+   "id": "S16 clauses",
+   "url": "https://stylistics.academic.ru/100/",
+   "locator": "article",
+   "quote": "придаточными условия",
+   "check": "text"
+  },
+  {
+   "id": "S16 conjunction",
+   "url": "https://stylistics.academic.ru/100/",
+   "locator": "article",
+   "quote": "преобладанием союзной связи внутри предложений над бессоюзной",
+   "check": "text"
+  },
+  {
+   "id": "S17",
+   "url": "https://gramota.ru/biblioteka/spravochniki/pravila-russkoy-orfografii-i-punktuatsii",
+   "locator": "page title",
+   "quote": "Правила русской орфографии и пунктуации",
+   "check": "text"
+  },
+  {
+   "id": "S18 platform",
+   "url": "https://gramota.ru/o-portale",
+   "locator": "page About",
+   "quote": "ядро современной цифровой платформы русского языка",
+   "check": "text"
+  },
+  {
+   "id": "S18 partner",
+   "url": "https://gramota.ru/o-portale",
+   "locator": "page About",
+   "quote": "Основным партнером Грамоты среди научных организаций является Институт русского языка им. В. В. Виноградова РАН",
+   "check": "text"
+  },
+  {
+   "id": "S18 council",
+   "url": "https://gramota.ru/o-portale",
+   "locator": "page About",
+   "quote": "по рекомендации Совета по русскому языку при Правительстве Российской Федерации",
+   "check": "text"
+  },
+  {
+   "id": "G1 4.1.4",
+   "quote": "При изложении требований и инструкций в тексте стандарта применяют слова: \"должен\", \"следует\", \"подлежит\", \"необходимо\", \"требуется\" ...",
+   "locator": "p. 19, 4.1.4",
+   "check": "skip",
+   "reason": "scanned copy without a text layer: read as an image",
+   "url": "https://gostexpert.ru/gost/getDoc/18"
+  },
+  {
+   "id": "G1 4.1.5",
+   "quote": "В стандарте не допускается применять: обороты разговорной речи, техницизмы и профессионализмы ...",
+   "locator": "p. 19, 4.1.5",
+   "check": "skip",
+   "reason": "scanned copy without a text layer: read as an image",
+   "url": "https://gostexpert.ru/gost/getDoc/18"
+  },
+  {
+   "id": "G1 3.9.4",
+   "quote": "Определение должно быть оптимально кратким и состоять из одного предложения.",
+   "locator": "p. 12, 3.9.4",
+   "check": "skip",
+   "reason": "scanned copy without a text layer: read as an image",
+   "url": "https://gostexpert.ru/gost/getDoc/18"
+  },
+  {
+   "id": "G1 R 4.1",
+   "quote": "При изложении содержания стандарта используют соответствующие положения ГОСТ 1.5-2001 (раздел 4*)",
+   "locator": "ГОСТ Р 1.5-2012, p. 7, 4.1",
+   "check": "skip",
+   "reason": "scanned copy without a text layer: read as an image",
+   "url": "https://gostexpert.ru/gost/getDoc/69664"
+  },
+  {
+   "id": "G7",
+   "quote": "ГОСТ 7.1-2003 Библиографическая запись. Библиографическое описание",
+   "locator": "no page opened",
+   "check": "skip",
+   "reason": "not opened: the text was not found in the open access"
+  },
+  {
+   "id": "G8",
+   "quote": "ГОСТ 15.101-98 Порядок выполнения научно-исследовательских работ",
+   "locator": "no page opened",
+   "check": "skip",
+   "reason": "not opened: the text was not found in the open access"
+  },
+  {
+   "id": "S13",
+   "quote": "ISO 704:2022 Terminology work - Principles and methods",
+   "locator": "catalogue card",
+   "check": "skip",
+   "reason": "iso.org returns HTTP 403 to automated reading",
+   "url": "https://www.iso.org/standard/72332.html"
+  },
+  {
+   "id": "S14",
+   "quote": "ISO 1087:2019 Terminology work and terminology science - Vocabulary",
+   "locator": "catalogue card",
+   "check": "skip",
+   "reason": "iso.org returns HTTP 403 to automated reading",
+   "url": "https://www.iso.org/standard/62330.html"
+  },
+  {
+   "id": "S15",
+   "quote": "Лотте Д. С., 1961. Основы построения научно-технической терминологии",
+   "locator": "none",
+   "check": "skip",
+   "reason": "not verified: no catalogue record was found"
+  },
+  {
+   "id": "S12 box",
+   "quote": "Statement of principal findings; Strengths and weaknesses of the study; ...; Unanswered questions and future research",
+   "locator": "box; text",
+   "check": "skip",
+   "reason": "scanned article without a machine-readable text in PMC and Europe PMC; read on the rendered page",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1115625/"
+  }
+ ]
+}

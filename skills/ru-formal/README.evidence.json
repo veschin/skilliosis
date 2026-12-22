@@ -1,0 +1,135 @@
+{
+ "document": "README.md (demo report on the development of ru-formal)",
+ "as_of": "2026-12-22",
+ "records": [
+  {
+   "id": "5",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 6, 4",
+   "quote": "Структурными элементами отчета о НИР являются: - титульный лист; - список исполнителей; - реферат; - содержание; - термины и определения; - перечень сокращений и обозначений; - введение; - основная часть отчета о НИР; - заключение; - список использованных источников; - приложения.",
+   "check": "text"
+  },
+  {
+   "id": "6a",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 13, 6.6.1",
+   "quote": "Цифровой материал должен оформляться в виде таблиц. Таблицы применяют для наглядности и удобства сравнения показателей",
+   "check": "text"
+  },
+  {
+   "id": "6b",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 12, 6.4.6",
+   "quote": "Перед каждым элементом перечисления следует ставить тире",
+   "check": "text"
+  },
+  {
+   "id": "6c",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 12, 6.4.6",
+   "quote": "Простые перечисления отделяются запятой, сложные - точкой с запятой",
+   "check": "text"
+  },
+  {
+   "id": "6d",
+   "url": "https://www.hse.ru/data/2020/10/06/1370744192/%D0%93%D0%9E%D0%A1%D0%A2_7_32_2017_%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BF%D0%BE_%D0%9D%D0%98%D0%A0_%D1%81_%D0%B2%D1%8B%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC.pdf",
+   "locator": "p. 16, 6.16",
+   "quote": "Сведения об источниках следует располагать в порядке появления ссылок на источники в тексте отчета и нумеровать арабскими цифрами с точкой",
+   "check": "text"
+  },
+  {
+   "id": "7a",
+   "quote": "При изложении требований и инструкций в тексте стандарта применяют слова: \"должен\", \"следует\", \"подлежит\", \"необходимо\", \"требуется\" ...",
+   "locator": "p. 19, 4.1.4",
+   "check": "skip",
+   "reason": "scanned copy without a text layer: read as an image",
+   "url": "https://gostexpert.ru/gost/getDoc/18"
+  },
+  {
+   "id": "7b",
+   "quote": "В стандарте не допускается применять: обороты разговорной речи, техницизмы и профессионализмы ...",
+   "locator": "p. 19, 4.1.5",
+   "check": "skip",
+   "reason": "scanned copy without a text layer: read as an image",
+   "url": "https://gostexpert.ru/gost/getDoc/18"
+  },
+  {
+   "id": "8",
+   "url": "http://pravo.gov.ru/proxy/ips/?savertf=&nd=102092715&page=all",
+   "locator": "article 1, part 6",
+   "quote": "При использовании русского языка как государственного языка Российской Федерации не допускается употребление слов и выражений, не соответствующих нормам современного русского литературного языка (в том числе нецензурной брани), за исключением иностранных слов, которые не имеют общеупотребительных аналогов в русском языке и перечень которых содержится в нормативных словарях, предусмотренных частью 3 настоящей статьи",
+   "check": "text"
+  },
+  {
+   "id": "9",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=12237980&rettype=abstract&retmode=text",
+   "locator": "abstract",
+   "quote": "The authors summarize 35 years of empirical research on goal-setting theory. They describe the core findings of the theory, the mechanisms by which goals operate, moderators of goal effects",
+   "check": "text"
+  },
+  {
+   "id": "10",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13872613&rettype=xml",
+   "locator": "introduction",
+   "quote": "reports that a goal should be specific, by defining a concrete area for improvement; measurable, by quantifying or indicating parameters for progress; assignable, by clearly identifying who is responsible for its execution; realistic, by establishing achievable outcomes considering available resources; and time-based, by determining a deadline for completion",
+   "check": "text"
+  },
+  {
+   "id": "11",
+   "url": "https://api.crossref.org/works/10.1037/0003-066X.54.7.493",
+   "locator": "Crossref record",
+   "quote": "Implementation intentions: Strong effects of simple plans",
+   "check": "text"
+  },
+  {
+   "id": "12a",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13269104&rettype=xml",
+   "locator": "Table 1",
+   "quote": "It refers to the conclusion to be argued",
+   "check": "text"
+  },
+  {
+   "id": "12b",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13269104&rettype=xml",
+   "locator": "Table 1",
+   "quote": "It refers to the specific facts relied on to support a given claim",
+   "check": "text"
+  },
+  {
+   "id": "12c",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13269104&rettype=xml",
+   "locator": "Table 1",
+   "quote": "It serves as the bridge to justify how the claim is derived from the data",
+   "check": "text"
+  },
+  {
+   "id": "13",
+   "quote": "Statement of principal findings; Strengths and weaknesses of the study; ...; Unanswered questions and future research",
+   "locator": "box; text",
+   "check": "skip",
+   "reason": "scanned article without a machine-readable text in PMC and Europe PMC; read on the rendered page",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1115625/"
+  },
+  {
+   "id": "14a",
+   "url": "https://stylistics.academic.ru/100/",
+   "locator": "article",
+   "quote": "это функциональная разновидность современного литературного языка, обслуживающая сферу права, власти, администрации, коммерции внутри- и межгосударственных отношений",
+   "check": "text"
+  },
+  {
+   "id": "14b",
+   "url": "https://stylistics.academic.ru/100/",
+   "locator": "article",
+   "quote": "преобладанием союзной связи внутри предложений над бессоюзной",
+   "check": "text"
+  },
+  {
+   "id": "14c",
+   "url": "https://stylistics.academic.ru/100/",
+   "locator": "article",
+   "quote": "точностью, не допускающей инотолкования",
+   "check": "text"
+  }
+ ]
+}
