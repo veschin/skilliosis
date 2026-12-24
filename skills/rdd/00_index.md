@@ -4,7 +4,7 @@ Skill for agent-led product work: result card, one agreement, TZ, separate TODO,
 
 - `SKILL.md` -- procedure and operating rules
 - `TZ.md` -- requirements
-- `TODO.md` -- waves and task index
+- `TODO.md` -- stages and task index
 - `tasks/` -- one task per file
 - `scenarios/` -- Gherkin bad-path and happy-path scenarios
 - `docs/contracts/` -- frozen artifact formats

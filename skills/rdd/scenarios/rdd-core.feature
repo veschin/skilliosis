@@ -27,7 +27,7 @@ Feature: TZ, TODO, task files and scenarios
   @P0 @happy
   Scenario: TZ, TODO and task files are separated
     Given TZ.md contains only FR and NFR
-    And TODO.md lists waves and tasks
+    And TODO.md lists stages and tasks
     And every task has a file in tasks/
     And every task references a scenario file
     When the tracker validates the product

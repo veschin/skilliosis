@@ -172,8 +172,8 @@ Feature: Failure modes and self-check
     And invariant: the fix is "Compile epics from leaf tasks; name the beneficiary and the end-to-end check"
 
   @P1 @bad
-  Scenario: Failure mode is rejected: A task or wave starts before TZ and scenarios
-    Given a task output matches the failure "A task or wave starts before TZ and scenarios"
+  Scenario: Failure mode is rejected: A task or stage starts before TZ and scenarios
+    Given a task output matches the failure "A task or stage starts before TZ and scenarios"
     When self-check evaluates the output
     Then the failure is rejected
     And invariant: the fix is "Audit or reconstruct TZ; write bad paths first"
@@ -200,11 +200,11 @@ Feature: Failure modes and self-check
     And invariant: the fix is "Drive tests from scenarios; prove the bad path fails before the fix"
 
   @P1 @bad
-  Scenario: Failure mode is rejected: A wave closes on module checks only
-    Given a task output matches the failure "A wave closes on module checks only"
+  Scenario: Failure mode is rejected: A stage closes on module checks only
+    Given a task output matches the failure "A stage closes on module checks only"
     When self-check evaluates the output
     Then the failure is rejected
-    And invariant: the fix is "Run whole-product end-to-end and measure limits before P1"
+    And invariant: the fix is "Run the stage end-to-end check; a stage ends with a working MVP"
 
   @P1 @bad
   Scenario: Failure mode is rejected: A stuck project is treated as partly good
@@ -240,6 +240,90 @@ Feature: Failure modes and self-check
     When self-check evaluates the output
     Then the failure is rejected
     And invariant: the fix is "Move evidence and next prerequisites into the owning checklist"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: A complex epic starts without the top-level plan shown
+    Given a task output matches the failure "A complex epic starts without the top-level plan shown"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Show stages, tasks, subtasks, gates and the MVP of each stage before the first task"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: A task skips a pipeline step
+    Given a task output matches the failure "A task skips a pipeline step"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Run all ten steps in order; return to the skipped step and redo it"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: A finding does not reopen earlier steps
+    Given a task output matches the failure "A finding does not reopen earlier steps"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Return to the earliest affected step and redo its checks"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: A design accepted after one improvement pass
+    Given a task output matches the failure "A design accepted after one improvement pass"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Run five improvement passes; each removes one superfluous element or flaw"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: A design invented beyond the requirements
+    Given a task output matches the failure "A design invented beyond the requirements"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Cite TZ IDs and scenarios; unknown behavior goes to TZ before code"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: Overengineering beyond the request
+    Given a task output matches the failure "Overengineering beyond the request"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Delete superfluous abstractions; the minimum design meets every requirement"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: MA golden datasets used only when the owner tags them
+    Given a task output matches the failure "MA golden datasets used only when the owner tags them"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Run MA automatically at analysis and design; no owner tag is needed"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: A retrospective skipped after two tasks or at a stage boundary
+    Given a task output matches the failure "A retrospective skipped after two tasks or at a stage boundary"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Run the retrospective before the next task or the stage close"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: A retrospective records findings without fixes
+    Given a task output matches the failure "A retrospective records findings without fixes"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Fix every flaw, optimize inaccuracies and reopen the affected steps or tasks"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: Profiling skipped for the changed paths
+    Given a task output matches the failure "Profiling skipped for the changed paths"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Profile everything changed and record before/after measurements in evidence"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: A design reduced to contracts without a process audit
+    Given a task output matches the failure "A design reduced to contracts without a process audit"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Audit the processes, simplify everything and answer the architect questions before contracts"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: An architect question left unanswered
+    Given a task output matches the failure "An architect question left unanswered"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Answer: needed? why? what task? simpler? covers every need?; cite TZ IDs and scenarios"
 
   @P0 @happy
   Scenario: Final audit precedes done

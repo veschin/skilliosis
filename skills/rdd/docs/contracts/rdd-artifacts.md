@@ -6,11 +6,11 @@ Frozen formats for the rdd skill workspace.
 
 - Holds FR and NFR requirements plus fixed sections: purpose, architecture, constraints, use cases, epics, acceptance, priority and contracts.
 - No tasks, task checkboxes, task or story definitions, checklists or evidence lines.
-- New waves append a dated section; old requirement text is not rewritten.
+- New stages append a dated section; old requirement text is not rewritten.
 
 ## 2. TODO.md
 
-- Index of waves and tasks only.
+- Index of stages and tasks only.
 - One line per task: status box, ID, title, task file, dependencies/gates, scenario file.
 - Bad paths are summarized on the line; Gherkin stays in `scenarios/`; no `Feature:` or `Scenario:` lines.
 - No task implementation details.

@@ -15,7 +15,7 @@ files: ["TZ.md", "TODO.md", "tasks/", "scenarios/rdd-core.feature", "docs/contra
 
 ## Outcome
 
-`TZ.md` contains only requirements; `TODO.md` is an index of waves and tasks; every task is a file in `tasks/`; Gherkin lives in `scenarios/`.
+`TZ.md` contains only requirements; `TODO.md` is an index of stages and tasks; every task is a file in `tasks/`; Gherkin lives in `scenarios/`.
 
 ## Subtasks
 

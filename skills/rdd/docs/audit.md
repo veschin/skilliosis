@@ -23,18 +23,18 @@ Hash input: `TZ.md`, `SKILL.md`, `00_index.md`, `scenarios/`, `docs/contracts/`,
 | FR-04 TZ requirements only | `parse_tz`; `tz_no_tasks`, `tz_requirements` tests |
 | FR-05 TODO index and task files | `parse_todo`; `todo_format`, `todo_links_tasks`, `todo_mark` tests |
 | FR-06 triage and epic rule | `SKILL.md` Task plan |
-| FR-07 waves P0 to P2 | `SKILL.md` Task plan; `TODO.md` waves |
-| FR-08 new waves P3+ | `SKILL.md` Task plan; `TZ.md` section 9 |
+| FR-07 stages P0 to P2 | `SKILL.md` Task plan; `TODO.md` stages |
+| FR-08 new stages P3+ | `SKILL.md` Task plan; `TZ.md` section 9 |
 | FR-09 gates and dependencies | `gate_unique`, `gate_exists`, `gate_open`, `acyclic`, `disjoint_files` tests; closed gate named in `next` |
 | FR-10 Gherkin first and bad paths | `scenario_contract`, `task_refs`, `task_files`, `task_paths` tests; `scenarios/*.feature` with `@bad`/`@happy`, bad first, `invariant:` |
 | FR-11 task file basis needs accept fail | `task_frontmatter`, `task_basis`, `task_paths`, `evidence_format` tests |
-| FR-12 pipeline and clean passes | `clean_passes` test; 10 clean `pass` ledger entries for tasks 01-05 |
+| FR-12 ten-step pipeline, architecture design, MA, retrospective and clean passes | `clean_passes` test; 10 clean `pass` ledger entries for tasks 01-05; `scenario_contract` test |
 | FR-13 independent review | `review_accepted` test; 5 `accept` review entries from reviewer RddReview; reviewer section below |
 | FR-14 card, ledger and automation | `card_pinned`, `ledger_state` tests; `test_validate_is_deterministic` |
 | FR-15 migration order | `test_migration_rules_in_skill_order`; `scenarios/rdd-migration.feature` |
 | FR-16 open questions | `open_questions` test; `questions.md` absent |
 | FR-17 done means audited | `selfcheck_audit` test; this audit; evidence rules |
-| FR-18 failure modes and self-check | `SKILL.md` Failure modes and Session mistakes; 31 row scenarios in `rdd-failure-modes.feature`; `failure_scenarios` and `selfcheck` tests |
+| FR-18 failure modes and self-check | `SKILL.md` Failure modes and Session mistakes; 43 row scenarios in `rdd-failure-modes.feature`; `failure_scenarios` and `selfcheck` tests |
 | NFR-01 picture in chat | `SKILL.md` Forms; `scenario_contract` and `selfcheck_picture` tests |
 | NFR-02 card budget | `SKILL.md` Workflow 0; `TZ.md` section 5; text rule only |
 | NFR-03 deterministic validation | `test_validate_is_deterministic`; tracker owns verdicts |

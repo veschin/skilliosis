@@ -1,6 +1,6 @@
 # rdd -- Technical Specification
 
-This file is written once and extended by dated sections when a new wave is opened.
+This file is written once and extended by dated sections when a new stage is opened.
 
 ## 1. Purpose and scope
 
@@ -13,7 +13,7 @@ The path is one agreed card, one TZ, a separate TODO, separate task files, Gherk
 |---|---|
 | `SKILL.md` | Procedure: card, agreement, TZ, task plan, pipeline, migration, automation, failure modes. |
 | `TZ.md` | Requirements only: FR and NFR, with dated additions. No tasks, stories or checklists. |
-| `TODO.md` | Index of waves, tasks, dependencies, gates and status. No task details. |
+| `TODO.md` | Index of stages, tasks, dependencies, gates and status. No task details. |
 | `tasks/NN-slug.md` | One task per file: outcome, subtasks, bad and happy paths, gate, evidence. |
 | `scenarios/*.feature` | Gherkin acceptance scenarios, bad paths first. |
 | `docs/contracts/` | Frozen artifact formats and limits. |
@@ -31,15 +31,15 @@ The path is one agreed card, one TZ, a separate TODO, separate task files, Gherk
 ### Requirements and task plan
 
 - FR-04. `TZ.md` holds FR and NFR requirements; no tasks, stories, checklists, risks or open questions. New work appends a dated section; old text is not rewritten.
-- FR-05. `TODO.md` is an index of waves and tasks. Every task is a separate file in `tasks/`; the index names wave, task ID, title, needs, gate and status.
+- FR-05. `TODO.md` is an index of stages and tasks. Every task is a separate file in `tasks/`; the index names stage, task ID, title, needs, gate and status.
 - FR-06. Triage classifies work as simple, medium or epic. An epic has no work of its own and is compiled only from leaf tasks.
-- FR-07. Tasks are ordered in waves P0 -> P1 -> P2. P0 is the shortest path to the first usable result. A wave closes with an end-to-end check of the whole product. P1/P2 stay frozen until P0 is accepted.
-- FR-08. New improvements open new waves P3, P4, P5; each wave appends a dated section to `TZ.md` and adds its tasks to `TODO.md`.
+- FR-07. The top-level plan (stages -> tasks -> subtasks, gates, MVP) is shown to the owner before the first task of an epic. Stages follow P0 -> P1 -> P2; P0 is the shortest path to the first usable result. Every stage splits into tasks with subtasks and ends with a working MVP and an end-to-end check of the whole product. P1/P2 stay frozen until P0 is accepted.
+- FR-08. New improvements open new stages P3, P4, P5; each stage appends a dated section to `TZ.md` and adds its tasks to `TODO.md`.
 - FR-09. Dependencies and gates are explicit. A closed gate prevents start; a failed gate blocks all descendants. Parallel work only with disjoint files; one task, one branch, one writer.
 - FR-10. Scenarios are Gherkin. Bad paths precede happy paths; each bad path names the error code and the invariant it preserves. A scenario that reveals a requirement updates `TZ.md` with a dated addition before code. A bad-path test must fail before the fix passes it.
 - FR-11. Every task file holds Basis (TZ requirement IDs), Needs, Accept, Fail, scenario references and evidence. A task is checked only with Evidence.
-- FR-12. Every task follows the pipeline in order: analysis and research, scenario review, design gate, tests, implementation, full checks and measurements, 2-5 clean passes. The design gate precedes code.
-- FR-13. Another session reviews each task against the TZ, scenarios, bad paths, invariants, tests, evidence, budgets, isolation and regressions. Verdict is `accept` or a numbered `reject`. Reject loops fix -> re-review. Merge is `--no-ff` after accept; wave checks run on main.
+- FR-12. Every task runs ten mandatory steps in order: analysis with grown failure scenarios and automatic MA; design as full architectural work - process audit, simplification, architect questions (needed? why? what task? simpler? covers every need? what changes and stays?) and automatic MA golden datasets; improvement x5; TDD; improvement; implementation; improvement; code review; improvement; commit. From any step return to the earliest affected step and redo it; a skipped step is a defect. The design gate precedes code; two clean passes and an accepted review precede commit. After every two completed tasks and at every stage boundary, a retrospective evaluates what was done, fixes every flaw, optimizes inaccuracies, profiles everything changed and reopens the affected steps.
+- FR-13. Another session reviews each task against the TZ, scenarios, bad paths, invariants, tests, evidence, budgets, isolation and regressions. Verdict is `accept` or a numbered `reject`. Reject loops fix -> re-review. Merge is `--no-ff` after accept; stage checks run on main.
 - FR-14. Automation is 90% deterministic core and 10% LLM. Tracker, validator and ledger own state and verdicts; LLM proposes content. `card.json` mirrors the pinned card. Ledger is append-only. No state lives only in chat.
 - FR-15. Migration (`rdd-migrate`) runs: freeze and inventory; audit or reconstruct TZ; audit functions until convergence; pin TZ; build ideal TODO; verify TZ <-> TODO <-> implementation; run standard rdd; final audit and retirement. Old code and old statuses are not evidence. Probes and tests are behavior contracts and are not weakened.
 - FR-16. Open questions live in one file, travel in a batch, and block only affected scenarios marked `proposal`.
@@ -55,7 +55,7 @@ The path is one agreed card, one TZ, a separate TODO, separate task files, Gherk
 | NFR-03 | Validation is deterministic: the same tree and ledger produce the same verdict; an LLM statement never opens a gate. |
 | NFR-04 | Scripts use Python 3.10+ stdlib only; tracker exit codes are 0 valid, 1 stale, 2 invalid. |
 | NFR-05 | No credentials, no external side effects, no hidden state. |
-| NFR-06 | No duplicate source of truth: `TZ.md` = FR/NFR; `TODO.md` = wave and task index; `tasks/` = work; `scenarios/` = behavior; `SKILL.md` = procedure; tracker = verdicts. |
+| NFR-06 | No duplicate source of truth: `TZ.md` = FR/NFR; `TODO.md` = stage and task index; `tasks/` = work; `scenarios/` = behavior; `SKILL.md` = procedure; tracker = verdicts. |
 | NFR-07 | Every validator rule has a planted bad-artifact test. |
 
 ## 5. Technology constraints and starting budgets
@@ -94,7 +94,7 @@ E0 -> E1 -> E2 -> E3 -> E4 -> E5. E3 starts only after TZ and task contract are 
 - Migration function audit converges before TODO is built.
 - Final audit compares the card, TZ, scenarios and constraints with the delivered result.
 
-## 9. Work priority and delivery waves
+## 9. Work priority and delivery stages
 
 - `P0` is the core result. Missing any `P0` item fails the task regardless of `P1` or `P2`.
 - `P1` covers requirements outside the core. It is done after all `P0` work and cannot replace `P0`.
