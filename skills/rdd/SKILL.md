@@ -7,7 +7,7 @@ HARD GATE: the owner is a living person with a very limited attention budget. Th
 
 ## Current state
 
-The skill ships `00_index.md`, `TZ.md`, `TODO.md`, `tasks/`, `scenarios/`, `docs/contracts/`, `grill-me.md`, `packs/README.md` with sixteen `packs/<kind>.md` files, and the tracker `scripts/todo.py`. The result card is agreed exactly once; done requires an audit. Task triage, waves and exits, task-file contract, task pipeline, migration and ledger rules are mandatory. The workspace is `TZ.md` = requirements, `TODO.md` = wave/task index, `tasks/NN-slug.md` = task files, `scenarios/*.feature` = Gherkin, `docs/contracts/` = frozen formats. New waves P3+ append dated TZ sections.
+The skill ships `00_index.md`, `TZ.md`, `TODO.md`, `tasks/`, `scenarios/`, `docs/contracts/`, `docs/audit.md`, `card.json`, `ledger.jsonl`, `grill-me.md`, `packs/README.md` with sixteen `packs/<kind>.md` files, and the scripts `todo.py` and `test_todo.py`. The result card is agreed exactly once; done requires an audit. Task triage, waves and exits, task-file contract, task pipeline, migration and ledger rules are mandatory. The workspace is `TZ.md` = requirements, `TODO.md` = wave/task index, `tasks/NN-slug.md` = task files, `scenarios/*.feature` = Gherkin, `docs/contracts/` = frozen formats. New waves P3+ append dated TZ sections.
 
 ## Workflow
 
@@ -48,7 +48,7 @@ The skill ships `00_index.md`, `TZ.md`, `TODO.md`, `tasks/`, `scenarios/`, `docs
 
 - One `TZ.md` per product holds purpose, architecture, FR/NFR, constraints, use cases, epics, acceptance, priority and fixed contracts. It holds no tasks, stories, checklists or evidence. New waves append a dated section; old requirement text is not rewritten.
 - `TODO.md` is the index of waves and tasks: status box, ID, title, task file, dependencies/gates, scenario file and bad-path summary. It holds no Gherkin and no task details.
-- Every task is a separate file `tasks/NN-slug.md` with frontmatter (`id`, `title`, `priority`, `status`, `depends_on`, `gate_out`, `tz`, `scenarios`, `contracts`) and sections Outcome, Subtasks, Exit gate, Verification evidence. Never put a task in `TZ.md`.
+- Every task is a separate file `tasks/NN-slug.md` with frontmatter (`id`, `title`, `priority`, `status`, `depends_on`, `gate_out`, `tz`, `scenarios`, `contracts`, `files`) and sections Outcome, Subtasks, Exit gate, Verification evidence. Never put a task in `TZ.md`.
 - Every subtask has bad-path and happy-path scenarios; bad paths come first and name the error outcome and invariant. Gherkin lives in `scenarios/*.feature`.
 - Requirements: unique `- FR-01. ...` and `- NFR-01. ...` lines or NFR table rows. Task `tz` references requirement IDs and sections.
 - Close a task only with observed `Evidence: command or procedure | observed result | limits` in its Verification evidence section.
@@ -63,7 +63,7 @@ The skill ships `00_index.md`, `TZ.md`, `TODO.md`, `tasks/`, `scenarios/`, `docs
 - Waves follow P0 -> P1 -> P2. P0 is the shortest path to the first usable result. Do not start P1 until every P0 task is accepted, the wave end-to-end check passes, and budgets and limits are measured. P1/P2 stay frozen; a new idea is a task, not a mid-wave interruption.
 - New improvements open P3, P4, P5: append a dated section to `TZ.md`, add index rows to `TODO.md`, and create task files under `tasks/`.
 - Dependencies and gates (`depends_on`, `gate_out`) are explicit. A task with a closed gate is not started; a failed gate blocks all descendants. Parallel work only when files are disjoint; one task - one branch, one writer; no worktrees.
-- A task is one independently useful result in `tasks/NN-slug.md`; frontmatter fields `id`, `title`, `priority`, `status`, `depends_on`, `gate_out`, `tz`, `scenarios`, `contracts`; body Outcome, Subtasks with bad and happy paths, Exit gate, Verification evidence. `TODO.md` references it; never put the task body in `TZ.md`.
+- A task is one independently useful result in `tasks/NN-slug.md`; frontmatter fields `id`, `title`, `priority`, `status`, `depends_on`, `gate_out`, `tz`, `scenarios`, `contracts`, `files`; body Outcome, Subtasks with bad and happy paths, Exit gate, Verification evidence. `TODO.md` references it; never put the task body in `TZ.md`.
 - Scenarios come first: Gherkin; bad paths before happy paths; each bad path names its error code and the invariant it must preserve. A bad-path test must fail against a wrong implementation before the fix passes it. A scenario that reveals a new requirement updates `TZ.md` before code and reopens affected checks.
 - Task quality bar: answers every question in the file; references TZ IDs and scenario names; describes behavior and result, not process or file names; no open questions; an empty session can execute it without re-scoping. Bad-path conditions are P0: no side result compensates for a missing core interaction.
 - Subtask priority is explicit. "All P0 done" means the whole product works end to end, not that code for each module compiles.
@@ -114,7 +114,9 @@ python3 "$tracker" validate; python3 "$tracker" status; python3 "$tracker" next
 
 - Workspace: `TZ.md`, `TODO.md`, `tasks/`, `scenarios/`, `docs/contracts/`. Start a session from `00_index.md`, `TZ.md` and `TODO.md` at the workspace root, never from chat. `--root DIR` selects another workspace.
 - State changes: `start ID "worker, scope, next check"`, `block ID "missing input, attempted check, resolver"`, `done ID "command or procedure | observed result | limits"`, `reopen ID "reason"`. `done` needs an active task; it writes evidence into the task file and the transition into `ledger.jsonl`.
-- `validate` checks: TZ has no checkboxes; TODO links every task; each task has frontmatter, bad and good paths, existing scenario and contract files; TZ IDs exist and cover all FR/NFR; dependency graph is acyclic; every gate exists; active and done tasks have open gates; done tasks have evidence; no orphan scenarios.
+- Passes and review: `pass ID "clean: ..."` records a clean pass or a finding; `review ID "accept: ..."` or `reject: ...` records a reviewer verdict. A done task needs two consecutive clean passes and an accepted review after its last start or reopen.
+- `selfcheck REPORT` rejects a report that opens with prose or claims done before the final audit task; otherwise it prints "N of M tasks, audit not started".
+- `validate` checks: TZ holds only FR/NFR (no checkboxes, task definitions or evidence); TODO is a well-formed index without Gherkin and matches task files; task frontmatter, bad then happy paths, Basis and invariant-bearing bad paths, scenario and contract refs; Gherkin scenarios carry `@bad`/`@happy` and `@P0`/`@P1` tags, Given/When/Then, bad paths before happy paths, and an invariant on every bad path; every failure-mode row has a fix and a negative scenario; TZ IDs exist and cover all FR/NFR; dependency graph is acyclic and every gate exists; active and done tasks have open gates; done tasks have evidence; no orphan scenarios; `card.json` pin matches the ledger; the ledger matches task state; done tasks have two clean passes and an accepted review; active tasks own disjoint files; `questions.md` has no open questions.
 - Exit 0 valid, 2 invalid; 1 is reserved for a stale generated index. State changes accept `--dry-run`.
 - The script checks structure and state, not execution. Tracing the promised benefit to its source stays your job.
 
@@ -178,6 +180,7 @@ After the card, when the TODO is drafted: name the dominant kind with one reason
 
 | Script | Use |
 |---|---|
-| `~/.omp/agent/managed-skills/rdd/scripts/todo.py` | Tracker and validator for TZ, TODO, task files and scenarios. Python 3.10+, stdlib only. `--help` lists commands. |
+| `~/.omp/agent/managed-skills/rdd/scripts/todo.py` | Tracker and validator for TZ, TODO, task files, scenarios, card and ledger. Python 3.10+, stdlib only. `--help` lists commands. |
+| `~/.omp/agent/managed-skills/rdd/scripts/test_todo.py` | Planted bad-artifact tests for every validator rule. Stdlib unittest. |
 
 Self-check before yielding: the card was the first visible output and showed the result with what changes and what does not; the owner agreed once; triage and waves ran; every task has scenarios, accept/fail, and a card element; two clean passes and review precede done; the audit ran; the report opens with a picture.

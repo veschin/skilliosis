@@ -2,12 +2,13 @@
 id: "01"
 title: "TZ, TODO, task files and scenarios separated"
 priority: P0
-status: pending
+status: done
 depends_on: []
 gate_out: G1
 tz: ["§3 FR-04, FR-05; §4 NFR-06", "§8 Acceptance", "§10 Fixed contracts"]
 scenarios: ["scenarios/rdd-core.feature"]
 contracts: ["docs/contracts/rdd-artifacts.md"]
+files: ["TZ.md", "TODO.md", "tasks/", "scenarios/rdd-core.feature", "docs/contracts/rdd-artifacts.md", "scripts/todo.py", "scripts/test_todo.py"]
 ---
 
 # 01 -- TZ, TODO, task files and scenarios separated
@@ -35,4 +36,5 @@ Every scenario in `scenarios/rdd-core.feature` passes; the tracker exits 0 on th
 
 ## Verification evidence
 
-pending
+
+- python3 scripts/test_todo.py T01 (10 tests) | Ran 10 tests OK; TZ task definitions and orphans rejected | temporary fixtures

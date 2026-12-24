@@ -2,12 +2,13 @@
 id: "02"
 title: "rdd-migrate algorithm"
 priority: P0
-status: pending
+status: done
 depends_on: ["G1"]
 gate_out: G2
 tz: ["§3 FR-15", "§8 Acceptance", "§9 Work priority"]
 scenarios: ["scenarios/rdd-migration.feature"]
 contracts: ["docs/contracts/rdd-artifacts.md"]
+files: ["SKILL.md", "scenarios/rdd-migration.feature", "scripts/test_todo.py"]
 ---
 
 # 02 -- rdd-migrate algorithm
@@ -35,4 +36,5 @@ Every scenario in `scenarios/rdd-migration.feature` passes; `SKILL.md` contains 
 
 ## Verification evidence
 
-pending
+
+- python3 scripts/test_todo.py test_migration_rules_in_skill_order | Ran 1 test OK; SKILL.md migration order and convergence gate | text assertions

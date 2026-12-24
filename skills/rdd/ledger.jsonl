@@ -1,0 +1,31 @@
+{"ts": 1798128783, "action": "card", "task": "", "status": "pinned", "note": "card.json | 2609ae7 | completion-request"}
+{"ts": 1798129344, "action": "start", "task": "01", "status": "active", "note": "rdd worker, task 01, two clean passes"}
+{"ts": 1798129346, "action": "pass", "task": "01", "status": "clean", "note": "clean: python3 scripts/test_todo.py T01 (10 tests) | Ran 10 tests OK | temporary fixtures"}
+{"ts": 1798129348, "action": "pass", "task": "01", "status": "clean", "note": "clean: repeat T01 tests | Ran 10 tests OK | temporary fixtures"}
+{"ts": 1798129348, "action": "review", "task": "01", "status": "accept", "note": "accept: independent reviewer RddReview accepted task 01"}
+{"ts": 1798129348, "action": "done", "task": "01", "status": "done", "note": "python3 scripts/test_todo.py T01 (10 tests) | Ran 10 tests OK; TZ task definitions and orphans rejected | temporary fixtures"}
+{"ts": 1798129348, "action": "start", "task": "02", "status": "active", "note": "rdd worker, task 02, two clean passes"}
+{"ts": 1798129348, "action": "pass", "task": "02", "status": "clean", "note": "clean: python3 scripts/test_todo.py test_migration_rules_in_skill_order | Ran 1 test OK | text assertions"}
+{"ts": 1798129349, "action": "pass", "task": "02", "status": "clean", "note": "clean: repeat migration test | Ran 1 test OK | text assertions"}
+{"ts": 1798129349, "action": "review", "task": "02", "status": "accept", "note": "accept: independent reviewer RddReview accepted task 02"}
+{"ts": 1798129349, "action": "done", "task": "02", "status": "done", "note": "python3 scripts/test_todo.py test_migration_rules_in_skill_order | Ran 1 test OK; SKILL.md migration order and convergence gate | text assertions"}
+{"ts": 1798129349, "action": "start", "task": "03", "status": "active", "note": "rdd worker, task 03, two clean passes"}
+{"ts": 1798129350, "action": "pass", "task": "03", "status": "clean", "note": "clean: python3 scripts/test_todo.py T03 (6 tests) | Ran 6 tests OK | temporary fixtures"}
+{"ts": 1798129351, "action": "pass", "task": "03", "status": "clean", "note": "clean: repeat T03 tests | Ran 6 tests OK | temporary fixtures"}
+{"ts": 1798129351, "action": "review", "task": "03", "status": "accept", "note": "accept: independent reviewer RddReview accepted task 03"}
+{"ts": 1798129351, "action": "done", "task": "03", "status": "done", "note": "python3 scripts/test_todo.py T03 (6 tests) | Ran 6 tests OK; task contract fields and bad-path invariants enforced | temporary fixtures"}
+{"ts": 1798129351, "action": "start", "task": "04", "status": "active", "note": "rdd worker, task 04, two clean passes"}
+{"ts": 1798129353, "action": "pass", "task": "04", "status": "clean", "note": "clean: python3 scripts/test_todo.py T04 (13 tests) | Ran 13 tests OK; 27 rules covered | temporary fixtures"}
+{"ts": 1798129355, "action": "pass", "task": "04", "status": "clean", "note": "clean: repeat T04 tests | Ran 13 tests OK; 27 rules covered | temporary fixtures"}
+{"ts": 1798129355, "action": "review", "task": "04", "status": "accept", "note": "accept: independent reviewer RddReview accepted task 04"}
+{"ts": 1798129355, "action": "done", "task": "04", "status": "done", "note": "python3 scripts/test_todo.py T04 (13 tests) | Ran 13 tests OK; 27 rules with planted bad artifacts; validate exits 0 | temporary fixtures"}
+{"ts": 1798129355, "action": "start", "task": "05", "status": "active", "note": "rdd worker, task 05, two clean passes"}
+{"ts": 1798129356, "action": "pass", "task": "05", "status": "clean", "note": "clean: python3 scripts/test_todo.py T05 (5 tests) | Ran 5 tests OK | temporary fixtures"}
+{"ts": 1798129357, "action": "pass", "task": "05", "status": "clean", "note": "clean: repeat T05 tests | Ran 5 tests OK | temporary fixtures"}
+{"ts": 1798129357, "action": "review", "task": "05", "status": "accept", "note": "accept: independent reviewer RddReview accepted task 05"}
+{"ts": 1798129357, "action": "done", "task": "05", "status": "done", "note": "python3 scripts/test_todo.py T05 (5 tests) | Ran 5 tests OK; selfcheck and 31 failure rows covered | temporary fixtures"}
+{"ts": 1798129476, "action": "start", "task": "06", "status": "active", "note": "rdd worker, task 06 final audit, two clean passes"}
+{"ts": 1798129479, "action": "pass", "task": "06", "status": "clean", "note": "clean: python3 scripts/test_todo.py | Ran 40 tests OK | temporary fixtures"}
+{"ts": 1798129482, "action": "pass", "task": "06", "status": "clean", "note": "clean: repeat python3 scripts/test_todo.py | Ran 40 tests OK | temporary fixtures"}
+{"ts": 1798129482, "action": "review", "task": "06", "status": "accept", "note": "accept: independent reviewer RddReview accepted task 06 and docs/audit.md"}
+{"ts": 1798129482, "action": "done", "task": "06", "status": "done", "note": "python3 scripts/test_todo.py | Ran 40 tests OK; python3 scripts/todo.py validate exit 0; docs/audit.md revision e7e503d4 | temporary fixtures and local workspace"}

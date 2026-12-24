@@ -2,12 +2,13 @@
 id: "05"
 title: "Failure modes and self-check as scenarios"
 priority: P1
-status: pending
+status: done
 depends_on: ["G3"]
 gate_out: G5
 tz: ["§3 FR-01, FR-02, FR-03, FR-09, FR-17, FR-18", "§4 NFR-01, NFR-02", "§8 Acceptance"]
 scenarios: ["scenarios/rdd-failure-modes.feature"]
 contracts: ["docs/contracts/rdd-artifacts.md"]
+files: ["SKILL.md", "scripts/todo.py", "scripts/test_todo.py", "scenarios/rdd-failure-modes.feature"]
 ---
 
 # 05 -- Failure modes and self-check as scenarios
@@ -36,4 +37,5 @@ Every scenario in `scenarios/rdd-failure-modes.feature` passes; self-check rejec
 
 ## Verification evidence
 
-pending
+
+- python3 scripts/test_todo.py T05 (5 tests) | Ran 5 tests OK; selfcheck and 31 failure rows covered | temporary fixtures

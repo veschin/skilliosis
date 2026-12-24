@@ -1,0 +1,38 @@
+{
+  "pin": {
+    "file": "card.json",
+    "revision": "2609ae7",
+    "turn": "completion-request"
+  },
+  "picture": "tasks 01-06 pending -> done; validator, tests, card and ledger in skills/rdd",
+  "result": "rdd workspace completed and audited; the sanitized mirror is pushed after the audit",
+  "changes": [
+    "scripts/todo.py: validator rules, card and ledger checks, pass/review/selfcheck, closed gates in next",
+    "scripts/test_todo.py: planted bad-artifact tests for every validator rule",
+    "tasks/*.md: files field, evidence and statuses",
+    "docs/contracts/rdd-artifacts.md: task, card and ledger contract",
+    "docs/audit.md: final audit report",
+    "card.json and ledger.jsonl",
+    "SKILL.md: tracker commands and validator rules"
+  ],
+  "stays": [
+    "TZ.md requirements FR-01..FR-18 and NFR-01..NFR-07",
+    "packs/ and grill-me.md",
+    "scenario files are not weakened"
+  ],
+  "poc": "",
+  "mvp": "",
+  "risks": [
+    "validator rules added beyond the original tracker: passes, review, files, card, ledger"
+  ],
+  "assumptions": [
+    "Basis is task.tz, Needs is task.depends_on, Accept and Fail are happy and bad paths",
+    "missing automation rules are implemented in todo.py with planted bad-artifact tests"
+  ],
+  "acceptance": [
+    "python3 scripts/todo.py validate exits 0",
+    "python3 scripts/test_todo.py passes",
+    "independent review accepts the audit",
+    "sanitized mirror pushed to origin main"
+  ]
+}

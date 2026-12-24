@@ -2,12 +2,13 @@
 id: "04"
 title: "card.json, ledger and validator rules"
 priority: P1
-status: pending
+status: done
 depends_on: ["G3"]
 gate_out: G4
 tz: ["§3 FR-09, FR-14", "§4 NFR-03, NFR-04, NFR-07"]
 scenarios: ["scenarios/rdd-automation.feature"]
 contracts: ["docs/contracts/rdd-artifacts.md"]
+files: ["scripts/todo.py", "scripts/test_todo.py", "card.json", "ledger.jsonl", "docs/contracts/rdd-artifacts.md", "scenarios/rdd-automation.feature"]
 ---
 
 # 04 -- card.json, ledger and validator rules
@@ -35,4 +36,5 @@ Every scenario in `scenarios/rdd-automation.feature` passes; each rule has a pla
 
 ## Verification evidence
 
-pending
+
+- python3 scripts/test_todo.py T04 (13 tests) | Ran 13 tests OK; 27 rules with planted bad artifacts; validate exits 0 | temporary fixtures

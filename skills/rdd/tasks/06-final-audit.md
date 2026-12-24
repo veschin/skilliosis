@@ -2,12 +2,13 @@
 id: "06"
 title: "Final audit of the rdd skill against TZ"
 priority: P2
-status: pending
+status: done
 depends_on: ["G2", "G4", "G5"]
 gate_out: G6
 tz: ["§3 FR-01..FR-18", "§4 NFR-01..NFR-07", "§8 Acceptance", "§9 Work priority"]
 scenarios: ["scenarios/rdd-core.feature", "scenarios/rdd-migration.feature", "scenarios/rdd-task-contract.feature", "scenarios/rdd-automation.feature", "scenarios/rdd-failure-modes.feature", "scenarios/rdd-final-audit.feature"]
 contracts: ["docs/contracts/rdd-artifacts.md"]
+files: ["TZ.md", "TODO.md", "tasks/", "scenarios/", "docs/", "SKILL.md", "scripts/todo.py", "scripts/test_todo.py", "card.json", "ledger.jsonl"]
 ---
 
 # 06 -- Final audit of the rdd skill against TZ
@@ -36,4 +37,5 @@ Every scenario in all scenario files passes; audit report names the revision, co
 
 ## Verification evidence
 
-pending
+
+- python3 scripts/test_todo.py | Ran 40 tests OK; python3 scripts/todo.py validate exit 0; docs/audit.md revision e7e503d4 | temporary fixtures and local workspace
