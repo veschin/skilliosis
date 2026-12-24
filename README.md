@@ -137,9 +137,9 @@ is a directory with a `SKILL.md` and any files it needs.
 #### [rdd](skills/rdd/)
 
 - **Purpose:** Start a task request with a result card: a picture of the desired result, with what changes and what stays.
-- **Result:** One agreed card, then a `TZ.md` with requirements, stories and tasks, and an audit of the delivered result against the card.
+- **Result:** One agreed card, then `TZ.md` requirements, a `TODO.md` task index, task files, Gherkin scenarios, and an audit of the delivered result against the card.
 - **Scripts:**
-  - `todo.py` validates the checklist, lists ready tasks, and records task state and evidence.
+  - `todo.py` validates TZ, TODO, task files and scenarios, lists ready tasks, and records task state and evidence.
 
 ### Analytics
 

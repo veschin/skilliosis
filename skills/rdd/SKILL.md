@@ -7,7 +7,7 @@ HARD GATE: the owner is a living person with a very limited attention budget. Th
 
 ## Current state
 
-The skill ships `grill-me.md`, `packs/README.md` with sixteen `packs/<kind>.md` files, and the tracker `scripts/todo.py`. The result card is agreed exactly once; done requires an audit.
+The skill ships `00_index.md`, `TZ.md`, `TODO.md`, `tasks/`, `scenarios/`, `docs/contracts/`, `grill-me.md`, `packs/README.md` with sixteen `packs/<kind>.md` files, and the tracker `scripts/todo.py`. The result card is agreed exactly once; done requires an audit. Task triage, waves and exits, task-file contract, task pipeline, migration and ledger rules are mandatory. The workspace is `TZ.md` = requirements, `TODO.md` = wave/task index, `tasks/NN-slug.md` = task files, `scenarios/*.feature` = Gherkin, `docs/contracts/` = frozen formats. New waves P3+ append dated TZ sections.
 
 ## Workflow
 
@@ -22,7 +22,7 @@ The skill ships `grill-me.md`, `packs/README.md` with sixteen `packs/<kind>.md` 
 
    Before the card: this skill and the read-only evidence of the subject that the picture needs (norm three calls, limit five). What is unknown before the card is not investigated: it becomes an assumption in the card. Before the card there are no edits, no runs, no other skills and no domain packs. Do not weigh variants or look for a perfect form: the first card built on the template goes to agreement, and the owner corrects it. The card is written straight into the reply, with no draft in the reasoning. A picture is anything the owner sees in the chat without opening a file: diff, JSON, code, table, tree, scheme, render. Never render an image file for a non-visual subject.
 1. Agreement, exactly once. A question ends the turn. A card without a question is never the last content of a turn: the first working tool call follows it immediately in the same turn. Pin the approved card: file, revision, source turn. A rejected card and its derivatives are never a reference.
-2. TODO from the card. Every task names the card element it serves (`Basis:`). Work in order, one task at a time. Questions raised on the way are batched and handed over with the result; they never stop the work. Routine choices are yours and are recorded as assumptions.
+2. TODO from the card. Triage first: simple, medium, or epic (see Task plan). An epic is only the compilation of simple and medium tasks. Every task names the card element it serves (`Basis:`), is one independently useful result, lives in `tasks/NN-slug.md`, and is indexed in `TODO.md`. Work in order, one task at a time. Questions raised on the way are batched and handed over with the result; they never stop the work. Routine choices are yours and are recorded as assumptions.
 3. Owner remarks during work are claims against the card: each becomes a task and reopens the affected checks. They do not reopen the discussion of the result; only the owner's explicit command does.
 4. Done means audited. After the last task, run every scenario, constraint and tree node of the card against the real result. Reopen and redo each discrepancy. Until then report "N of M tasks, audit not started", never "done".
 5. Acceptance sheet and report. One picture per element of the card, then at most fifteen lines about the subject: no process text, no restated card, no path-only reference.
@@ -44,16 +44,66 @@ The skill ships `grill-me.md`, `packs/README.md` with sixteen `packs/<kind>.md` 
 - Cover failure, interruption and recovery, not only the happy path.
 - A mock, a dry run, a real run and owner acceptance are four different observations. A preview is not a PoC, acceptance or a shipped MVP.
 
-## TZ and checklists
+## TZ, TODO and task files
 
-- One `TZ.md` per product: goal, FR/NFR, card reference, risks, stories, task checklists, evidence. No separate PRD, ROADMAP, TODO or handoff files for a new product. Keep a short `00_index.md` beside it.
-- One product = one epic, stories inside, tasks inside stories. A story is a usable result for one beneficiary, never a component.
-- First story: analysis that traces the work to the requirements. Last story: audit of the card against the delivered revision.
-- Requirements: unique `- FR-01. ...` and `- NFR-01. ...` lines. Story: `## S11`, `**MVP: ...**`, then separate lines `Result:`, `Critical check:`, `Demonstration:`, `Boundary:`. Checkboxes only inside stories.
-- Task: `- [ ] E1.01 <one independently useful result>. Basis: FR-01. Owner: <lane>. Needs: <ids or none>.` followed by an indented `Accept:` check that names the observable expectation and the wrong result it rejects.
-- Close a task only with `Evidence: revision | command or procedure | observed result | limits` inside that item.
+- One `TZ.md` per product holds purpose, architecture, FR/NFR, constraints, use cases, epics, acceptance, priority and fixed contracts. It holds no tasks, stories, checklists or evidence. New waves append a dated section; old requirement text is not rewritten.
+- `TODO.md` is the index of waves and tasks: status box, ID, title, task file, dependencies/gates, scenario file and bad-path summary. It holds no Gherkin and no task details.
+- Every task is a separate file `tasks/NN-slug.md` with frontmatter (`id`, `title`, `priority`, `status`, `depends_on`, `gate_out`, `tz`, `scenarios`, `contracts`) and sections Outcome, Subtasks, Exit gate, Verification evidence. Never put a task in `TZ.md`.
+- Every subtask has bad-path and happy-path scenarios; bad paths come first and name the error outcome and invariant. Gherkin lives in `scenarios/*.feature`.
+- Requirements: unique `- FR-01. ...` and `- NFR-01. ...` lines or NFR table rows. Task `tz` references requirement IDs and sections.
+- Close a task only with observed `Evidence: command or procedure | observed result | limits` in its Verification evidence section.
 - Blocked task: missing input, attempted check, who can resolve it, independent next work.
 - A requirements skill for FR/NFR and EARS, when one is installed; `skill://gherkin` for scenarios when requested.
+
+## Task plan
+
+- Triage before planning: **simple** (one useful result, one task, one module, no new contract), **medium** (one evaluable result, 2-N tasks with dependencies and a closing gate), **epic** (two or more waves, two or more owners, cross-system contract or a PoC risk). The class follows facts; a manual override is recorded as a decision.
+- An epic has no work of its own: only leaf tasks from simple and medium tasks. A validator rejects an epic without leaf tasks, cycles, or uncovered requirements.
+- A wave is not a list of components: name the Demonstration and the end-to-end check of the whole product of the wave. A phase, tool, or infrastructure increment is not a result.
+- Waves follow P0 -> P1 -> P2. P0 is the shortest path to the first usable result. Do not start P1 until every P0 task is accepted, the wave end-to-end check passes, and budgets and limits are measured. P1/P2 stay frozen; a new idea is a task, not a mid-wave interruption.
+- New improvements open P3, P4, P5: append a dated section to `TZ.md`, add index rows to `TODO.md`, and create task files under `tasks/`.
+- Dependencies and gates (`depends_on`, `gate_out`) are explicit. A task with a closed gate is not started; a failed gate blocks all descendants. Parallel work only when files are disjoint; one task - one branch, one writer; no worktrees.
+- A task is one independently useful result in `tasks/NN-slug.md`; frontmatter fields `id`, `title`, `priority`, `status`, `depends_on`, `gate_out`, `tz`, `scenarios`, `contracts`; body Outcome, Subtasks with bad and happy paths, Exit gate, Verification evidence. `TODO.md` references it; never put the task body in `TZ.md`.
+- Scenarios come first: Gherkin; bad paths before happy paths; each bad path names its error code and the invariant it must preserve. A bad-path test must fail against a wrong implementation before the fix passes it. A scenario that reveals a new requirement updates `TZ.md` before code and reopens affected checks.
+- Task quality bar: answers every question in the file; references TZ IDs and scenario names; describes behavior and result, not process or file names; no open questions; an empty session can execute it without re-scoping. Bad-path conditions are P0: no side result compensates for a missing core interaction.
+- Subtask priority is explicit. "All P0 done" means the whole product works end to end, not that code for each module compiles.
+- Open questions live in one file and travel in a batch with the result. Scenarios blocked on an owner answer are marked `proposal` and stay out of gates; after the answer update TZ and contracts, remove the mark, reopen affected tasks.
+
+## Task pipeline
+
+- Empty-session loop: read `00_index.md` and `TZ.md` at the workspace root; run tracker `validate`, `status`, `next`; take one task; create a branch; one writer. The tracker never returns a task whose gate is closed.
+- Every task follows the stages in order:
+  1. Analysis and research: read TZ, contracts, scenarios, `info/`, weak points and risks; optional domain pack.
+  2. Scenario review: trace each requirement to a scenario; add missing bad paths; a new requirement goes to `TZ.md`.
+  3. Design: API, data, failure points, limits. The design gate produces contracts and must cover every scenario. No implementation before the design is accepted.
+  4. Tests from scenarios, bad paths first: confirm each bad-path test fails against a wrong or missing implementation.
+  5. Implementation.
+  6. Full checks and measurements: unit, integration, end-to-end, budgets, isolation, invariants.
+  7. Clean passes: from a clean state re-read the task, TZ, contracts, and scenarios; run every check; verify every scenario, invariant, and forgotten item. At least two consecutive clean passes; continue while findings remain; on the 5th pass without a clean result mark blocked and do not merge.
+- Design gates are real gates: task N+1 does not start before task N's gate is accepted. The gate is stored in the task state and checked by the tracker or validator.
+- Review: another session reviews TZ, scenarios, bad paths, invariants, tests, evidence, budgets, isolation, and regressions. Verdict is `accept` or a numbered `reject`. A reject loops fix -> re-review; the author never approves own work.
+- After accept: merge `--no-ff` into main, run the wave checks on main, then mark the task done with Evidence. A stale branch is rechecked before merge.
+- Budgets and limits are acceptance: record measured values, thresholds, and the command; a regression blocks the task.
+- Task completion is N of M, audit not started until the final audit of the card, every scenario, constraint, and tree node.
+
+## Migration (rdd-migrate)
+
+- `rdd-migrate` is a subskill of rdd: the same card -> agreement -> TZ -> TODO -> audit loop applied to an existing product. It starts with a migration card and a read-only audit, not with code.
+- Step 0 - migration card: target result, boundary (what changes, what stays, what is retired), PoC/MVP, risks, assumptions, one question. Pin it at owner agreement.
+- Step 1 - freeze and inventory: archive or tag the current state; stop new features; inventory code, build, tests, probes, CI, deploy, docs, tickets; separate claimed done from observed; keep evidence and a rollback point.
+- Step 2 - TZ audit or reconstruction (loop): if a TZ exists, audit it as a draft; if absent, reconstruct from archives, code, tests, probes and owner answers; mark every hypothesis. Typical defects: no observable goal or release boundary; feature list instead of result; no non-goals; no priorities or MVP; no FR/NFR, limits, constraints or contracts; no scenarios or bad paths; contradictions; hidden assumptions; architecture before requirements; order does not reach an evaluable MVP. Write `TZ.md`; re-audit after every change. Gate: TZ.md pinned, no blocking defect, open questions batched.
+- Step 3 - function audit (loop) until convergence: map every function to a requirement, a scenario or a known gap; every requirement to a function or a known gap; every probe and test to a scenario. Record observed behavior, status (present, partial, missing, contradicts), owner disposition (keep, change, retire) and evidence. Existing probes and tests are behavior contracts: preserve them before changing code. Do not build TODO or change product behavior while any unknown, orphan or contradiction remains; the audit may add probes, not fixes. Gate: zero unknown, zero orphan, zero contradiction, owner confirms the map.
+- Step 4 - pin TZ and build ideal TODO: freeze the converged TZ; build TODO only from it. Every mandatory requirement is covered by a leaf task; every task is one useful result with bad and good Gherkin scenarios, dependencies, gate and evidence; P0 waves lead to the first usable result; P1/P2 stay frozen.
+- Step 5 - compliance loop: build the matrix requirement -> task -> implementation -> evidence; existing implemented behavior gets evidence and closes its task; every gap creates a task or a blocker; rerun until zero mandatory gaps and the validator exits 0.
+- Step 6 - execute and close: normal task pipeline, two clean passes, independent review, no-ff merge, wave end-to-end checks, budgets, evidence, ledger. Final audit against the card, TZ, scenarios and constraints; every discrepancy creates a P0 task and repeats the audit. Release only after a clean audit; then retire the old system through its own gate and keep rollback and evidence.
+
+## Automation and ledger
+
+- 90% deterministic core, 10% LLM. The tracker, validator, and ledger own state and verdicts; the LLM proposes content (scenarios, design, code, review). An LLM statement never opens a gate.
+- `card.json`: the result card is also machine-readable JSON with the same picture reference, result, changes and stays, PoC/MVP, risks, assumptions, and acceptance. The owner and the LLM read the same pinned card.
+- Ledger: append-only JSONL or Markdown journal of the card pin (file, revision, turn), task transitions, pass results, review verdicts, evidence, open questions, and decisions. The tracker reads the ledger; no state lives only in chat.
+- Validator rules: unique IDs, TZ/scenario/contract references exist, acyclic dependency graph, all gates closed for `next`, evidence format, at least two clean passes, accepted review, no open question, hard invariants, disjoint file ownership. Every rule has a planted bad-artifact test.
+- `scripts/todo.py` validates `TZ.md` (FR/NFR only), `TODO.md` (wave/task index), `tasks/NN-slug.md`, `scenarios/*.feature`, gates, requirement coverage and evidence; state changes append to `ledger.jsonl`. Exit codes 0 valid, 2 invalid; 1 is reserved for a stale generated index.
 
 ## Tracker
 
@@ -62,11 +112,11 @@ tracker=~/.omp/agent/managed-skills/rdd/scripts/todo.py
 python3 "$tracker" validate; python3 "$tracker" status; python3 "$tracker" next
 ```
 
-- Entry file: `TZ.md` or `docs/llm/TZ.md`. Start a session from `00_index.md` and `TZ.md` at the workspace root, never from chat. `--root DIR` selects another workspace.
-- State changes: `start ID "worker, scope, next check"`, `block ID "missing input, attempted check, resolver"`, `done ID "snapshot | executed check | observed result and limits"`, `reopen ID "reason"`, `deliver STORY "output | observed benefit | limits and next decision"`.
-- `done` needs an active task. `deliver` needs every story task done and the MVP demonstrated; it is not owner approval.
-- After editing a checklist: `sync --dry-run`, review, `sync`, `validate`. Exit 0 valid, 1 stale, 2 invalid. State changes accept `--dry-run`.
-- The script checks structure, not execution. Tracing the promised benefit to its source stays your job.
+- Workspace: `TZ.md`, `TODO.md`, `tasks/`, `scenarios/`, `docs/contracts/`. Start a session from `00_index.md`, `TZ.md` and `TODO.md` at the workspace root, never from chat. `--root DIR` selects another workspace.
+- State changes: `start ID "worker, scope, next check"`, `block ID "missing input, attempted check, resolver"`, `done ID "command or procedure | observed result | limits"`, `reopen ID "reason"`. `done` needs an active task; it writes evidence into the task file and the transition into `ledger.jsonl`.
+- `validate` checks: TZ has no checkboxes; TODO links every task; each task has frontmatter, bad and good paths, existing scenario and contract files; TZ IDs exist and cover all FR/NFR; dependency graph is acyclic; every gate exists; active and done tasks have open gates; done tasks have evidence; no orphan scenarios.
+- Exit 0 valid, 2 invalid; 1 is reserved for a stale generated index. State changes accept `--dry-run`.
+- The script checks structure and state, not execution. Tracing the promised benefit to its source stays your job.
 
 ## Grilling
 
@@ -100,6 +150,16 @@ After the card, when the TODO is drafted: name the dominant kind with one reason
 | Work stops on a decision the owner already delegated | Record the assumption and continue; hand the questions over with the result |
 | An owner remark reopens the design | Add a claim task against the pinned card; do not redesign |
 | Tasks closed without the audit | Run the full comparison with the card; reopen each discrepancy |
+| A phase plan or component list sold as a result | Compile epics from leaf tasks; name the beneficiary and the end-to-end check |
+| A task or wave starts before TZ and scenarios | Audit or reconstruct TZ; write bad paths first |
+| Tasks live in TZ or Gherkin lives in TODO | Move requirements to TZ, index to TODO, task body to tasks/, Gherkin to scenarios/ |
+| Task references an unknown requirement or gate | Fix the reference or add the requirement/gate; validator exits 2 |
+| A test written after the code and never red | Drive tests from scenarios; prove the bad path fails before the fix |
+| A wave closes on module checks only | Run whole-product end-to-end and measure limits before P1 |
+| A stuck project is treated as partly good | Presume bad implementation; keep only what passes the new TZ and scenarios |
+| Migration starts with code or old statuses | Audit or reconstruct TZ first; old statuses are not evidence |
+| Probes or tests are deleted to make rework green | Treat behavior probes as contract; preserve or get owner decision, never weaken |
+| Task state lives only in chat or a status word | Write evidence, pass log, and ledger; validation owns the state |
 | Work resumes from chat | Move evidence and next prerequisites into the owning checklist |
 
 ## Session mistakes
@@ -112,12 +172,12 @@ After the card, when the TODO is drafted: name the dominant kind with one reason
 - A test was shown as an SVG and rejected; the same test as code in the chat was accepted. Form follows content.
 - A button sketch stacked lettering, art and several borders. Compare an actual-size reduction before proposing more controls.
 - A phase plan postponed hard interactions until after infrastructure. Derive critical probes from the result before fixing the build order.
-- Requirements and tasks lived in separate files. Keep the checklist beside its story and demonstration.
+- Requirements and tasks lived in one file. Keep TZ for requirements, TODO for the index, task files for work, scenarios for Gherkin.
 
 ## Scripts
 
 | Script | Use |
 |---|---|
-| `~/.omp/agent/managed-skills/rdd/scripts/todo.py` | Tracker for TZ checklists. Python 3.10+, stdlib only. `--help` lists commands. |
+| `~/.omp/agent/managed-skills/rdd/scripts/todo.py` | Tracker and validator for TZ, TODO, task files and scenarios. Python 3.10+, stdlib only. `--help` lists commands. |
 
-Self-check before yielding: the card was the first visible output and showed the result with what changes and what does not; the owner agreed once; every task names its card element; the audit ran; the report opens with a picture.
+Self-check before yielding: the card was the first visible output and showed the result with what changes and what does not; the owner agreed once; triage and waves ran; every task has scenarios, accept/fail, and a card element; two clean passes and review precede done; the audit ran; the report opens with a picture.
