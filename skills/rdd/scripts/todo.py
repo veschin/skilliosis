@@ -6,6 +6,7 @@ import fcntl
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 from dataclasses import dataclass
@@ -58,6 +59,7 @@ RULES = {
     "gate_open": "active and done tasks have open gates",
     "evidence_format": "done task evidence is command | observed result | limits",
     "clean_passes": "done task has two consecutive clean passes",
+    "distinct_passes": "the two consecutive clean passes have distinct non-duplicate verification notes",
     "review_accepted": "done task has an accepted review",
     "ledger_state": "task state matches ledger transitions and evidence",
     "disjoint_files": "active tasks own disjoint files",
@@ -66,6 +68,10 @@ RULES = {
     "coverage": "every TZ requirement is cited by a task",
     "acyclic": "dependency graph is acyclic",
     "orphan_scenarios": "every scenario file is referenced by a task",
+    "orphan_contracts": "every contract file in docs/contracts/ is referenced by a task",
+    "epic_retro_cadence": "epics (>= 6 tasks) embed blocking RETRO tasks in the DAG (<= 3 consecutive non-retro tasks)",
+    "epic_wave_exit": "epics (>= 6 tasks) end every terminal DAG branch with an explicit wave/final acceptance gate",
+    "verify_passed": "if a task declares verify commands in frontmatter, todo.py done executes all of them and requires exit 0",
     "selfcheck_picture": "a report opens with a picture, not prose",
     "selfcheck_audit": "a done report requires the final audit task",
 }
@@ -83,6 +89,7 @@ class Task:
     scenarios: list[str]
     contracts: list[str]
     files: list[str]
+    verify: list[str]
     path: Path
     body: str
     text: str
@@ -179,6 +186,12 @@ def parse_task(path: Path) -> Task:
     for field in ("depends_on", "tz", "scenarios", "contracts", "files"):
         for item in meta[field]:
             require(isinstance(item, str) and item.strip(), "task_frontmatter", f"{path}: empty {field} item")
+    verify_cmds: list[str] = []
+    if "verify" in meta:
+        require(isinstance(meta["verify"], list), "task_frontmatter", f"{path}: verify must be a list")
+        for item in meta["verify"]:
+            require(isinstance(item, str) and item.strip(), "task_frontmatter", f"{path}: empty verify item")
+        verify_cmds = list(meta["verify"])
     require(meta["files"], "task_frontmatter", f"{path}: files must name at least one owned path")
     for heading in ("Outcome", "Subtasks", "Verification evidence"):
         require(
@@ -210,6 +223,7 @@ def parse_task(path: Path) -> Task:
         scenarios=list(meta["scenarios"]),
         contracts=list(meta["contracts"]),
         files=list(meta["files"]),
+        verify=verify_cmds,
         path=path,
         body=body,
         text=text,
@@ -566,6 +580,12 @@ def validate(root: Path) -> tuple[dict[str, Task], dict[str, object]]:
             else:
                 break
         require(clean_tail >= 2, "clean_passes", f"{tid}: done requires two consecutive clean passes")
+        last_two = [str(e.get("note", "")).strip() for e in passes[-2:]]
+        require(
+            last_two[0] != last_two[1],
+            "distinct_passes",
+            f"{tid}: the two consecutive clean passes have identical copy-pasted notes",
+        )
         reviews = [e for e in lifecycle_entries(ledger, tid) if e.get("action") == "review"]
         require(
             any(entry.get("status") == "accept" for entry in reviews),
@@ -590,6 +610,51 @@ def validate(root: Path) -> tuple[dict[str, Task], dict[str, object]]:
     referenced = {(root / scenario).resolve() for task in tasks.values() for scenario in task.scenarios}
     orphan = sorted(str(p) for p in scenario_files - referenced)
     require(not orphan, "orphan_scenarios", f"orphan scenarios {orphan}")
+    contracts_dir = root / "docs" / "contracts"
+    if contracts_dir.is_dir():
+        contract_files = {p.resolve() for p in contracts_dir.glob("*.md")}
+        ref_contracts = {(root / contract).resolve() for task in tasks.values() for contract in task.contracts}
+        orphan_c = sorted(str(p) for p in contract_files - ref_contracts)
+        require(not orphan_c, "orphan_contracts", f"orphan contracts {orphan_c}")
+    if len(tasks) >= 6:
+        exit_tokens = ("exit", "gate", "cutover", "checkpoint", "acceptance")
+        retro_ids = [
+            tid
+            for tid, task in tasks.items()
+            if "retro" in task.path.stem.lower() or "retro" in task.title.lower()
+        ]
+        def _is_stop(tid: str) -> bool:
+            lbl = f"{tasks[tid].path.stem} {tasks[tid].title}".lower()
+            return "retro" in lbl or any(tok in lbl for tok in exit_tokens)
+
+        topo_order = list(TopologicalSorter(graph).static_order())
+        run_len: dict[str, int] = {}
+        for tid in topo_order:
+            if tasks[tid].status == "done" or _is_stop(tid):
+                run_len[tid] = 0
+            else:
+                prev_max = max((run_len[gate_to_task[g]] for g in tasks[tid].depends_on), default=0)
+                run_len[tid] = prev_max + 1
+        open_impl = [tid for tid, t in tasks.items() if t.status != "done" and not _is_stop(tid)]
+        max_run = max(run_len.values(), default=0)
+        if len(open_impl) >= 4:
+            require(
+                bool(retro_ids) and max_run <= 3,
+                "epic_retro_cadence",
+                f"epic has {len(retro_ids)} RETRO task(s) and max consecutive impl chain={max_run} (> 3); add blocking RETRO nodes",
+            )
+        dependents: dict[str, set[str]] = {tid: set() for tid in tasks}
+        for tid, task in tasks.items():
+            for gate in task.depends_on:
+                dependents[gate_to_task[gate]].add(tid)
+        terminals = [tid for tid, deps in sorted(dependents.items()) if not deps]
+        for tid in terminals:
+            label = f"{tasks[tid].path.stem} {tasks[tid].title}".lower()
+            require(
+                any(tok in label for tok in exit_tokens),
+                "epic_wave_exit",
+                f"terminal task {tid} ({tasks[tid].title}) is not an explicit wave/final exit gate",
+            )
     return tasks, entries
 
 
@@ -691,6 +756,20 @@ def run(root: Path, args: argparse.Namespace) -> int:
     if args.command == "validate":
         print("Valid TZ, TODO, task files, scenarios, contracts, card and ledger.")
         return 0
+    if args.command == "audit-links":
+        missing_done = 0
+        for tid, task in sorted(tasks.items()):
+            concrete = [f for f in task.files if not any(ch in f for ch in "*?[]") and not f.endswith("/")]
+            missing = [f for f in concrete if not (root / f).exists()]
+            if task.status == "done" and missing:
+                missing_done += len(missing)
+            flag = f" MISSING_FILES={missing}" if missing else ""
+            print(
+                f"{tid} [{STATUS_MARK[task.status]}] tz={','.join(task.tz)} "
+                f"scenarios={len(task.scenarios)} contracts={len(task.contracts)} files={len(task.files)}{flag}"
+            )
+        print(f"Audit-links summary: tasks={len(tasks)} missing_files_on_done={missing_done}")
+        return 0 if missing_done == 0 else 2
     ready = ready_tasks(tasks, entries)
     if args.command == "status":
         for tid, task in sorted(tasks.items()):
@@ -757,6 +836,14 @@ def run(root: Path, args: argparse.Namespace) -> int:
         gate_to_task = {t.gate_out: tid for tid, t in tasks.items()}
         for gate in task.depends_on:
             require(tasks[gate_to_task[gate]].status == "done", "gate_open", f"{task.id}: gate {gate} is closed")
+        if task.verify and not args.dry_run:
+            for cmd in task.verify:
+                proc = subprocess.run(cmd, shell=True, cwd=root, capture_output=True, text=True)
+                require(
+                    proc.returncode == 0,
+                    "verify_passed",
+                    f"{task.id}: verify command failed (rc={proc.returncode}): {cmd} :: {(proc.stderr or proc.stdout).strip()[:200]}",
+                )
         new_status = "done"
         new_text = update_status(set_evidence(task.text, args.note), new_status)
         mark = STATUS_MARK[new_status]
@@ -785,7 +872,7 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="preview without changing files")
     parser.add_argument(
         "command",
-        choices=["validate", "status", "next", "start", "block", "done", "reopen", "pass", "review", "selfcheck"],
+        choices=["validate", "audit-links", "status", "next", "start", "block", "done", "reopen", "pass", "review", "selfcheck"],
     )
     parser.add_argument("id", nargs="?")
     parser.add_argument("note", nargs="?")
@@ -799,9 +886,11 @@ def main() -> int:
     elif args.id or args.note:
         parser.error("unexpected ID or note")
     root = args.root.resolve()
+    is_write = args.command in {"start", "block", "done", "reopen", "pass", "review"}
     fd = os.open(root, os.O_DIRECTORY)
     try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
+        if is_write:
+            fcntl.flock(fd, fcntl.LOCK_EX)
         return run(root, args)
     finally:
         os.close(fd)

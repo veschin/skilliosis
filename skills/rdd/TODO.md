@@ -33,7 +33,7 @@ Status: `[ ]` pending, `[-]` active, `[x]` done, `[!]` blocked.
 
 ## Stage P2 -- after G2, G4, G5
 
-- [x] 06 Final audit of the rdd skill against TZ -- `tasks/06-final-audit.md` -- G2,G4,G5 -> G6 -- all scenario files
+- [x] 06 Final audit and acceptance gate of the rdd skill against TZ -- `tasks/06-final-audit.md` -- G2,G4,G5 -> G6 -- all scenario files
   Bad paths: uncovered FR/NFR, missing evidence, open question, tracker failure, unverified scenario, discrepancy with TZ (`TZ.md §8; §4 NFR-03, NFR-06, NFR-07`).
 
 ## New stages

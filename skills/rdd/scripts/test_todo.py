@@ -366,6 +366,85 @@ def m_selfcheck_audit(root):
     return ["selfcheck", str(root / "report.md")]
 
 
+def m_distinct_passes(root):
+    complete(root, "01", passes=0)
+    append(root, "pass", "01", "clean", "clean: duplicate note")
+    append(root, "pass", "01", "clean", "clean: duplicate note")
+    # rewrite ledger so duplicate passes precede done
+    lines = (root / "ledger.jsonl").read_text(encoding="utf-8").splitlines()
+    done_line = [l for l in lines if '"action": "done"' in l][-1]
+    other = [l for l in lines if l != done_line]
+    (root / "ledger.jsonl").write_text("\n".join(other + [done_line]) + "\n", encoding="utf-8")
+
+
+def m_orphan_contracts(root):
+    write(root, "docs/contracts/unused.md", "# Unlinked contract\n")
+
+
+def _make_six_task_epic(root, include_retro=True, terminal_exit=True):
+    todo_lines = ["# TODO -- epic\n"]
+    prev_gate = None
+    for idx in range(1, 7):
+        tid = f"{idx:02d}"
+        gate = f"G{idx}"
+        slug = f"step{idx}"
+        title = f"Step {idx}"
+        if idx == 3 and include_retro:
+            slug = "retro-1"
+            title = "RETRO-1 audit"
+        if idx == 6 and terminal_exit:
+            slug = "wave-exit"
+            title = "WAVE-EXIT gate"
+        dep_list = f'["{prev_gate}"]' if prev_gate else "[]"
+        dep_todo = prev_gate if prev_gate else "no deps"
+        sc = f"scenarios/s{tid}.feature"
+        tz_ref = '["FR-01"]' if idx == 1 else '["FR-02", "NFR-01"]'
+        task_txt = (
+            TASK_01.replace('id: "01"', f'id: "{tid}"')
+            .replace("First task", title)
+            .replace("depends_on: []", f"depends_on: {dep_list}")
+            .replace("gate_out: G1", f"gate_out: {gate}")
+            .replace("## Exit gate G1", f"## Exit gate {gate}")
+            .replace('tz: ["FR-01"]', f"tz: {tz_ref}")
+            .replace("scenarios/first.feature", sc)
+            .replace('files: ["src/a.txt"]', f'files: ["src/f{tid}.txt"]')
+        )
+        write(root, f"tasks/{tid}-{slug}.md", task_txt)
+        write(root, sc, FEATURE_1)
+        todo_lines.append(f"- [ ] {tid} {title} -- `tasks/{tid}-{slug}.md` -- {dep_todo} -> {gate} -- `{sc}`")
+        prev_gate = gate
+    # Remove default 01/02 files & features so no orphans exist
+    for p in list((root / "tasks").glob("*.md")):
+        if p.name in ("01-first.md", "02-second.md"):
+            p.unlink()
+    for p in list((root / "scenarios").glob("*.feature")):
+        if p.name in ("first.feature", "second.feature"):
+            p.unlink()
+    write(root, "TODO.md", "\n".join(todo_lines) + "\n")
+
+
+def m_epic_retro_cadence(root):
+    _make_six_task_epic(root, include_retro=False, terminal_exit=True)
+
+
+def m_epic_wave_exit(root):
+    _make_six_task_epic(root, include_retro=True, terminal_exit=False)
+
+
+def m_verify_passed(root):
+    path = task_file(root, "01")
+    txt = path.read_text(encoding="utf-8").replace(
+        'files: ["src/a.txt"]\n',
+        'files: ["src/a.txt"]\nverify: ["false"]\n',
+    )
+    path.write_text(txt, encoding="utf-8")
+    assert invoke(root, "start", "01", "worker | scope | next").returncode == 0
+    assert invoke(root, "pass", "01", "clean: run 1").returncode == 0
+    assert invoke(root, "pass", "01", "clean: run 2").returncode == 0
+    assert invoke(root, "review", "01", "accept: ok").returncode == 0
+    return ["done", "01", "false | claimed ok | none"]
+
+
 BAD_ARTIFACTS = {
     "tz_no_tasks": m_tz_no_tasks,
     "gate_exists": m_gate_exists,
@@ -384,6 +463,7 @@ BAD_ARTIFACTS = {
     "gate_open": m_gate_open,
     "evidence_format": m_evidence_format,
     "clean_passes": m_clean_passes,
+    "distinct_passes": m_distinct_passes,
     "review_accepted": m_review_accepted,
     "ledger_state": m_ledger_state,
     "disjoint_files": m_disjoint_files,
@@ -392,6 +472,10 @@ BAD_ARTIFACTS = {
     "coverage": m_coverage,
     "acyclic": m_acyclic,
     "orphan_scenarios": m_orphan_scenarios,
+    "orphan_contracts": m_orphan_contracts,
+    "epic_retro_cadence": m_epic_retro_cadence,
+    "epic_wave_exit": m_epic_wave_exit,
+    "verify_passed": m_verify_passed,
     "selfcheck_picture": m_selfcheck_picture,
     "selfcheck_audit": m_selfcheck_audit,
 }
@@ -487,13 +571,23 @@ class TestValidWorkspace(Fixture):
         self.assertIn("tasks/03-extra.md", result.stderr)
 
     def test_selfcheck_passes_after_audit(self):
-        complete(self.root, "01")
-        complete(self.root, "02")
+        complete(root=self.root, tid="01")
+        complete(root=self.root, tid="02")
         report = self.root / "report.md"
         write(self.root, "report.md", "```diff\n+ all tasks done\n```\n\nResult: done.\n")
         result = invoke(self.root, "selfcheck", str(report))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Self-check passed", result.stdout)
+
+    def test_audit_links_detects_missing_done_file(self):
+        complete(self.root, "01")
+        bad = invoke(self.root, "audit-links")
+        self.assertEqual(bad.returncode, 2)
+        self.assertIn("MISSING_FILES=['src/a.txt']", bad.stdout)
+        write(self.root, "src/a.txt", "live\n")
+        good = invoke(self.root, "audit-links")
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        self.assertIn("missing_files_on_done=0", good.stdout)
 
     def test_migration_rules_in_skill_order(self):
         text = SKILL.read_text(encoding="utf-8")

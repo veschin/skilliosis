@@ -1,6 +1,6 @@
 ---
 id: "06"
-title: "Final audit of the rdd skill against TZ"
+title: "Final audit and acceptance gate of the rdd skill against TZ"
 priority: P2
 status: done
 depends_on: ["G2", "G4", "G5"]
@@ -11,7 +11,7 @@ contracts: ["docs/contracts/rdd-artifacts.md"]
 files: ["TZ.md", "TODO.md", "tasks/", "scenarios/", "docs/", "SKILL.md", "scripts/todo.py", "scripts/test_todo.py", "card.json", "ledger.jsonl"]
 ---
 
-# 06 -- Final audit of the rdd skill against TZ
+# 06 -- Final audit and acceptance gate of the rdd skill against TZ
 
 ## Outcome
 

@@ -12,6 +12,7 @@ The path is one agreed card, one TZ, a separate TODO, separate task files, Gherk
 | Element | Responsibility |
 |---|---|
 | `SKILL.md` | Procedure: card, agreement, TZ, task plan, pipeline, migration, automation, failure modes. |
+| `reference.md` | Long-form blocks: world-first, process audit, gate checks, taxonomy, fleet, extended failure modes. |
 | `TZ.md` | Requirements only: FR and NFR, with dated additions. No tasks, stories or checklists. |
 | `TODO.md` | Index of stages, tasks, dependencies, gates and status. No task details. |
 | `tasks/NN-slug.md` | One task per file: outcome, subtasks, bad and happy paths, gate, evidence. |

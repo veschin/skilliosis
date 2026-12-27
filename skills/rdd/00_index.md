@@ -3,6 +3,7 @@
 Skill for agent-led product work: result card, one agreement, TZ, separate TODO, task files, Gherkin scenarios, review and final audit.
 
 - `SKILL.md` -- procedure and operating rules
+- `reference.md` -- long-form rule blocks: world-first, audit, gates, taxonomy, fleet, extended failure modes
 - `TZ.md` -- requirements
 - `TODO.md` -- stages and task index
 - `tasks/` -- one task per file
