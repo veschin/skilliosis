@@ -32,7 +32,7 @@ skills into the folder your harness scans for SKILL.md files.
 
 Options:
   --dest DIR      install into DIR (skips the picker)
-  --skill NAME    install a single skill (architect-partner, write-a-skill)
+  --skill NAME    install a single skill (e.g. d2, write-a-skill)
   -y              install into every detected harness (no picker)
   --list          list detected harnesses and exit
   -h, --help      show this help
@@ -68,11 +68,13 @@ add_candidate() { # label install-path cli-name
   fi
 }
 
+add_candidate "OMP"              "$HOME/.omp/agent/managed-skills" omp
+add_candidate "Pi"               "$HOME/.pi/agent/skills"          pi
+add_candidate "opencode"         "$HOME/.config/opencode/skills"   opencode
+add_candidate "Antigravity"      "$HOME/.gemini/config/skills"     agy
 add_candidate "Claude Code"      "$HOME/.claude/skills"            claude
 add_candidate "OpenAI Codex"     "$HOME/.codex/skills"             codex
 add_candidate "DeepSeek Harness" "$HOME/.agents/skills"            dsh
-add_candidate "opencode"         "$HOME/.config/opencode/skills"   opencode
-add_candidate "OMP"              "$HOME/.omp/agent/managed-skills" omp
 
 if [ "$LIST" -eq 1 ]; then
   if [ "${#DETECTED[@]}" -eq 0 ]; then

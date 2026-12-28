@@ -4,15 +4,15 @@
     the skill colony into the folder your harness scans for SKILL.md files.
 
 .DESCRIPTION
-    Detects Claude Code, Codex, DeepSeek Harness, opencode and OMP by their
-    config folders or CLI commands, then installs the skills into the folder
-    you pick. Works in Windows PowerShell 5.1 and pwsh.
+    Detects OMP, Pi, opencode, Antigravity (agy), Claude Code, Codex and
+    DeepSeek Harness by their config folders or CLI commands, then installs
+    the skills into the folder you pick. Works in Windows PowerShell 5.1 and pwsh.
 
 .PARAMETER Dest
     Install into this folder (skips the picker).
 
 .PARAMETER Skill
-    Install a single skill (architect-partner, write-a-skill).
+    Install a single skill (e.g. d2, write-a-skill).
 
 .PARAMETER Yes
     Install into every detected harness (no picker).
@@ -44,11 +44,13 @@ $ArchiveRoot = "skilliosis-main/skills"
 function Get-Harnesses {
     $found = @()
     $probes = @(
+        @{ Label = "OMP";              Dir = "$HOME/.omp/agent/managed-skills"; Cmd = "omp" },
+        @{ Label = "Pi";               Dir = "$HOME/.pi/agent/skills";          Cmd = "pi" },
+        @{ Label = "opencode";         Dir = "$HOME/.config/opencode/skills";   Cmd = "opencode" },
+        @{ Label = "Antigravity";      Dir = "$HOME/.gemini/config/skills";     Cmd = "agy" },
         @{ Label = "Claude Code";      Dir = "$HOME/.claude/skills";            Cmd = "claude" },
         @{ Label = "OpenAI Codex";     Dir = "$HOME/.codex/skills";             Cmd = "codex" },
-        @{ Label = "DeepSeek Harness"; Dir = "$HOME/.agents/skills";            Cmd = "dsh" },
-        @{ Label = "opencode";         Dir = "$HOME/.config/opencode/skills";   Cmd = "opencode" },
-        @{ Label = "OMP";              Dir = "$HOME/.omp/agent/managed-skills"; Cmd = "omp" }
+        @{ Label = "DeepSeek Harness"; Dir = "$HOME/.agents/skills";            Cmd = "dsh" }
     )
     foreach ($p in $probes) {
         $cmdOk = $false
