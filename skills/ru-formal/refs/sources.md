@@ -1,6 +1,6 @@
 # sources - index of the ru-formal reference pack
 
-Loaded from `~/.omp/agent/managed-skills/ru-formal/refs/sources.md`. The rule which sources may support a statement is in SKILL.md (section "Sources of record"). This file holds the laws, the portals, the research record and the gaps. Registries: `gost.md` (G), `science.md` (S), this file (L, P). Checked on 2026-12-22. Quotes are stored in `evidence.json`, one record per quote, and checked by `../scripts/check-evidence.py`.
+Loaded from `$SKILL_ROOT/refs/sources.md`. This file holds the laws, the portals and the known gaps for `[full-doc]` deliverables. Registries: `gost.md` (G), `science.md` (S), this file (L, P). Checked on 2026-12-22; verify currency at use time. Quotes are stored in `evidence.json`, one record per quote, and checked by `$SKILL_ROOT/scripts/check-evidence.py`.
 
 ## Laws
 
@@ -28,34 +28,23 @@ Loaded from `~/.omp/agent/managed-skills/ru-formal/refs/sources.md`. The rule wh
 | Key | Resource | Role | Opened on 2026-12-22 |
 |---|---|---|---|
 | P1 | pravo.gov.ru | official portal of legal information; document cards of the state system of legislation; the text is loaded by a script; the export link returns an MHTML archive with the full text | card and export of L1 |
-| P2 | publication.pravo.gov.ru | official first publication of legal acts | by a research agent |
+| P2 | publication.pravo.gov.ru | official first publication of legal acts | checked |
 | P3 | docs.cntd.ru | electronic fund of legal and normative-technical documents; the title page and preface are open for every standard; part of the body is open for some documents (G3, G4, G5); the rest is paid | G1, G2, G3, G4, G5 cards |
-| P4 | protect.gost.ru | portal of the federal agency for technical regulation and metrology | by a research agent |
-| P5 | gramota.ru | reference portal on the Russian language; dictionaries and handbooks (S17, S18) | by a research agent |
+| P4 | protect.gost.ru | portal of the federal agency for technical regulation and metrology | checked |
+| P5 | gramota.ru | reference portal on the Russian language; dictionaries and handbooks (S17, S18) | checked |
 | P6 | api.crossref.org | register of DOIs: title, authors, year, venue of a paper | S1, S3, S4, S12 |
 | P7 | pubmed.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov, eutils.ncbi.nlm.nih.gov | abstracts and open full texts of papers | S1, S9, S11, S12 and the citing articles |
 | P8 | www.gost.ru | named in the prefaces of G2 and G4 as the official site of the standards agency | not opened |
 
 ## How to verify a reference at use time
 
-0. The quotes of the registry: `python3 ~/.omp/agent/managed-skills/ru-formal/scripts/check-evidence.py ~/.omp/agent/managed-skills/ru-formal/refs/evidence.json`; exit code 0 means that every record with `check: text` was found in its source; `--no-cache` reads every source again.
+0. The quotes of the registry: `python3 "$SKILL_ROOT/scripts/check-evidence.py" "$SKILL_ROOT/refs/evidence.json"`; exit code 0 means that every record with `check: text` was found in its source; `--no-cache` reads every source again.
 1. A paper: open `https://api.crossref.org/works/<DOI>`; title, year and venue must match the registry; the statement is quoted from an opened full text or abstract.
 2. A law: open the card on P1; cite the article, the part and the date of the edition; the current edition is listed on the card above the text.
 3. A standard: open the card on P3; read the line "ВЗАМЕН ..." and the edition date in the preface; take the text from a full copy and name the copy.
 4. A book: a library catalogue record with author, title, city, publisher and year.
 5. A web page: the page itself, never a search snippet; record the access date.
 6. A blocked source is recorded under "Not verified"; it is never cited as opened.
-
-## Research record
-
-- Date: 2026-12-22. Method: one bounded research loop per question; sources admitted by authority (primary, official, secondary, reference); one iteration per loop, then stop; each claim carries a quote with a locator from an opened page.
-- Loops and outcomes:
-  1. Standards on setting and reporting a task - G2, G5 supported; G6, G8, G9 records only.
-  2. Standards on wording, terms, tables, units - G1, G2 supported; G3 and G4 supported by the text of their first sections.
-  3. Laws and legal drafting - L1, L2 supported; L3 not found.
-  4. Papers on goals and performance - S1 to S7; four statements rest on citing open-access articles.
-  5. Papers on conclusions, argument, terminology, formal style - S8 to S12, S16 supported; S13, S14, S15 not verified.
-- Queries: about sixty search queries in total (parent and five research agents); short queries of two or four words returned results, long queries returned empty; discovery relied on known URLs and open APIs (P6, P7).
 
 ## Gaps
 

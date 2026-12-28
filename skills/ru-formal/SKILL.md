@@ -1,126 +1,104 @@
 ---
 name: ru-formal
-description: "Use when asked for a formal Russian document - a formal document for a manager, a presale proposal, a technical specification, a report, an explanatory note, a служебная записка, an article, release notes, a formal letter, a glossary, a table of indicators, a conclusion - when revising Russian text that is a deliverable, or when the owner asks to make Russian text formal, official, uniform or по ГОСТу. Formal near-legal Russian on GOST and research: sourced terms with a glossary, no coined terms or jargon, the linear frame Goal, Givens, Conclusions, bullet lists, tables with units, sources of record only."
+description: "Use when writing or revising Russian technical or business text - a note, status update, architecture description, comparison, call stack, report, proposal, technical specification, or official letter - or when asked to clean up messy notes into uniform, native Russian without jargon, meta-text, agent dump, or bureaucracy."
 ---
 
-HARD GATE: every statement in the text is taken from the owner's material, supported by a source of record opened in this session, or labelled as an assumption. No coined term, figure or source. A text is accepted only when every line of the acceptance list holds and the acceptance report stands next to the text.
+# HARD GATE
+
+1. **Все 4 фазы выполняются строго в мышлении.** Наружу выходит только готовый текст — без паспорта документа, обязательных таблиц глоссария, списков замен и отчёта о проверке.
+2. **Никакого додумывания.** Все факты и цифры берутся из материала задачи или открытого источника. Неизвестные приоритеты, сроки, бюджеты и метрики не придумываются.
+3. **Никакого метатекста.** В тексте нет ни слова о самом тексте, структуре таблиц, действиях автора (`замеряли / не замеряли`, `считали`, `приведённые значения`, `точкой отсчёта служит`, `в исходных материалах нет`) и локальном процессе (`скрипт проверки`, `приёмочный тест`, `.local`, `working tree`, `diff`).
+4. **Исключения (указывать явно при применении):** `[full-doc]` — большой официальный документ с 5 и более внешними источниками (добавляются список источников и проверка `check-evidence.py`); `[with-report]` — пользователь сам попросил отчёт о проверке или список замен.
+
+`SKILL_ROOT` — каталог этого `SKILL.md`. Примеры «плохо → хорошо», стоп-лист и шаблоны: `$SKILL_ROOT/patterns.md`.
 
 ## Current state
-| Item | State | Date |
-|---|---|---|
-| Revision | Rebuilt from scratch on the owner's requirements: formal near-legal language, frame Goal -> Givens -> Conclusions, glossary as two tables with fixed columns, nested lists for enumerations inside items, tables with units, sources of record; every rule cites the reference pack; quotes of the pack are verified by a script | 2026-12-22 |
-| Sub-files | `~/.omp/agent/managed-skills/ru-formal/patterns.md` (constructions, skeletons, stop-list, examples); `.../refs/gost.md`, `.../refs/science.md`, `.../refs/sources.md` (reference pack; dated catalogue - verify at use time); `.../refs/evidence.json` (one record per quote); `.../README.md` (demo: how the skill was developed) | 2026-12-22 |
-| Typography in files | Files are written in ASCII typography: `--` for a dash, straight quotes, `->`, `...`, `-` for a bullet; `ё` is kept. Write ASCII directly; a harness that rewrites other characters after a write is not resisted. | 2026-12-22 |
-| Reuse mirror | None: the skill is loaded by pointer; a subagent that writes Russian text gets the path of this file in its brief | 2026-12-22 |
 
-Absolute path of this skill: the directory that holds this file. For OMP it is `~/.omp/agent/managed-skills/ru-formal/`; every `~/.omp/agent/managed-skills/ru-formal/...` path below resolves against that directory, and `skill://ru-formal/<file>` addresses the same files.
-
-## Purpose
-One reader meets the same term, the same modal word, the same unit and the same section order in every document of a series. Uniformity is produced by the passport and the frame below, not by taste.
-
-## Passport - fill once per document or series, before the first sentence
-| Field | Content |
+| Item | State |
 |---|---|
-| Type | note, report, technical specification, official letter - the section set is in `patterns.md`, section 1 |
-| Reader | who reads and what decision the text enables |
-| Terms | glossary keys: one term for one notion |
-| Abbreviations | short form - full form |
-| Modality | only the fixed words of rule R4 |
-| Units and numbers | designations by the acting state standard, one kind (Russian or international) per document; decimal comma; date in the passport form (default `ДД.ММ.ГГГГ`) |
-| References | numbering `[n]` in order of first mention; entry format of the source list |
+| Format | 4-фазный конвейер в мышлении (Отбор → Структура → Форма → Ревью): единообразие как ограничитель объёма, запрет явного и скрытого метатекста, предзаполненный квиз без додумывания, живые ИТ-термины без сленга и канцелярита |
+| Sub-files | `$SKILL_ROOT/patterns.md` (примеры «плохо → хорошо», квиз, таблицы, стоп-лист); `$SKILL_ROOT/refs/` (справочник ГОСТ и первоисточников для `[full-doc]`); `$SKILL_ROOT/scripts/check-evidence.py` |
 
-A document delivered in the chat remains a document: the sentence norm R3 governs its body. When the harness sets an answer format for chat replies (for example an AGENTS.md file), that format governs only the agent's own lines around the document; rules R1, R2, R4 and the source rule govern the wording everywhere.
+## Фаза 1 — Отбор и понимание задачи
 
-## Language rules
-- R1 Terms. A word is used as a term only when the glossary defines it or a standard, a law or the manufacturer's official documentation fixes it; every other word is plain literary Russian. A glossary definition is taken from a standard or an academic dictionary, or is labelled as a working definition of the document. One notion - one term; a synonym of a term is prohibited; no coined word. A term is written in lowercase and in the singular; glossary entries follow the alphabet. A designation from the owner's material is kept and defined, or replaced with the replacement reported. [G1 4.1.5; G1 3.9; L1]
-- R2 No jargon. Prohibited: colloquial turns, technicisms and professionalisms; foreign words that have a Russian equivalent; calques of English syntax; agent-internal words (issue numbers, flag names, tool names) in text meant for a reader; first and second person verbs; emotional evaluation. Stop-list, each hit replaced and the replacement reported: `баг`, `костыль`, `прогнать тесты`, `зелёные тесты`, `стек` in the meaning of a question-and-answer site; `играть важную роль`, `на сегодняшний день`, `в современном мире`; `очень`, `крайне`, `эффективный`, `оптимальный`, `уникальный`; `очевидно`, `все знают`, `как известно`. Allowed: the standard turns of the formal register - `в соответствии с`, `на основании`, `в целях`, `в случае, если ..., то ...`, `настоящий`, `указанный`. The full stop-list is in `patterns.md`, section 12. [G1 4.1.5; L1; S16]
-- R3 Sentence. A full sentence with a predicate; impersonal and infinitive sentences of the register are allowed (`не допускается`, `требуется`). Norm: 20-60 words. Fixed order of parts: condition or basis, claim, qualification, consequence. A sentence over 80 words is split into basis and consequence joined by a connector. Known information precedes new information. Parallel content gets parallel grammar. Conjunction connection prevails over asyndeton; every sentence is linked to the previous one by an explicit connector naming the relation. A cell of a table, a glossary definition and a nominal list item are not sentences and carry no predicate. [S16]
-- R4 Modality. One meaning - one word of the standard: obligation `должен`, `следует`, `подлежит`, `необходимо`, `требуется`; limit `должно быть не более (не менее)`, `не должно превышать`; prohibition `не допускается`, `запрещается`, `не следует`; option `могут быть`, `как правило`, `при необходимости`, `допускается`, `разрешается`; recommendation `рекомендуется`, `не рекомендуется`. No other modal word. [G1 4.1.4]
-- R5 Enumerations. Three or more homogeneous items form a list, never a chain inside a sentence: a dash bullet `-` for items of equal rank, numbers for steps and for items that are referenced. An enumeration inside a numbered item is a nested bullet list under that item. Complex items end with a semicolon, the last with a full stop; one-word items are separated by commas. One or two items stay inside the sentence. [G2 6.4.6]
-- R6 Numbers, units, dates. A unit follows its number; the unit designation is fixed once in the passport by the acting state standard; decimal comma; digits in groups of three; a range as `от ... до ...`. [G2 5.8.3; G3]
-- R7 Typography. Files: ASCII only (`--`, straight quotes, `->`, `...`); `ё` is kept.
-- R8 Linearity. Sections follow the frame; a section without data is omitted and the order is kept; nothing is used before it is introduced. Each section after the first opens with one sentence that names what the previous section established and what this section adds. [G2 5.3.2.2; L2 п. 6]
-- R9 Tables. Figures are given in a table, not in prose. One indicator per row, one column per compared object, one value per cell, a dash for an absent value, numbers aligned by the decimal comma. A unit never stands inside a cell: it stands in the column `Единица измерения` or in the header after a comma (`Ресурс SSD, ТБ`). The caption `Таблица N - Наименование` stands above the table, a reference in the text before it. [G2 6.6]
+1. **Определить суть:** что хотим сказать и почему, кто читатель, что для него главное.
+2. **Проверить на додумывание:** всё, чего нет в исходнике (приоритет выбора, читатель, критерий, судьба спорного блока), пометить как отсутствующее — не выдумывать.
+3. **Короткий предзаполненный квиз — только при реальной развилке:**
+   - если из контекста всё однозначно ясно (например, прямой вопрос по прогрессу или стеку вызовов) — квиз не задавать, сразу идти к Фазе 2;
+   - если без ответа придётся додумывать — показать уже понятное из текста и задать 1–3 коротких вопроса с вариантами ответа (без вопросов про стиль или очевидное);
+   - если пользователь попросил выдать текст сразу без вопросов — не додумывать, оставить честную развилку в выводе.
+4. **Разложить факты на три части:**
+   - **в основной ответ** — только то, без чего нельзя ответить на задачу;
+   - **в «Дополнительно»** (отдельным блоком в конец) — полезная справка сверх задачи;
+   - **удалить** — локальные файлы, скрипты, тесты, совещания, лишние цифры, повторы и общие вступления/концовки.
 
-## Document frame - in this order
-| Section | Content | Basis |
-|---|---|---|
-| 1 Цель | One infinitive phrase: the result and the reader it serves; then the tasks as a numbered list, each with a checkable result | G2 5.7.2; G5 1.4; S1; S2 |
-| 2 Термины и сокращения | Two tables with fixed columns: `Термин`, `Определение`, `Источник` and `Сокращение`, `Полная форма`; captions `Таблица N - Термины` and `Таблица N - Сокращения` in the common numbering; a term in lowercase, a definition in one sentence; rows in alphabetical order | G2 6.14, 6.15; G1 3.9 |
-| 3 Дано | Numbered statements of fact, each with its source `[n]` or the label `принимается в качестве допущения`; only what the conclusions need | G2 5.7.1; S9; S6 |
-| 4 Тогда | Numbered conclusions, each opened by the numbers of the givens: `из положений 1 и 3 следует, что ...`; a conclusion without a given is moved to Дано with a source or removed | S8; S9; S3; S4 |
-| 5 Заключение | Brief results answering the goal; completeness of solving each task; what is not established; recommendations for use with a date and an executor | G2 5.9; S12 |
-| 6 Источники | Numbered list of sources of record in order of first mention, with the locator used | G2 5.10.2, 6.16, 6.9.1 |
+## Фаза 2 — Структура
 
-Section sets for a report, a technical specification and a letter, constructions, stop-list and examples: `patterns.md`.
+1. **Единообразие ограничивает лишнее:**
+   - на одном уровне списка или дерева — элементы одного типа (только этапы, только компоненты или только риски) с одной схемой записи и одной подробностью;
+   - одно понятие по всему тексту называется одним словом;
+   - техническое имя или адрес в коде пишется единообразно в скобках рядом с русским названием: `пользователи (users)`, `запуск загрузки (load.py:94-96)`.
+2. **Форма выбирается по типу данных:**
+   - связь, механизм и причина → короткий связный абзац;
+   - состав, этапы, перечисление от **3 однородных элементов** → **буллет-лист**, нумерованный список или дерево с группировкой по смыслу (не оставлять 3+ элемента в строке абзаца);
+   - статистика, прогресс по этапам, сравнение вариантов по общим показателям → **таблица** (не прятать статистику в буллеты).
+3. **Чистые таблицы:**
+   - одна колонка — один показатель и один тип данных (нельзя смешивать проценты, штуки и текстовые статусы в одном столбце);
+   - единица измерения — в заголовке колонки (`Время, с`, `Размер, ГБ`, `Строк, млн`), в ячейке — только голое число в этой же единице (нельзя `100 тыс.` и `10` в одной колонке);
+   - никаких абзацев, нескольких метрик и комментариев в одной клетке;
+   - где строки складываются — строка **Итого**;
+   - в бенчмарках показывать реальные ускорения (топ улучшений) и главные отставания, а не абстрактное среднее по разным тестам;
+   - сущность с другой единицей измерения (например, `50` представлений при столбце `Строк, млн`) выносить отдельной строкой, не пихать в чужую колонку.
+4. **Одна мысль — один раз:** не повторять цифры из таблиц в абзацах и в итоге.
 
-## Sources of record
-- Admissible: the owner's material; a normative legal act; a standard; an official portal or publication of the issuing body; a peer-reviewed paper; a monograph or textbook; an academic dictionary or grammar; the manufacturer's official documentation.
-- Inadmissible: local files of the workstation, the agent's own artifacts (scripts, drafts, diagrams, reports), model output, blogs, forums, aggregators without the original, search snippets, undated pages.
-- Procedure: open the source, not the snippet; cite with the locator (clause, article, page); if nothing admissible is found, label the statement as an assumption or name it under `не установлено`.
-- Registry: `refs/sources.md` (laws, portals, verification procedure, gaps), `refs/gost.md`, `refs/science.md`, `refs/evidence.json`. The keys in brackets above refer to this registry.
+## Фаза 3 — Форма и язык
 
-## Evidence file - only for a large document
-- Threshold: write the evidence file when the document has five or more sources of record or belongs to a series (a reference pack, a standard, a report on work). A note with one to four sources goes without it: the agent reads each source and cites the locator.
-- File: `<document>.evidence.json` beside the document: `{"document": "...", "as_of": "YYYY-MM-DD", "records": [{"id": "<Дано item>", "url": "...", "locator": "...", "quote": "...", "check": "text"}]}`. One record per given; the quote is copied from the fetched text, never typed from memory. A source that cannot be fetched carries `"check": "skip"` and a `reason`.
-- Resources: every source the document needs is opened once and listed; when a source has several forms, the record names the address that returns text (an API endpoint, an export link, a PDF with a text layer); a source without open text is replaced by an admissible one, or the statement becomes an assumption.
-- Check: `python3 ~/.omp/agent/managed-skills/ru-formal/scripts/check-evidence.py <document>.evidence.json`. Exit code 0 - every quote is found in its source; 1 - a quote is not found or a source is not fetched: fix the record before delivery. `--no-cache` reads every source again; `--find URL NEEDLE WIDTH` prints the context of a phrase for copying a quote from the page.
-- The pack's own file: `refs/evidence.json`, one record per quote of `refs/`; run the checker whenever a registry file is edited.
+1. **Живой русский вместо канцелярита и переводных калек:** простые глаголы вместо пустых существительных (`проверять`, а не `осуществлять проверку`; вычищать `наличие`, `обеспечение`, `выполнение`, `использование`, `в рамках`, `данный`, `позволяет избежать`). Тест: скажет ли так инженер коллеге вслух.
+2. **Никаких выдуманных понятий и «умных» метафор** (`граница предмета`, `внутренняя кухня`, `этап истины`, `архитектурный ландшафт`). Называть вещи обычными словами.
+3. **Лексика без крайностей:**
+   - **убирать:** уличный сленг (`костыль`, `баг`, `выхлоп`, `прикинуть`, `прикрутить`, `зелёные тесты`) и пустые оценки (`эффективный`, `оптимальный`, `очевидно`, `уникальный`);
+   - **оставлять к месту:** привычные рабочие ИТ-слова (`топик`, `бакет`, `класс`, `запрос`, `батч`, `движок`, `дедупликация`, `пайплайн`, `коннектор`, `CI/CD`, `бенчмарк`, `RPS`, `I/O`), не заменяя их искусственно на «нагрузки» или «модули подключения», но и не ставя по 3–4 термина в одной фразе.
+4. **Механизм и причина вместо общих слов:** не «данные поступают» и «упирается в диск», а *как именно* (`топик подключён в ClickHouse через движок Kafka`) и *почему* (`каждый заказ создаёт три операции записи вместо одной`).
+5. **Не прятать мысли в скобки:** в скобках — только короткое техническое имя, аббревиатура или адрес в коде. Условия, ограничения и пояснения — отдельным предложением или абзацем. Никаких скобок внутри скобок и обрубков через слэш.
+6. **Нативное оформление:** начинать сразу с дела, заканчивать выводом или следующим шагом; выделять главное форматированием (**жирный**, компактные отступы, таблицы), а не метками `◄── [ПРАВКА]` и широкой псевдографикой. Чёткая модальность (`должен`, `требуется`, `не допускается`, `допускается`, `рекомендуется`), десятичная запятая, пробел между разрядами (`1 451`).
 
-## Workflow
-1. Collect the owner's material, the facts and the sources; list the unknowns. The result card and the plan are agreed under `skill://rdd` when that skill is installed; there is no second approval.
-2. Fill the passport and show it in the card.
-3. Draft the frame: Цель, Дано, Тогда, Заключение, Источники, glossary.
-4. Write in frame order; check every paragraph against R1-R9.
-5. A large document (see the threshold): write the evidence file, collect the resources, run the checker until it returns 0.
-6. Run the consistency pass over the whole text with the acceptance list. The pass ends in the acceptance report: one line per item of the list with `+` or with the fixed hit and the list of replaced words; the report stands in the chat next to the text. A document is not delivered with an open line.
-7. Deliver: the text as a picture in the chat, a file when the task asks for one.
+## Фаза 4 — Ревью (внутренняя цензура перед выводом)
 
-## Acceptance list
-- [ ] Every special term is in the glossary and has one meaning; the glossary is a table with the columns `Термин`, `Определение`, `Источник` and abbreviations are a table `Сокращение`, `Полная форма`; every definition is taken from a standard or an academic dictionary or is labelled as a working definition; terms are in lowercase; rows follow the alphabet; every abbreviation is introduced at first use.
-- [ ] No jargon, synonym of a term, coined word, foreign characters or agent-internal word; each replacement of the owner's wording is reported.
-- [ ] Only the fixed modal words are used, each in one meaning.
-- [ ] Sections follow the frame; nothing is used before it is introduced; each section after the first opens with a linking sentence.
-- [ ] Every sentence has a predicate, 20-60 words as a rule, and an explicit link to the previous sentence.
-- [ ] Every enumeration of three or more items is a list with uniform punctuation, also inside a numbered item; no chain of items joined by semicolons stands inside a sentence.
-- [ ] Every Тогда item refers to numbers of Дано items; every Дано item has a source or the assumption label.
-- [ ] Every table: one indicator per row, a unit column or a unit in the header, no unit inside a cell, one value per cell, no empty cell, numbers aligned by the decimal comma; the glossary tables are numbered in the common order.
-- [ ] Every figure, date and unit follows the passport.
-- [ ] Spelling and punctuation follow the academic handbook (S17); the text is re-read before delivery and contains no misprint.
-- [ ] Every source is of record and was opened; the list has no local file or agent artifact.
-- [ ] A document with five or more sources has its evidence file, and the checker returned exit code 0 for it.
-- [ ] Заключение answers the goal, names the completeness of each task and what is not established.
+Молча перечитать черновик целиком и поправить на месте:
+1. **Вычистить весь метатекст:** удалить упоминания самого текста (`раздел 2`, `приведённые значения`, `ниже 7 самых медленных`, `точкой отсчёта служит`), действий автора (`замеряли / не замеряли`, `считали`, `сделали с тимлидом`) и локальных файлов, скриптов, тестов. Пробелы формулировать про саму систему (`Загрузка из CSV и Excel не тестировалась`), оценки — обычными словами (`по предварительной оценке`).
+2. **Вычеркнуть лишнее:** убрать каждую цифру, фразу и оговорку, без которой ответ остаётся полным, либо вынести справочное в «Дополнительно».
+3. **Сверить форму:** статистика — в таблице; 3+ однородных элемента — в буллетах; ячейки таблиц — голые числа одной размерности; скобки чисты; повторов нет.
+4. **Прочитать вслух:** переписать всё, что звучит как перевод с английского, канцелярит, выдуманный термин или агентский дамп.
+5. **Вывести только чистый готовый текст.**
+
+## Большой документ с источниками (`[full-doc]`)
+
+Для официального отчёта или ТЗ с 5 и более внешними источниками: каждый факт опирается на открытый в сессии первоисточник (стандарт, закон, документация производителя, научная статья; не сниппет и не локальный файл) или явно помечен как допущение. Рядом с документом создаётся `<document>.evidence.json` и проверяется скриптом `check-evidence.py` до кода возврата `0`. Подробный формат: `$SKILL_ROOT/patterns.md`.
 
 ## Failure modes
+
 | Symptom | Cause | Fix |
 |---|---|---|
-| One notion carries two names | a synonym tolerated | keep the glossary term, replace the other |
-| A glossary definition cites a text that does not contain it | a coined definition hidden behind a source | take the definition from a standard or a dictionary, or label it a working definition |
-| A glossary out of alphabetical order, terms capitalised | the list written in the order of use | sort the entries, lowercase the terms |
-| A glossary written as a definition list | the form of the first published revision | make the two tables with the fixed columns |
-| Items joined by semicolons inside a numbered item | an enumeration left in the sentence | put the items into a nested bullet list under the item |
-| A conclusion has no basis | a given is missing | add a sourced Дано item, or label an assumption, or remove the conclusion |
-| Units written inside table cells | no unit column | add `Единица измерения`; leave a bare number in the cell |
-| Short telegraphic sentences in the document | the chat format carried into the document | join by the relation: condition, basis, consequence; 20-60 words |
-| An enumeration inside a sentence | three or more items not split | make a list |
-| Quotes or dashes changed after saving | the harness rewrote non-ASCII characters | write ASCII directly |
-| `стек`, `баг`, `эффективный`, `очевидно` kept | stop-list not applied | replace, report the replacement |
-| A source not opened | a snippet taken as evidence | open it and cite the locator, or label an assumption |
-| A quote fails the checker | the quote was typed from memory, or the page changed | copy the quote with `--find`, or re-read the page and correct the statement |
-| A page returns no text to the script | a scan or a script-rendered page | record `skip` with the reason, or replace the source |
-| A cited standard is replaced | the catalogue aged | check the "ВЗАМЕН" line on docs.cntd.ru and update the registry |
-| The text is delivered without the acceptance report | the pass skipped under load | write the report line by line before delivery |
+| Гигантский текст с паспортом, глоссарием и отчётом о приёмке | Привычка из v1 без `[with-report]` | Убрать всю служебную обвязку, выдать только сам текст |
+| Агентский дамп (`pg.db-name (100% sql). взято из .local`) | Служебные заметки и пути попали в ответ | Фаза 1 + 4: вырезать локальные пути, теги и переписать живым русским |
+| Скрытый метатекст (`замеряли/не замеряли`, `точкой отсчёта служит`, `приведённые значения`) | Рассказ о процессе и таблице вместо предмета | Фаза 4: переписать напрямую про систему и факты |
+| Статистика в буллетах или перечисление 3+ элементов в абзаце | Пропущена Фаза 2 (выбор формы) | Статистику перенести в таблицу, перечисление 3+ элементов — в буллет-лист |
+| В колонке таблицы смешаны `%`, штуки и слова или разные единицы | Не соблюдена однородность колонки | Разделить по типам данных, вынести единицу в заголовок, оставить в ячейках голые числа |
+| Целые условия и пояснения внутри скобок | Мысль не получила своё предложение | Вытащить из скобок в отдельное предложение или абзац |
+| Выдуманные метафоры и канцелярит (`граница предмета`, `осуществлять проверку`) | Переводной или «умный» тон модели | Заменить простыми русскими словами и глаголами |
+| Искусственная замена рабочих ИТ-слов (`нагрузки`, `модули подключения`) | Избыточный пуризм | Вернуть привычные `бенчмарки`, `коннекторы`, `топик`, `CI/CD` |
+| Модель додумала приоритет, бюджет или сроки | Отсутствующие данные придуманы вместо квиза | Проверить Фазу 1: предзаполнить известное, спросить развилку или оставить её открытой |
 
 ## Session mistakes
-- An earlier revision was built on an editorial style guide (short sentences, word cutting, scoring) and did not produce the formal register; the skill was rebuilt on standards and research.
-- The first registry named a superseded edition of the units standard; the card on docs.cntd.ru showed the acting edition. Dated catalogues are checked at use time.
-- Fresh sessions at a low effort level wrote a glossary out of alphabetical order, kept a stop-list word, wrote units inside table cells and delivered telegraphic sentences, while their own acceptance report showed every line passed. The report of the writer is not evidence: the orchestrator re-checks order, stop-list and figures, and a large document gets the evidence file.
-- Registry quotes were first typed by hand, and the address of one full copy was incomplete. Quotes are now generated from the fetched text and verified by the script.
-- The first published revision had the glossary as a definition list and let ten items stand in one numbered item joined by semicolons. The owner required a formalized table and nested bullet lists; both are now rules and acceptance lines.
+
+- Жёсткая норма длины предложения вместе с обязательным паспортом, глоссарием и отчётом о приёмке в чате раздувает короткую записку в несколько раз, провоцирует канцелярит и выдумывание сроков. Вся проверка вынесена в 4 фазы в мышлении, служебная обвязка выводится только по запросу (`[with-report]`).
+- После запрета явного метатекста в текст часто просачивается скрытый метатекст про процесс (`замеряли / не замеряли`, `считали`, `точкой отсчёта служит`, `приведённые значения`, `ниже 7 самых медленных`). Запрет покрывает весь этот класс оборотов в Фазе 4.
+- Статистика прогресса нередко попадает в буллеты, перечисления от 3 пунктов остаются внутри абзаца, а в одной колонке таблицы смешиваются проценты, штуки и слова. В Фазе 2 закреплены выбор формы и однородность колонок.
 
 ## Scripts
+
 | Script | Use |
 |---|---|
-| `~/.omp/agent/managed-skills/ru-formal/scripts/check-evidence.py <evidence.json>` | Verifies every verbatim quote of an evidence file against its web source; exit 0 - all found, 1 - a failure, 2 - invalid file. `--find URL NEEDLE WIDTH` prints a context to copy from. Python 3.8+, standard library only; PDF sources need `pdftotext`. |
+| `python3 "$SKILL_ROOT/scripts/check-evidence.py" <evidence.json>` | Проверяет дословные цитаты из файла свидетельств против веб-первоисточников (для `[full-doc]`); код `0` — всё найдено, `1` — есть расхождения, `2` — ошибка файла. Флаг `--find URL NEEDLE WIDTH` печатает контекст цитаты. |
 
-Self-check before yielding: the passport is filled; the frame order holds; a large document has its evidence file with checker exit 0; the acceptance report stands next to the text without an open line; every source was opened; the file stayed ASCII.
+Self-check before yielding: 4 фазы прошли в мышлении; наружу вышел только чистый текст (без паспорта, глоссария и отчёта, если не было `[with-report]`); нет явного и скрытого метатекста и локальных файлов; ничего не додумано; статистика в однородных таблицах с голыми числами, перечисления 3+ элементов в буллетах, скобки чисты; язык живой, с механизмом и причиной.

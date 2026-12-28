@@ -1,6 +1,6 @@
 # gost - state standards of the ru-formal reference pack
 
-Loaded from `~/.omp/agent/managed-skills/ru-formal/refs/gost.md`. Checked on 2026-12-22; a dated catalogue - verify currency at use time (a standard is replaced silently). Wording of quotes is verbatim; quote glyphs and dashes are normalised to ASCII. Every quote of this file has a record in `evidence.json`, checked by `../scripts/check-evidence.py`. Access: `text` - text read from a copy of the standard; `preview` - title page and first sections only; `metadata` - record only.
+Loaded from `$SKILL_ROOT/refs/gost.md`. Checked on 2026-12-22; a dated catalogue - verify currency at use time (a standard is replaced silently). Wording of quotes is verbatim; quote glyphs and dashes are normalised to ASCII. Every quote of this file has a record in `evidence.json`, checked by `../scripts/check-evidence.py`. Access: `text` - text read from a copy of the standard; `preview` - title page and first sections only; `metadata` - record only.
 
 ## References
 
@@ -88,7 +88,7 @@ Loaded from `~/.omp/agent/managed-skills/ru-formal/refs/gost.md`. Checked on 202
 - 1.4 (secondary copy): "В зависимости от особенностей программы или программного изделия допускается уточнять содержание разделов, вводить новые разделы или объединять отдельные из них".
 - 2.3 (secondary copy): в разделе "Назначение разработки" должно быть указано функциональное и эксплуатационное назначение программы или программного изделия.
 
-## Answers to the three questions of the owner (standards)
+## Summary of standard rules
 
 | Question | Answer | Keys |
 |---|---|---|

@@ -282,11 +282,10 @@ is a directory with a `SKILL.md` and any files it needs.
 
 #### [ru-formal](skills/ru-formal/)
 
-- **Purpose:** Write or revise a Russian document in the formal, near-legal register: a specification, a report, an explanatory note, a presale proposal, an official letter.
-- **Result:** A text in the frame Goal, Givens, Conclusions with a glossary, tables with units, sources of record and an acceptance report; a large document also gets an evidence file with verbatim quotes.
-- **Demo:** [README.md](skills/ru-formal/README.md) - a report on the development of the skill, written by the skill itself: goals, tasks, measurements of time, tokens and cost (in Russian).
+- **Purpose:** Write or revise technical or business Russian text (notes, status updates, architecture descriptions, comparisons, call stacks, reports, proposals, specifications, letters) in clean, uniform, native Russian without jargon, meta-text, agent dump, or bureaucracy.
+- **Result:** Clean, concise Russian text produced through four silent thinking phases (Selection -> Structure -> Form -> Review), with uniform lists, atomic comparison tables, and zero scaffolding unless requested; large external-source documents (`[full-doc]`) also use `check-evidence.py`.
 - **Scripts:**
-  - `check-evidence.py` verifies every quote of an evidence file against its web source.
+  - `check-evidence.py` verifies verbatim quotes of an evidence file against web sources for `[full-doc]` deliverables.
 
 #### [skill-opensource](skills/skill-opensource/)
 

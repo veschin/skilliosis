@@ -1,6 +1,6 @@
 # science - papers and monographs of the ru-formal reference pack
 
-Loaded from `~/.omp/agent/managed-skills/ru-formal/refs/science.md`. Checked on 2026-12-22; a dated catalogue - verify currency at use time. Wording of quotes is verbatim; quote glyphs and dashes are normalised to ASCII. Every quote of this file has a record in `evidence.json`, checked by `../scripts/check-evidence.py`. Access: `full` - text opened; `abstract` - abstract opened; `citing` - the statement is quoted from an opened open-access article that cites the work; `metadata` - bibliographic record only.
+Loaded from `$SKILL_ROOT/refs/science.md`. Checked on 2026-12-22; a dated catalogue - verify currency at use time. Wording of quotes is verbatim; quote glyphs and dashes are normalised to ASCII. Every quote of this file has a record in `evidence.json`, checked by `../scripts/check-evidence.py`. Access: `full` - text opened; `abstract` - abstract opened; `citing` - the statement is quoted from an opened open-access article that cites the work; `metadata` - bibliographic record only.
 
 ## References
 
@@ -37,7 +37,7 @@ Loaded from `~/.omp/agent/managed-skills/ru-formal/refs/science.md`. Checked on 
 - S16, article "Официально-деловой стиль": определение - "это функциональная разновидность современного литературного языка, обслуживающая сферу права, власти, администрации, коммерции внутри- и межгосударственных отношений"; стилевые черты - "стилевая окраска долженствования", "точностью, не допускающей инотолкования", "стандартизованность"; средства точности - "специальной (дипломатической, юридической, экономической) терминологией, ограниченным использованием синонимов, лексическими повторами", "сложносочиненных предложений с придаточными условия", "в целом преобладанием союзной связи внутри предложений над бессоюзной"; стандартность - "в активности устойчивых оборотов речи (в установленном законом порядке, по истечении срока), клишированных фраз, стандартностью построения текстов"; неличностность - "безэмоциональность изложения, что проявляется в отсутствии местоименно-глагольных форм 1-2 л., частотности форм 3 лица в неопред.-личн. значении, собирательных, отглагольных сущ., активности страдательных конструкций".
 - S18, page "О портале": "Справочно-информационный портал «Грамота.ру» - ядро современной цифровой платформы русского языка"; "Основным партнером Грамоты среди научных организаций является Институт русского языка им. В. В. Виноградова РАН."; the portal was created in 2000 "по рекомендации Совета по русскому языку при Правительстве Российской Федерации".
 
-## Answers to the three questions of the owner
+## Summary of research findings
 
 | Question | Answer | Keys |
 |---|---|---|
