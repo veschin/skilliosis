@@ -36,6 +36,13 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+# Windows PowerShell 5.1 defaults to TLS 1.0; GitHub requires TLS 1.2+.
+try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+} catch {
+    # PowerShell 7+ manages TLS via the OS stack.
+}
+
 $TarballUrl = if ($env:SKILLIOSIS_TAR_URL) { $env:SKILLIOSIS_TAR_URL } else {
     "https://github.com/veschin/skilliosis/archive/refs/heads/main.tar.gz"
 }
@@ -64,26 +71,35 @@ function Get-Harnesses {
 
 function Install-To([string]$destDir) {
     New-Item -ItemType Directory -Force -Path $destDir | Out-Null
-    $tmp = Join-Path ([System.IO.Path]::GetTempPath()) "skilliosis-install.tar.gz"
-    Write-Host "Fetching skills..."
-    Invoke-WebRequest -UseBasicParsing -Uri $TarballUrl -OutFile $tmp
-    $member = $ArchiveRoot
-    if ($Skill) {
-        $member = "$ArchiveRoot/$Skill"
-        $listing = @(& tar -tzf $tmp)
-        if (-not ($listing | Select-String -SimpleMatch "$member/")) {
-            Write-Host "No such skill: $Skill" -ForegroundColor Red
-            $avail = $listing | ForEach-Object {
-                if ($_ -match "^$([regex]::Escape($ArchiveRoot))/([^/]+)/") { $matches[1] }
-            } | Sort-Object -Unique
-            Write-Host "Available: $($avail -join ', ')"
-            Remove-Item -LiteralPath $tmp -ErrorAction SilentlyContinue
-            exit 1
+    $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("skilliosis-install-" + [guid]::NewGuid().ToString("N") + ".tar.gz")
+    try {
+        Write-Host "Fetching skills..."
+        Invoke-WebRequest -UseBasicParsing -Uri $TarballUrl -OutFile $tmp
+        $member = $ArchiveRoot
+        if ($Skill) {
+            $member = "$ArchiveRoot/$Skill"
+            $listing = @(& tar -tzf $tmp)
+            if ($LASTEXITCODE -ne 0) {
+                throw "tar listing failed with exit code $LASTEXITCODE"
+            }
+            $matched = @($listing | Where-Object { $_ -eq "$member/" -or $_.StartsWith("$member/") })
+            if ($matched.Count -eq 0) {
+                Write-Host "No such skill: $Skill" -ForegroundColor Red
+                $avail = $listing | ForEach-Object {
+                    if ($_ -match "^$([regex]::Escape($ArchiveRoot))/([^/]+)/") { $matches[1] }
+                } | Sort-Object -Unique
+                Write-Host "Available: $($avail -join ', ')"
+                exit 1
+            }
         }
+        & tar -xzf $tmp -C $destDir --strip-components=2 $member
+        if ($LASTEXITCODE -ne 0) {
+            throw "tar extraction failed with exit code $LASTEXITCODE"
+        }
+        Write-Host "Installed into: $destDir"
+    } finally {
+        Remove-Item -LiteralPath $tmp -ErrorAction SilentlyContinue
     }
-    & tar -xzf $tmp -C $destDir --strip-components=2 $member
-    Remove-Item -LiteralPath $tmp -ErrorAction SilentlyContinue
-    Write-Host "Installed into: $destDir"
 }
 
 function Choose-Target($harnesses) {

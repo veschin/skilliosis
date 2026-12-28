@@ -167,6 +167,23 @@ class SkilliosisBadPathTests(unittest.TestCase):
         self.assertFalse((dest / "d2").exists())
         self.assertFalse((self.root / "escaped.txt").exists())
 
+    def test_tarball_windows_drive_path_is_blocked(self) -> None:
+        evil_tar = build_tarball(
+            self.root / "evil-drive.tar.gz",
+            {
+                "skilliosis-main/skills/d2/SKILL.md": "---\nname: d2\ndescription: x\n---\n",
+                "C:Windows/System32/evil.txt": "pwned",
+            },
+        )
+        dest = self.root / "dest"
+        res = run_cli(
+            ["--remote", "--tar-url", evil_tar.as_uri(), "install", "d2", "--dest", str(dest)],
+            home=self.home,
+        )
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("drive", res.stderr.lower())
+        self.assertFalse((dest / "d2").exists())
+
     def test_tarball_symlink_escape_is_blocked(self) -> None:
         # Both absolute symlink and relative chained symlink must be rejected
         for label, symlinks in (
@@ -395,6 +412,23 @@ class SkilliosisHappyPathTests(unittest.TestCase):
         self.assertFalse((dest / "d2").exists())
         self.assertFalse((dest / "rdd").exists())
         self.assertTrue((custom / "SKILL.md").is_file())
+
+    def test_update_and_remove_handle_readonly_files(self) -> None:
+        dest = self.root / "ro-dest"
+        res = run_cli(["--source", str(self.src), "install", "rdd", "--dest", str(dest)], home=self.home)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        ro_file = dest / "rdd" / "extra.txt"
+        ro_file.chmod(0o444)
+        (self.src / "skills/rdd/extra.txt").write_text("v2\n", encoding="utf-8")
+
+        upd = run_cli(["--source", str(self.src), "update", "rdd", "--dest", str(dest)], home=self.home)
+        self.assertEqual(upd.returncode, 0, upd.stderr)
+        self.assertEqual(ro_file.read_text(encoding="utf-8"), "v2\n")
+
+        ro_file.chmod(0o444)
+        rm = run_cli(["--source", str(self.src), "remove", "rdd", "--dest", str(dest)], home=self.home)
+        self.assertEqual(rm.returncode, 0, rm.stderr)
+        self.assertFalse((dest / "rdd").exists())
 
     def test_remote_tarball_install_works_from_file_uri(self) -> None:
         tar_path = build_tarball(

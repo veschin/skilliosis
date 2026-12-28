@@ -228,8 +228,8 @@ def _safe_extract_tarball(tar_path: Path, dest_dir: Path) -> Path:
         safe_members: list[tarfile.TarInfo] = []
         for m in members:
             raw_name = m.name
-            if not raw_name or raw_name.startswith("/") or "\\" in raw_name:
-                raise ManagerError(f"Unsafe path in archive (absolute or backslash): {raw_name!r}", exit_code=1)
+            if not raw_name or raw_name.startswith("/") or "\\" in raw_name or re.match(r"^[A-Za-z]:", raw_name):
+                raise ManagerError(f"Unsafe path in archive (absolute, drive, or backslash): {raw_name!r}", exit_code=1)
             parts = Path(raw_name).parts
             if any(part == ".." for part in parts):
                 raise ManagerError(f"Unsafe path traversal in archive: {raw_name!r}", exit_code=1)
@@ -331,6 +331,29 @@ def _verify_no_escaping_symlinks(src_dir: Path) -> None:
                     ) from exc
 
 
+def _rmtree_safe(path: Path, *, ignore_errors: bool = False) -> None:
+    """Remove a directory tree, clearing read-only attributes on Windows."""
+    if not path.exists() and not path.is_symlink():
+        return
+
+    def _on_error(func, fpath, _exc):
+        try:
+            os.chmod(fpath, stat.S_IWRITE | stat.S_IREAD)
+            func(fpath)
+        except OSError:
+            if not ignore_errors:
+                raise
+
+    try:
+        if sys.version_info >= (3, 12):
+            shutil.rmtree(path, onexc=_on_error)
+        else:
+            shutil.rmtree(path, onerror=_on_error)
+    except OSError:
+        if not ignore_errors:
+            raise
+
+
 def copy_skill_atomic(src_dir: Path, dest_root: Path, skill_name: str, *, dry_run: bool = False) -> None:
     validate_skill_name(skill_name)
     _verify_no_escaping_symlinks(src_dir)
@@ -358,9 +381,9 @@ def copy_skill_atomic(src_dir: Path, dest_root: Path, skill_name: str, *, dry_ru
                 os.replace(backup, target)
             raise
     finally:
-        shutil.rmtree(tmp_parent, ignore_errors=True)
+        _rmtree_safe(tmp_parent, ignore_errors=True)
         if backup is not None:
-            shutil.rmtree(backup.parent, ignore_errors=True)
+            _rmtree_safe(backup.parent, ignore_errors=True)
 
 
 def remove_skill_safe(dest_root: Path, skill_name: str, *, dry_run: bool = False) -> bool:
@@ -376,7 +399,7 @@ def remove_skill_safe(dest_root: Path, skill_name: str, *, dry_run: bool = False
     if target.is_symlink() or target.is_file():
         target.unlink()
     else:
-        shutil.rmtree(target)
+        _rmtree_safe(target)
     return True
 
 
@@ -388,14 +411,15 @@ def resolve_targets(
     allow_default_detected: bool = False,
 ) -> list[ResolvedTarget]:
     resolved: list[ResolvedTarget] = []
-    seen_paths: set[Path] = set()
+    seen_paths: set[str] = set()
 
     def add_target(key: str, label: str, path: Path) -> None:
-        norm = Path(os.path.abspath(str(path)))
-        if norm in seen_paths:
+        abs_path = os.path.abspath(str(path))
+        norm_key = os.path.normcase(abs_path)
+        if norm_key in seen_paths:
             return
-        seen_paths.add(norm)
-        resolved.append(ResolvedTarget(key=key, label=label, path=norm))
+        seen_paths.add(norm_key)
+        resolved.append(ResolvedTarget(key=key, label=label, path=Path(abs_path)))
 
     if raw_targets:
         tokens: list[str] = []
