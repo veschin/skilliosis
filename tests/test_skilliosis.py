@@ -479,6 +479,39 @@ class SkilliosisHappyPathTests(unittest.TestCase):
         names = {item["name"] for item in json.loads(res.stdout)}
         self.assertIn("d2", names)
         self.assertIn("rdd", names)
+        self.assertIn("skilliosis", names)
+
+    def test_bundled_skill_script_matches_root_script_byte_for_byte(self) -> None:
+        bundled = REPO_ROOT / "skills" / "skilliosis" / "scripts" / "skilliosis.py"
+        self.assertTrue(bundled.is_file(), "bundled skills/skilliosis/scripts/skilliosis.py missing")
+        self.assertEqual(
+            SCRIPT.read_bytes(),
+            bundled.read_bytes(),
+            "skills/skilliosis/scripts/skilliosis.py drifted from root skilliosis.py",
+        )
+        self.assertTrue(bool(bundled.stat().st_mode & stat.S_IXUSR))
+
+    def test_bundled_skill_script_runs_standalone(self) -> None:
+        bundled = REPO_ROOT / "skills" / "skilliosis" / "scripts" / "skilliosis.py"
+        tar_path = build_tarball(
+            self.root / "bundled-test.tar.gz",
+            {"skilliosis-main/skills/d2/SKILL.md": '---\nname: d2\ndescription: "Bundled test"\n---\n'},
+        )
+        dest = self.root / "bundled-dest"
+        res = subprocess.run(
+            [sys.executable, str(bundled), "install", "d2", "--dest", str(dest)],
+            cwd=str(self.root),
+            env={
+                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                "HOME": str(self.home),
+                "SKILLIOSIS_TAR_URL": tar_path.as_uri(),
+            },
+            text=True,
+            capture_output=True,
+            timeout=30,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertTrue((dest / "d2" / "SKILL.md").is_file())
 
     def test_interactive_mode_over_real_pty(self) -> None:
         import pty

@@ -4,7 +4,7 @@
 
 - [Install](#install)
 - [The agents](#the-agents)
-  - [Base](#base): [write-a-skill](#write-a-skill), [llm-docs](#llm-docs), [reflection](#reflection), [distill](#distill), [todo-planning](#todo-planning), [rdd](#rdd)
+  - [Base](#base): [write-a-skill](#write-a-skill), [llm-docs](#llm-docs), [reflection](#reflection), [distill](#distill), [todo-planning](#todo-planning), [rdd](#rdd), [skilliosis](#skilliosis)
   - [Analytics](#analytics): [architect-partner](#architect-partner), [calculator](#calculator), [data-architect](#data-architect), [gherkin](#gherkin), [autodrawio-v2](#autodrawio-v2), [d2](#d2)
   - [Development](#development): [development](#development-work-orders), [code-guard](#code-guard), [issue-acceptance](#issue-acceptance), [issue-authoring](#issue-authoring), [org-md-docx-pdf](#org-md-docx-pdf), [ru-formal](#ru-formal), [skill-opensource](#skill-opensource)
   - [Research](#research): [evidence-based-research](#evidence-based-research), [web-research-protocol](#web-research-protocol), [summarize-media](#summarize-media)
@@ -165,6 +165,13 @@ is a directory with a `SKILL.md` and any files it needs.
 - **Scripts:**
   - `todo.py` validates TZ, TODO, task files, scenarios, card and ledger, lists ready tasks, runs self-check, and records state, passes and review evidence.
   - `test_todo.py` runs planted bad-artifact tests for every validator rule.
+
+#### [skilliosis](skills/skilliosis/)
+
+- **Purpose:** Let an agent directly inspect, install, update, and remove `skilliosis` skills across OMP, Pi, opencode, Antigravity (`agy`), Claude Code, or custom folders using the bundled manager script.
+- **Result:** Verified skill installation, update, or removal with pre-mutation `status` / `--dry-run` checks and post-mutation status confirmation.
+- **Scripts:**
+  - `skilliosis.py` lists available skills, reports per-harness sync status (`up-to-date` / `outdated`), and atomically installs, updates, or removes skills (works from a local clone or standalone via GitHub tarball).
 
 ### Analytics
 
