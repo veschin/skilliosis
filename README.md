@@ -5,15 +5,37 @@
 - [Install](#install)
 - [The agents](#the-agents)
   - [Base](#base): [write-a-skill](#write-a-skill), [llm-docs](#llm-docs), [reflection](#reflection), [distill](#distill), [todo-planning](#todo-planning), [rdd](#rdd)
-  - [Analytics](#analytics): [architect-partner](#architect-partner), [calculator](#calculator), [data-architect](#data-architect), [gherkin](#gherkin), [autodrawio-v2](#autodrawio-v2)
+  - [Analytics](#analytics): [architect-partner](#architect-partner), [calculator](#calculator), [data-architect](#data-architect), [gherkin](#gherkin), [autodrawio-v2](#autodrawio-v2), [d2](#d2)
   - [Development](#development): [development](#development-work-orders), [code-guard](#code-guard), [issue-acceptance](#issue-acceptance), [issue-authoring](#issue-authoring), [org-md-docx-pdf](#org-md-docx-pdf), [ru-formal](#ru-formal), [skill-opensource](#skill-opensource)
   - [Research](#research): [evidence-based-research](#evidence-based-research), [web-research-protocol](#web-research-protocol), [summarize-media](#summarize-media)
 
 ## Install
 
+### Python skill manager (`skilliosis.py`)
+
+Zero-dependency Python 3.9+ CLI manager to list, inspect, install, update, and remove skills for **OMP**, **Pi**, **opencode**, **Antigravity (`agy`)**, and **Claude Code** (works from a local clone or standalone):
+
+```sh
+# Standalone download + interactive picker
+curl -fsSL https://raw.githubusercontent.com/veschin/skilliosis/main/skilliosis.py -o skilliosis.py &&
+  python3 skilliosis.py
+
+# Or non-interactive commands (from a clone or standalone script)
+python3 skilliosis.py list
+python3 skilliosis.py status
+python3 skilliosis.py install d2 --target omp,pi,opencode,agy,claude-code
+python3 skilliosis.py install --all --target agy --project
+python3 skilliosis.py update --target all
+python3 skilliosis.py remove d2 --target agy
+```
+
+Flags: `--target omp,pi,opencode,agy,claude-code,all` (aliases `claude`, `antigravity`), `--dest DIR`, `--project` (project-local folders), `--dry-run`, `--source DIR`, `--remote`, `--tar-url URL` (or `SKILLIOSIS_TAR_URL`), `--json` (`list`/`status`).
+
+### Shell installers (Linux, macOS, Windows)
+
 Run the installer for your platform, then choose a detected harness.
 
-### Linux and macOS
+#### Linux and macOS
 
 ```sh
 installer="$(mktemp)" &&
@@ -21,7 +43,7 @@ installer="$(mktemp)" &&
   bash "$installer"
 ```
 
-### Windows
+#### Windows
 
 Run this in PowerShell 5.1 or later:
 
@@ -31,7 +53,7 @@ Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Uri 'https://raw.githubuse
 & $installer
 ```
 
-### Installer options
+#### Installer options
 
 Pass these options to `bash "$installer"` on Linux and macOS or `& $installer` on Windows:
 
@@ -64,11 +86,13 @@ $dest="$env:USERPROFILE/.claude/skills"; New-Item -ItemType Directory -Force -Pa
 
 | Harness | Personal | Per project |
 | --- | --- | --- |
+| OMP | `~/.omp/agent/managed-skills` | `.omp/skills` |
+| Pi | `~/.pi/agent/skills` | `.pi/skills` |
+| opencode | `~/.config/opencode/skills` | `.opencode/skills` |
+| Antigravity (`agy`) | `~/.gemini/config/skills` | `.agents/skills` |
 | Claude Code | `~/.claude/skills` | `.claude/skills` |
 | OpenAI Codex | `~/.codex/skills` | no native support - set `CODEX_HOME` per project |
 | DeepSeek Harness | `~/.agents/skills` (or `~/.dsh/skills`) | `.agents/skills` (or `.dsh/skills`) |
-| opencode | `~/.config/opencode/skills` | `.opencode/skills` |
-| OMP | `~/.omp/agent/managed-skills` | `.omp/skills` |
 
 Windows needs `tar.exe`, built in since Windows 10 1803. Append a skill name
 to the archive path to install just that skill.
@@ -196,6 +220,14 @@ is a directory with a `SKILL.md` and any files it needs.
   - `open_c4.py` opens diagrams in draw.io Desktop or emits editor URLs.
   - `route_links.py` routes connectors.
   - `fix_layout.py` adjusts container frames and connector attachments.
+
+#### [d2](skills/d2/)
+
+- **Purpose:** Author, audit, and render formal software architecture diagrams in D2 v0.12 (context, container, sequence, SQL/ERD, data-flow) with C4 monochrome mode, auto-trace edge coloring, TALA best-seed, and deterministic `/audit` checks.
+- **Result:** Clean `.d2` source verified against `d2-server` (`POST /audit`), plus optional `.svg`/`.png` exports.
+- **Requires:** Local [`veschin/d2-server`](https://github.com/veschin/d2-server) (`http://localhost:3333`, overridable via `D2_SERVER`).
+- **Scripts:**
+  - `d2ctl.sh` checks server health, formats `.d2`, runs deterministic `audit`, previews PNGs, renders SVGs/PNGs, and extracts embedded D2 source from PNGs.
 
 ### Development
 

@@ -2,3 +2,5 @@
 # layout and must never be committed to this public mirror.
 sync
 skills.toml
+__pycache__/
+*.pyc
