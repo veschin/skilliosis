@@ -56,6 +56,9 @@ tz: ["FR-01"]
 scenarios: ["scenarios/first.feature"]
 contracts: ["docs/contracts/contract.md"]
 files: ["src/a.txt"]
+value: "Enables validated first slice with zero orphan files"
+integration_point: ["src/a.txt"]
+verify: ["true"]
 ---
 
 # 01 -- First task
@@ -64,12 +67,20 @@ files: ["src/a.txt"]
 
 One observable result.
 
+## Risks & Critique
+
+- Hidden coupling risk checked: task owns only src/a.txt and integrates at src/a.txt.
+
 ## Subtasks
 
 ### 01.1 Step
 
 - **Bad path -- missing reference.** Given a task without a requirement ID, when the validator runs, then it exits 2; invariant: every task cites a requirement. `[FR-01]`
 - **Happy path -- complete task.** Given a task with a requirement ID, when the validator runs, then it exits 0; invariant: the task is ready to start. `[FR-01]`
+
+## Rollback
+
+Remove `src/a.txt` and revert task commit.
 
 ## Exit gate G1
 
@@ -84,7 +95,7 @@ TASK_02 = TASK_01.replace('id: "01"', 'id: "02"').replace("G1", "G2").replace(
     'depends_on: []', 'depends_on: ["G1"]'
 ).replace('tz: ["FR-01"]', 'tz: ["FR-02", "NFR-01"]').replace(
     "scenarios/first.feature", "scenarios/second.feature"
-).replace('files: ["src/a.txt"]', 'files: ["src/b.txt"]').replace("First task", "Second task")
+).replace('src/a.txt', 'src/b.txt').replace("First task", "Second task")
 
 FEATURE_1 = """Feature: First task
 
@@ -433,16 +444,113 @@ def m_epic_wave_exit(root):
 
 def m_verify_passed(root):
     path = task_file(root, "01")
-    txt = path.read_text(encoding="utf-8").replace(
-        'files: ["src/a.txt"]\n',
-        'files: ["src/a.txt"]\nverify: ["false"]\n',
-    )
+    txt = path.read_text(encoding="utf-8").replace('verify: ["true"]\n', 'verify: ["false"]\n')
     path.write_text(txt, encoding="utf-8")
     assert invoke(root, "start", "01", "worker | scope | next").returncode == 0
     assert invoke(root, "pass", "01", "clean: run 1").returncode == 0
     assert invoke(root, "pass", "01", "clean: run 2").returncode == 0
     assert invoke(root, "review", "01", "accept: ok").returncode == 0
     return ["done", "01", "false | claimed ok | none"]
+
+
+def m_task_value(root):
+    path = task_file(root, "01")
+    lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if not ln.startswith("value:")]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def m_task_integration(root):
+    path = task_file(root, "01")
+    lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if not ln.startswith("integration_point:")]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def m_task_critique_rollback(root):
+    path = task_file(root, "01")
+    txt = path.read_text(encoding="utf-8").replace("## Rollback", "## Notes")
+    path.write_text(txt, encoding="utf-8")
+
+
+def m_task_verify_required(root):
+    path = task_file(root, "01")
+    lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if not ln.startswith("verify:")]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+TOML_PROBE = """id = "01"
+kind = "probe"
+read_only = true
+title = "Scout live surface and calibrate fitness suite"
+priority = "P0"
+status = "pending"
+depends_on = []
+gate_out = "G1"
+
+tz = ["FR-01"]
+contracts = ["docs/contracts/contract.md"]
+files = ["bin/fitness.py"]
+value = "Maps live links and calibrates GUARD/TARGET before any mutation"
+integration_point = ["bin/fitness.py"]
+critique = ["Risk of false-green checks -> calibrate with --planted-bad"]
+verify = ["true"]
+"""
+
+TOML_IMPL = """id = "02"
+kind = "impl"
+title = "Implement vertical slice wired into entrypoint"
+priority = "P0"
+status = "pending"
+depends_on = ["G1"]
+gate_out = "G2"
+
+tz = ["FR-02", "NFR-01"]
+contracts = ["docs/contracts/contract.md"]
+files = ["src/slice.py"]
+value = "Delivers integrated end-to-end behavior with zero GUARD regression"
+integration_point = ["src/main.py"]
+critique = ["Risk of breaking existing path -> verify GUARD before and after"]
+verify = ["true"]
+
+[fitness]
+guard = ["true"]
+target = ["true"]
+bench_metric = "latency_ms <= 10"
+
+[[fail_cases]]
+case = "Invalid input payload"
+invariant = "No partial write and GUARD stays 100% PASS"
+check = "true"
+
+[rollback]
+procedure = "git revert commit"
+auto_rollback_sec = 0
+"""
+
+TOML_GATE = """id = "03"
+kind = "gate"
+gate_kind = "wave_exit"
+title = "Wave 1 exit acceptance gate"
+priority = "P0"
+status = "pending"
+depends_on = ["G2"]
+gate_out = "G3"
+
+tz = ["FR-02"]
+contracts = ["docs/contracts/contract.md"]
+files = ["TZ.md"]
+value = "Confirms working MVP before detailing next wave"
+integration_point = ["bin/fitness.py"]
+critique = ["Block next wave if any GUARD fails"]
+verify = ["true"]
+"""
+
+
+def m_task_kind(root):
+    (root / "tasks/01-first.md").unlink()
+    (root / "tasks/02-second.md").unlink()
+    write(root, "tasks/01-probe.toml", TOML_PROBE.replace('kind = "probe"', 'kind = "analysis"'))
+    write(root, "tasks/02-impl.toml", TOML_IMPL)
+    write(root, "TODO.md", "- [ ] 01 Probe -- `tasks/01-probe.toml` -- no deps -> G1 -- inline fail_cases\n- [ ] 02 Impl -- `tasks/02-impl.toml` -- G1 -> G2 -- inline fail_cases\n")
 
 
 BAD_ARTIFACTS = {
@@ -458,6 +566,11 @@ BAD_ARTIFACTS = {
     "task_paths": m_task_paths,
     "task_basis": m_task_basis,
     "task_refs": m_task_refs,
+    "task_value": m_task_value,
+    "task_integration": m_task_integration,
+    "task_critique_rollback": m_task_critique_rollback,
+    "task_verify_required": m_task_verify_required,
+    "task_kind": m_task_kind,
     "gate_unique": m_gate_unique,
     "todo_mark": m_todo_mark,
     "gate_open": m_gate_open,
@@ -584,10 +697,43 @@ class TestValidWorkspace(Fixture):
         bad = invoke(self.root, "audit-links")
         self.assertEqual(bad.returncode, 2)
         self.assertIn("MISSING_FILES=['src/a.txt']", bad.stdout)
+        self.assertIn("MISSING_LINKS=['src/a.txt']", bad.stdout)
         write(self.root, "src/a.txt", "live\n")
         good = invoke(self.root, "audit-links")
         self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
         self.assertIn("missing_files_on_done=0", good.stdout)
+        self.assertIn("missing_links_on_done=0", good.stdout)
+
+    def test_audit_links_detects_missing_integration_point_independently(self):
+        path = task_file(self.root, "01")
+        txt = path.read_text(encoding="utf-8").replace(
+            'integration_point: ["src/a.txt"]',
+            'integration_point: ["cmd/main.py --wire-a"]',
+        )
+        path.write_text(txt, encoding="utf-8")
+        write(self.root, "src/a.txt", "live\n")
+        complete(self.root, "01")
+        bad = invoke(self.root, "audit-links")
+        self.assertEqual(bad.returncode, 2)
+        self.assertIn("missing_files_on_done=0", bad.stdout)
+        self.assertIn("MISSING_LINKS=['cmd/main.py']", bad.stdout)
+        write(self.root, "cmd/main.py", "import a\n")
+        good = invoke(self.root, "audit-links")
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        self.assertIn("missing_links_on_done=0", good.stdout)
+
+    def test_legacy_done_task_without_v2_fields_remains_valid(self):
+        complete(self.root, "01")
+        path = task_file(self.root, "01")
+        lines = [
+            ln
+            for ln in path.read_text(encoding="utf-8").splitlines()
+            if not ln.startswith(("value:", "integration_point:", "verify:"))
+        ]
+        txt = "\n".join(lines).replace("## Risks & Critique", "## Legacy notes").replace("## Rollback", "## Legacy rollback")
+        path.write_text(txt + "\n", encoding="utf-8")
+        res = invoke(self.root, "validate")
+        self.assertEqual(res.returncode, 0, res.stderr)
 
     def test_migration_rules_in_skill_order(self):
         text = SKILL.read_text(encoding="utf-8")
@@ -606,6 +752,90 @@ class TestValidWorkspace(Fixture):
 
 class TestRules(Fixture):
     pass
+
+
+class TestTomlV3Workspace(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name) / "toml_ws"
+        self.root.mkdir()
+        write(self.root, "TZ.md", TZ)
+        write(self.root, "docs/contracts/contract.md", "# Contract\n")
+        write(self.root, "card.json", json.dumps(CARD, indent=2) + "\n")
+        write(self.root, "ledger.jsonl", ledger_line("card", "", "pinned", "TZ.md | test-rev | test-turn") + "\n")
+        write(self.root, "tasks/01-probe.toml", TOML_PROBE)
+        write(self.root, "tasks/02-impl.toml", TOML_IMPL)
+        write(self.root, "tasks/03-wave-exit.toml", TOML_GATE)
+        (self.root / "scenarios").mkdir(exist_ok=True)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_render_and_validate_toml_workspace(self):
+        ren = invoke(self.root, "render")
+        self.assertEqual(ren.returncode, 0, ren.stderr)
+        val = invoke(self.root, "validate")
+        self.assertEqual(val.returncode, 0, val.stdout + val.stderr)
+        self.assertIn("tasks/01-probe.toml", (self.root / "TODO.md").read_text(encoding="utf-8"))
+
+    def test_toml_full_lifecycle_fitness_and_audit_links(self):
+        self.assertEqual(invoke(self.root, "render").returncode, 0)
+        write(self.root, "bin/fitness.py", "# fitness\n")
+        write(self.root, "src/slice.py", "# slice\n")
+        write(self.root, "src/main.py", "# main\n")
+        # Complete 01 probe
+        self.assertEqual(invoke(self.root, "start", "01", "worker | probe | next").returncode, 0)
+        self.assertEqual(invoke(self.root, "pass", "01", "clean: pass 1").returncode, 0)
+        self.assertEqual(invoke(self.root, "pass", "01", "clean: pass 2").returncode, 0)
+        self.assertEqual(invoke(self.root, "review", "01", "accept: ok").returncode, 0)
+        self.assertEqual(invoke(self.root, "done", "01", "true | probe ok | none").returncode, 0)
+        # Complete 02 impl
+        self.assertEqual(invoke(self.root, "start", "02", "worker | impl | next").returncode, 0)
+        self.assertEqual(invoke(self.root, "pass", "02", "clean: pass 1").returncode, 0)
+        self.assertEqual(invoke(self.root, "pass", "02", "clean: pass 2").returncode, 0)
+        self.assertEqual(invoke(self.root, "review", "02", "accept: ok").returncode, 0)
+        self.assertEqual(invoke(self.root, "done", "02", "true | impl ok | none").returncode, 0)
+        self.assertEqual(invoke(self.root, "validate").returncode, 0)
+        al = invoke(self.root, "audit-links")
+        self.assertEqual(al.returncode, 0, al.stdout + al.stderr)
+        self.assertIn("missing_files_on_done=0 missing_links_on_done=0", al.stdout)
+
+    def test_toml_impl_blocks_done_when_guard_fitness_fails(self):
+        self.assertEqual(invoke(self.root, "render").returncode, 0)
+        self.assertEqual(invoke(self.root, "start", "01", "w | p | n").returncode, 0)
+        self.assertEqual(invoke(self.root, "pass", "01", "clean: 1").returncode, 0)
+        self.assertEqual(invoke(self.root, "pass", "01", "clean: 2").returncode, 0)
+        self.assertEqual(invoke(self.root, "review", "01", "accept: ok").returncode, 0)
+        self.assertEqual(invoke(self.root, "done", "01", "true | ok | none").returncode, 0)
+        # Make GUARD fail on 02
+        write(self.root, "tasks/02-impl.toml", TOML_IMPL.replace('guard = ["true"]', 'guard = ["false"]'))
+        self.assertEqual(invoke(self.root, "start", "02", "w | i | n").returncode, 0)
+        self.assertEqual(invoke(self.root, "pass", "02", "clean: 1").returncode, 0)
+        self.assertEqual(invoke(self.root, "pass", "02", "clean: 2").returncode, 0)
+        self.assertEqual(invoke(self.root, "review", "02", "accept: ok").returncode, 0)
+        res = invoke(self.root, "done", "02", "true | claimed ok | none")
+        self.assertEqual(res.returncode, 2)
+        self.assertIn("[verify_passed]", res.stderr)
+
+    def test_toml_kind_specific_contracts_enforced(self):
+        self.assertEqual(invoke(self.root, "render").returncode, 0)
+        # probe without read_only = true
+        write(self.root, "tasks/01-probe.toml", TOML_PROBE.replace("read_only = true", "read_only = false"))
+        r1 = invoke(self.root, "validate")
+        self.assertEqual(r1.returncode, 2)
+        self.assertIn("[task_kind]", r1.stderr)
+        write(self.root, "tasks/01-probe.toml", TOML_PROBE)
+        # impl without [rollback]
+        write(self.root, "tasks/02-impl.toml", TOML_IMPL.split("[rollback]")[0])
+        r2 = invoke(self.root, "validate")
+        self.assertEqual(r2.returncode, 2)
+        self.assertIn("[task_critique_rollback]", r2.stderr)
+        write(self.root, "tasks/02-impl.toml", TOML_IMPL)
+        # gate without valid gate_kind
+        write(self.root, "tasks/03-wave-exit.toml", TOML_GATE.replace('gate_kind = "wave_exit"', 'gate_kind = "other"'))
+        r3 = invoke(self.root, "validate")
+        self.assertEqual(r3.returncode, 2)
+        self.assertIn("[task_kind]", r3.stderr)
 
 
 def _make_rule_test(rule, mutate):

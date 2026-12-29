@@ -9,13 +9,14 @@ import re
 import subprocess
 import sys
 import time
+import tomllib
 from dataclasses import dataclass
 from graphlib import TopologicalSorter
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 TASK_LINE = re.compile(
-    r"^- \[([ xX\-!])\] (\d{2,3}) (.+?) -- `(tasks/[^`]+\.md)` -- "
+    r"^- \[([ xX\-!])\] (\d{2,3}) (.+?) -- `(tasks/[^`]+\.(?:md|toml))` -- "
     r"(no deps|G\d+(?:,\s*G\d+)*) -> (G\d+) -- (.+)$"
 )
 CHECKBOX = re.compile(r"^\s*- \[[ xX\-!]\]", re.M)
@@ -51,6 +52,11 @@ RULES = {
     "task_paths": "each bad path names its error outcome and invariant",
     "task_basis": "task cites existing TZ requirements",
     "task_refs": "task scenario and contract files exist and are Gherkin",
+    "task_value": "every non-done task declares non-empty business value (value: in frontmatter)",
+    "task_integration": "every non-done task declares integration_point linking it into the live system or build",
+    "task_critique_rollback": "every non-done task has non-empty Risks & Critique and Rollback sections",
+    "task_verify_required": "every non-done task declares at least one runnable verify command in frontmatter",
+    "task_kind": "TOML tasks declare kind in {probe, impl, gate} and satisfy kind-specific contracts (fitness, fail_cases, rollback, read_only, gate_kind)",
     "scenario_contract": "scenarios are tagged Gherkin with bad paths first and invariants",
     "failure_scenarios": "every failure mode row has a fix and a negative scenario",
     "gate_unique": "gate_out values are unique",
@@ -90,9 +96,23 @@ class Task:
     contracts: list[str]
     files: list[str]
     verify: list[str]
+    value: str
+    integration_point: list[str]
     path: Path
     body: str
     text: str
+    fmt: str = "md"
+    kind: str = ""
+    gate_kind: str = ""
+    fitness_cmds: list[str] = None  # type: ignore[assignment]
+    evidence_lines: list[str] = None  # type: ignore[assignment]
+    fail_summary: str = ""
+
+    def __post_init__(self) -> None:
+        if self.fitness_cmds is None:
+            self.fitness_cmds = []
+        if self.evidence_lines is None:
+            self.evidence_lines = []
 
 
 def fail(rule: str, message: str) -> None:
@@ -141,7 +161,136 @@ def parse_tz(text: str) -> set[str]:
     return fr | nfr
 
 
+def parse_task_toml(path: Path) -> Task:
+    text = path.read_text(encoding="utf-8")
+    try:
+        meta = tomllib.loads(text)
+    except Exception as exc:
+        fail("task_frontmatter", f"{path}: invalid TOML: {exc}")
+    for field in ("id", "kind", "title", "priority", "status", "depends_on", "gate_out", "tz", "contracts", "files"):
+        require(field in meta, "task_frontmatter", f"{path}: missing {field}")
+    require(meta["status"] in STATUS_MARK, "task_frontmatter", f"{path}: bad status {meta['status']!r}")
+    for field in ("id", "title", "priority", "gate_out"):
+        require(isinstance(meta[field], str) and meta[field].strip(), "task_frontmatter", f"{path}: invalid {field}")
+    require(re.fullmatch(r"G\d+", meta["gate_out"]), "task_frontmatter", f"{path}: bad gate_out")
+    for field in ("depends_on", "tz", "contracts", "files"):
+        require(isinstance(meta[field], list), "task_frontmatter", f"{path}: {field} must be a list")
+        for item in meta[field]:
+            require(isinstance(item, str) and item.strip(), "task_frontmatter", f"{path}: empty {field} item")
+    for gate in meta["depends_on"]:
+        require(re.fullmatch(r"G\d+", gate), "task_frontmatter", f"{path}: bad dependency {gate!r}")
+    require(meta["files"], "task_frontmatter", f"{path}: files must name at least one owned path")
+    scenarios: list[str] = []
+    if "scenarios" in meta:
+        require(isinstance(meta["scenarios"], list), "task_frontmatter", f"{path}: scenarios must be a list")
+        for item in meta["scenarios"]:
+            require(isinstance(item, str) and item.strip(), "task_frontmatter", f"{path}: empty scenarios item")
+        scenarios = list(meta["scenarios"])
+
+    kind = meta["kind"]
+    require(isinstance(kind, str) and kind in ("probe", "impl", "gate"), "task_kind", f"{path}: kind must be one of probe|impl|gate, got {kind!r}")
+
+    value_str = meta.get("value", "")
+    require(isinstance(value_str, str) and value_str.strip(), "task_value", f"{path}: value must be a non-empty string")
+    raw_ip = meta.get("integration_point")
+    integration_pts: list[str] = []
+    if isinstance(raw_ip, str) and raw_ip.strip():
+        integration_pts = [raw_ip.strip()]
+    elif isinstance(raw_ip, list) and raw_ip:
+        for item in raw_ip:
+            require(isinstance(item, str) and item.strip(), "task_integration", f"{path}: empty integration_point item")
+        integration_pts = [item.strip() for item in raw_ip]
+    else:
+        fail("task_integration", f"{path}: integration_point must be a non-empty string or list of strings")
+
+    critique = meta.get("critique")
+    require(
+        isinstance(critique, list) and critique and all(isinstance(c, str) and c.strip() for c in critique),
+        "task_critique_rollback",
+        f"{path}: critique must be a non-empty list of strings",
+    )
+
+    verify_cmds = meta.get("verify")
+    require(
+        isinstance(verify_cmds, list) and verify_cmds and all(isinstance(v, str) and v.strip() for v in verify_cmds),
+        "task_verify_required",
+        f"{path}: verify must be a non-empty list of runnable commands",
+    )
+
+    gate_kind = ""
+    fitness_cmds: list[str] = []
+    fail_cases_list: list[str] = []
+    raw_fc = meta.get("fail_cases", [])
+    if raw_fc:
+        require(isinstance(raw_fc, list), "task_paths", f"{path}: fail_cases must be a list of tables")
+        for fc in raw_fc:
+            require(isinstance(fc, dict), "task_paths", f"{path}: each fail_case must be a table")
+            for k in ("case", "invariant", "check"):
+                require(isinstance(fc.get(k), str) and fc[k].strip(), "task_paths", f"{path}: fail_case missing non-empty {k}")
+            fail_cases_list.append(fc["case"].strip())
+
+    if kind == "probe":
+        require(meta.get("read_only") is True, "task_kind", f"{path}: probe task must declare read_only = true")
+    elif kind == "impl":
+        fit = meta.get("fitness")
+        require(isinstance(fit, dict), "task_kind", f"{path}: impl task requires [fitness] table with guard and target")
+        for fk in ("guard", "target"):
+            flist = fit.get(fk)
+            require(
+                isinstance(flist, list) and flist and all(isinstance(x, str) and x.strip() for x in flist),
+                "task_kind",
+                f"{path}: impl [fitness].{fk} must be a non-empty list of commands",
+            )
+            fitness_cmds.extend(x.strip() for x in flist)
+        require(fail_cases_list, "task_kind", f"{path}: impl task requires at least one [[fail_cases]] entry")
+        rb = meta.get("rollback")
+        require(
+            isinstance(rb, dict) and isinstance(rb.get("procedure"), str) and rb["procedure"].strip(),
+            "task_critique_rollback",
+            f"{path}: impl task requires [rollback] with non-empty procedure",
+        )
+    elif kind == "gate":
+        gk = meta.get("gate_kind", "")
+        require(gk in ("retro", "wave_exit"), "task_kind", f"{path}: gate task requires gate_kind = 'retro' or 'wave_exit'")
+        gate_kind = gk
+
+    evidence_lines: list[str] = []
+    if "evidence" in meta:
+        require(isinstance(meta["evidence"], list), "evidence_format", f"{path}: evidence must be a list of strings")
+        for item in meta["evidence"]:
+            require(isinstance(item, str) and item.strip(), "evidence_format", f"{path}: empty evidence entry")
+        evidence_lines = [item.strip() for item in meta["evidence"]]
+
+    summary = "; ".join(fail_cases_list[:3]) if fail_cases_list else critique[0].strip()
+    return Task(
+        id=meta["id"].strip(),
+        title=meta["title"].strip(),
+        priority=meta["priority"].strip(),
+        status=meta["status"],
+        depends_on=list(meta["depends_on"]),
+        gate_out=meta["gate_out"],
+        tz=list(meta["tz"]),
+        scenarios=scenarios,
+        contracts=list(meta["contracts"]),
+        files=list(meta["files"]),
+        verify=list(verify_cmds),
+        value=value_str.strip(),
+        integration_point=integration_pts,
+        path=path,
+        body="",
+        text=text,
+        fmt="toml",
+        kind=kind,
+        gate_kind=gate_kind,
+        fitness_cmds=fitness_cmds,
+        evidence_lines=evidence_lines,
+        fail_summary=summary,
+    )
+
+
 def parse_task(path: Path) -> Task:
+    if path.suffix == ".toml":
+        return parse_task_toml(path)
     text = path.read_text(encoding="utf-8")
     require(text.startswith("---\n"), "task_frontmatter", f"{path}: missing frontmatter")
     end = text.find("\n---\n", 4)
@@ -192,6 +341,27 @@ def parse_task(path: Path) -> Task:
         for item in meta["verify"]:
             require(isinstance(item, str) and item.strip(), "task_frontmatter", f"{path}: empty verify item")
         verify_cmds = list(meta["verify"])
+    value_str = ""
+    if "value" in meta:
+        require(isinstance(meta["value"], str) and meta["value"].strip(), "task_value", f"{path}: value must be a non-empty string")
+        value_str = meta["value"].strip()
+    integration_pts: list[str] = []
+    if "integration_point" in meta:
+        raw_ip = meta["integration_point"]
+        if isinstance(raw_ip, str):
+            require(raw_ip.strip(), "task_integration", f"{path}: integration_point must be non-empty")
+            integration_pts = [raw_ip.strip()]
+        elif isinstance(raw_ip, list):
+            require(raw_ip, "task_integration", f"{path}: integration_point list must not be empty")
+            for item in raw_ip:
+                require(isinstance(item, str) and item.strip(), "task_integration", f"{path}: empty integration_point item")
+            integration_pts = [item.strip() for item in raw_ip]
+        else:
+            fail("task_integration", f"{path}: integration_point must be a string or list of strings")
+    if meta["status"] != "done":
+        require(value_str, "task_value", f"{path}: non-done task must declare business value (value:)")
+        require(integration_pts, "task_integration", f"{path}: non-done task must declare integration_point:")
+        require(verify_cmds, "task_verify_required", f"{path}: non-done task must declare at least one verify command")
     require(meta["files"], "task_frontmatter", f"{path}: files must name at least one owned path")
     for heading in ("Outcome", "Subtasks", "Verification evidence"):
         require(
@@ -200,6 +370,15 @@ def parse_task(path: Path) -> Task:
             f"{path}: missing section {heading}",
         )
     require(re.search(r"^## Exit gate\b", body, re.M), "task_files", f"{path}: missing section Exit gate")
+    if meta["status"] != "done":
+        crit_m = re.search(r"^## (?:Risks & Critique|Critique)\s*$", body, re.M)
+        roll_m = re.search(r"^## Rollback\s*$", body, re.M)
+        require(crit_m, "task_critique_rollback", f"{path}: non-done task missing section '## Risks & Critique'")
+        require(roll_m, "task_critique_rollback", f"{path}: non-done task missing section '## Rollback'")
+        crit_body = section(body, "Risks & Critique") if re.search(r"^## Risks & Critique\s*$", body, re.M) else section(body, "Critique")
+        roll_body = section(body, "Rollback")
+        require(crit_body.strip() and crit_body.strip().lower() not in ("pending", "tbd"), "task_critique_rollback", f"{path}: Risks & Critique section must be populated")
+        require(roll_body.strip() and roll_body.strip().lower() not in ("pending", "tbd"), "task_critique_rollback", f"{path}: Rollback section must be populated")
     bad = body.find("Bad path")
     good = body.find("Happy path")
     require(bad != -1 and good != -1 and bad < good, "task_files", f"{path}: bad/happy paths missing or out of order")
@@ -224,6 +403,8 @@ def parse_task(path: Path) -> Task:
         contracts=list(meta["contracts"]),
         files=list(meta["files"]),
         verify=verify_cmds,
+        value=value_str,
+        integration_point=integration_pts,
         path=path,
         body=body,
         text=text,
@@ -424,7 +605,7 @@ def validate_ledger_state(tasks: dict[str, Task], ledger: list[dict[str, object]
         )
         if task.status == "done":
             require(last["action"] == "done", "ledger_state", f"{tid}: done task has no done transition")
-            evidence = section(task.body, "Verification evidence")
+            evidence = "\n".join(task.evidence_lines) if task.fmt == "toml" else section(task.body, "Verification evidence")
             require(
                 str(last.get("note", "")) in evidence,
                 "ledger_state",
@@ -495,7 +676,7 @@ def validate(root: Path) -> tuple[dict[str, Task], dict[str, object]]:
     todo_path = root / "TODO.md"
     require(todo_path.is_file(), "todo_format", f"missing {todo_path}")
     entries = parse_todo(todo_path.read_text(encoding="utf-8"))
-    task_paths = sorted((root / "tasks").glob("*.md"))
+    task_paths = sorted(list((root / "tasks").glob("*.toml")) + list((root / "tasks").glob("*.md")))
     require(task_paths, "todo_links_tasks", "tasks/ has no task files")
     tasks: dict[str, Task] = {}
     for path in task_paths:
@@ -565,13 +746,21 @@ def validate(root: Path) -> tuple[dict[str, Task], dict[str, object]]:
     for tid, task in sorted(tasks.items()):
         if task.status != "done":
             continue
-        evidence = section(task.body, "Verification evidence")
-        require(evidence.lower() != "pending" and evidence, "evidence_format", f"{tid}: done without evidence")
-        require(
-            any(line.count("|") >= 2 for line in evidence.splitlines()),
-            "evidence_format",
-            f"{tid}: evidence must be command | observed result | limits",
-        )
+        if task.fmt == "toml":
+            require(task.evidence_lines, "evidence_format", f"{tid}: done without evidence")
+            require(
+                any(receipt(line) for line in task.evidence_lines),
+                "evidence_format",
+                f"{tid}: evidence must be command | observed result | limits",
+            )
+        else:
+            evidence = section(task.body, "Verification evidence")
+            require(evidence.lower() != "pending" and evidence, "evidence_format", f"{tid}: done without evidence")
+            require(
+                any(line.count("|") >= 2 for line in evidence.splitlines()),
+                "evidence_format",
+                f"{tid}: evidence must be command | observed result | limits",
+            )
         passes = [e for e in lifecycle_entries(ledger, tid) if e.get("action") == "pass"]
         clean_tail = 0
         for entry in reversed(passes):
@@ -621,10 +810,13 @@ def validate(root: Path) -> tuple[dict[str, Task], dict[str, object]]:
         retro_ids = [
             tid
             for tid, task in tasks.items()
-            if "retro" in task.path.stem.lower() or "retro" in task.title.lower()
+            if task.gate_kind == "retro" or "retro" in task.path.stem.lower() or "retro" in task.title.lower()
         ]
         def _is_stop(tid: str) -> bool:
-            lbl = f"{tasks[tid].path.stem} {tasks[tid].title}".lower()
+            t = tasks[tid]
+            if t.kind == "gate":
+                return True
+            lbl = f"{t.path.stem} {t.title}".lower()
             return "retro" in lbl or any(tok in lbl for tok in exit_tokens)
 
         topo_order = list(TopologicalSorter(graph).static_order())
@@ -649,11 +841,12 @@ def validate(root: Path) -> tuple[dict[str, Task], dict[str, object]]:
                 dependents[gate_to_task[gate]].add(tid)
         terminals = [tid for tid, deps in sorted(dependents.items()) if not deps]
         for tid in terminals:
-            label = f"{tasks[tid].path.stem} {tasks[tid].title}".lower()
+            t = tasks[tid]
+            label = f"{t.path.stem} {t.title}".lower()
             require(
-                any(tok in label for tok in exit_tokens),
+                t.gate_kind == "wave_exit" or any(tok in label for tok in exit_tokens),
                 "epic_wave_exit",
-                f"terminal task {tid} ({tasks[tid].title}) is not an explicit wave/final exit gate",
+                f"terminal task {tid} ({t.title}) is not an explicit wave/final exit gate",
             )
     return tasks, entries
 
@@ -674,7 +867,12 @@ def format_task(task: Task, mark: str) -> str:
     return f"{task.id} [{mark}] {task.title} -> {task.gate_out} needs {deps}"
 
 
-def update_status(text: str, status: str) -> str:
+def update_status(text: str, status: str, fmt: str = "md") -> str:
+    if fmt == "toml":
+        updated, count = re.subn(r'^status\s*=\s*"[^"]+"', f'status = "{status}"', text, count=1, flags=re.M)
+        require(count == 1, "task_frontmatter", "TOML task status field not found")
+        tomllib.loads(updated)
+        return updated
     updated, count = re.subn(r"^status: .+$", f"status: {status}", text, count=1, flags=re.M)
     require(count == 1, "task_frontmatter", "task status field not found")
     return updated
@@ -687,7 +885,23 @@ def update_todo(text: str, tid: str, mark: str) -> str:
     return updated
 
 
-def set_evidence(text: str, note: str) -> str:
+def set_evidence(text: str, note: str, fmt: str = "md") -> str:
+    if fmt == "toml":
+        data = tomllib.loads(text)
+        ev = list(data.get("evidence", []))
+        ev.append(note)
+        rendered = "evidence = [\n" + "".join(f"  {json.dumps(item, ensure_ascii=False)},\n" for item in ev) + "]\n"
+        if re.search(r"^evidence\s*=\s*\[", text, re.M):
+            updated = re.sub(r"^evidence\s*=\s*\[.*?\]\s*\n?", rendered, text, count=1, flags=re.M | re.S)
+        else:
+            # Insert top-level evidence before the first [table] header so it stays root-scoped
+            tbl = re.search(r"^\[", text, re.M)
+            if tbl:
+                updated = text[: tbl.start()].rstrip() + "\n\n" + rendered + "\n" + text[tbl.start() :]
+            else:
+                updated = text.rstrip() + "\n\n" + rendered
+        tomllib.loads(updated)
+        return updated
     heading = re.search(r"^## Verification evidence\s*$", text, re.M)
     require(heading, "task_files", "Verification evidence section not found")
     start = heading.end()
@@ -702,7 +916,19 @@ def set_evidence(text: str, note: str) -> str:
     return text[:start] + replacement + (text[end:] if nxt else "")
 
 
-def set_blocker(text: str, note: str) -> str:
+def set_blocker(text: str, note: str, fmt: str = "md") -> str:
+    if fmt == "toml":
+        line = f"blocker = {json.dumps(note, ensure_ascii=False)}"
+        if re.search(r"^blocker\s*=", text, re.M):
+            updated = re.sub(r"^blocker\s*=.*$", line, text, count=1, flags=re.M)
+        else:
+            tbl = re.search(r"^\[", text, re.M)
+            if tbl:
+                updated = text[: tbl.start()].rstrip() + "\n" + line + "\n\n" + text[tbl.start() :]
+            else:
+                updated = text.rstrip() + "\n" + line + "\n"
+        tomllib.loads(updated)
+        return updated
     heading = re.search(r"^## Blocker\s*$", text, re.M)
     if heading:
         start = heading.end()
@@ -710,6 +936,43 @@ def set_blocker(text: str, note: str) -> str:
         end = start + nxt.start() if nxt else len(text)
         return text[:start] + f"\n\n{note}\n\n" + text[end:]
     return text.rstrip() + f"\n\n## Blocker\n\n{note}\n"
+
+
+def render_todo(root: Path) -> str:
+    task_paths = sorted(list((root / "tasks").glob("*.toml")) + list((root / "tasks").glob("*.md")))
+    require(task_paths, "todo_links_tasks", "tasks/ has no task files")
+    tasks: list[Task] = []
+    seen: set[str] = set()
+    for p in task_paths:
+        t = parse_task(p)
+        require(t.id not in seen, "todo_links_tasks", f"duplicate task id {t.id}")
+        seen.add(t.id)
+        tasks.append(t)
+    tasks.sort(key=lambda t: (t.priority, t.id))
+    lines = [
+        "# TODO",
+        "",
+        "Generated from `tasks/` by `todo.py render`. Edit task files, not this index.",
+        "",
+        "Status: `[ ]` pending, `[-]` active, `[x]` done, `[!]` blocked.",
+        "",
+    ]
+    current_prio = None
+    for t in tasks:
+        if t.priority != current_prio:
+            current_prio = t.priority
+            lines.append(f"## Stage {current_prio}")
+            lines.append("")
+        mark = STATUS_MARK[t.status]
+        rel = t.path.relative_to(root).as_posix()
+        deps = ", ".join(t.depends_on) if t.depends_on else "no deps"
+        scen = ", ".join(f"`{s}`" for s in t.scenarios) if t.scenarios else "inline fail_cases"
+        lines.append(f"- [{mark}] {t.id} {t.title} -- `{rel}` -- {deps} -> {t.gate_out} -- {scen}")
+        bad_note = t.fail_summary or "see task file"
+        tz_note = ", ".join(t.tz)
+        lines.append(f"  Bad paths: {bad_note} (`TZ.md` {tz_note}).")
+    lines.append("")
+    return "\n".join(lines)
 
 
 def append_ledger(root: Path, action: str, tid: str, status: str, note: str) -> None:
@@ -752,24 +1015,50 @@ def selfcheck(tasks: dict[str, Task], report_path: Path) -> int:
 
 
 def run(root: Path, args: argparse.Namespace) -> int:
+    if args.command == "render":
+        rendered = render_todo(root)
+        if args.dry_run:
+            print(rendered, end="")
+            return 0
+        todo_path = root / "TODO.md"
+        if todo_path.exists():
+            save(todo_path, rendered)
+        else:
+            todo_path.write_text(rendered, encoding="utf-8")
+        print(f"Rendered {todo_path} from tasks/.")
+        return 0
     tasks, entries = validate(root)
     if args.command == "validate":
         print("Valid TZ, TODO, task files, scenarios, contracts, card and ledger.")
         return 0
     if args.command == "audit-links":
         missing_done = 0
+        missing_links_done = 0
+        path_exts = (".py", ".sh", ".go", ".rs", ".ts", ".js", ".md", ".json", ".yml", ".yaml", ".toml", ".blood")
         for tid, task in sorted(tasks.items()):
             concrete = [f for f in task.files if not any(ch in f for ch in "*?[]") and not f.endswith("/")]
             missing = [f for f in concrete if not (root / f).exists()]
             if task.status == "done" and missing:
                 missing_done += len(missing)
+            missing_links = []
+            for ip in task.integration_point:
+                tok = ip.split()[0].strip("`'\"(),")
+                if tok and not tok.startswith(("/", "http://", "https://")) and ("/" in tok or tok.endswith(path_exts)):
+                    if not (root / tok).exists():
+                        missing_links.append(tok)
+            if task.status == "done" and missing_links:
+                missing_links_done += len(missing_links)
             flag = f" MISSING_FILES={missing}" if missing else ""
+            lflag = f" MISSING_LINKS={missing_links}" if missing_links else ""
+            link_str = f" link={','.join(task.integration_point)}" if task.integration_point else ""
             print(
                 f"{tid} [{STATUS_MARK[task.status]}] tz={','.join(task.tz)} "
-                f"scenarios={len(task.scenarios)} contracts={len(task.contracts)} files={len(task.files)}{flag}"
+                f"scenarios={len(task.scenarios)} contracts={len(task.contracts)} files={len(task.files)}{link_str}{flag}{lflag}"
             )
-        print(f"Audit-links summary: tasks={len(tasks)} missing_files_on_done={missing_done}")
-        return 0 if missing_done == 0 else 2
+        print(
+            f"Audit-links summary: tasks={len(tasks)} missing_files_on_done={missing_done} missing_links_on_done={missing_links_done}"
+        )
+        return 0 if (missing_done == 0 and missing_links_done == 0) else 2
     ready = ready_tasks(tasks, entries)
     if args.command == "status":
         for tid, task in sorted(tasks.items()):
@@ -823,12 +1112,12 @@ def run(root: Path, args: argparse.Namespace) -> int:
         for gate in task.depends_on:
             require(tasks[gate_to_task[gate]].status == "done", "gate_open", f"{task.id}: gate {gate} is closed")
         new_status = "active"
-        new_text = update_status(task.text, new_status)
+        new_text = update_status(task.text, new_status, task.fmt)
         mark = STATUS_MARK[new_status]
     elif args.command == "block":
         require(task.status in ("pending", "active"), "ledger_state", f"{task.id}: task cannot be blocked")
         new_status = "blocked"
-        new_text = set_blocker(update_status(task.text, new_status), args.note)
+        new_text = set_blocker(update_status(task.text, new_status, task.fmt), args.note, task.fmt)
         mark = STATUS_MARK[new_status]
     elif args.command == "done":
         require(task.status == "active", "ledger_state", f"{task.id}: start before completion")
@@ -836,21 +1125,25 @@ def run(root: Path, args: argparse.Namespace) -> int:
         gate_to_task = {t.gate_out: tid for tid, t in tasks.items()}
         for gate in task.depends_on:
             require(tasks[gate_to_task[gate]].status == "done", "gate_open", f"{task.id}: gate {gate} is closed")
-        if task.verify and not args.dry_run:
-            for cmd in task.verify:
+        all_checks: list[str] = []
+        for cmd in list(task.fitness_cmds) + list(task.verify):
+            if cmd not in all_checks:
+                all_checks.append(cmd)
+        if all_checks and not args.dry_run:
+            for cmd in all_checks:
                 proc = subprocess.run(cmd, shell=True, cwd=root, capture_output=True, text=True)
                 require(
                     proc.returncode == 0,
                     "verify_passed",
-                    f"{task.id}: verify command failed (rc={proc.returncode}): {cmd} :: {(proc.stderr or proc.stdout).strip()[:200]}",
+                    f"{task.id}: verify/fitness command failed (rc={proc.returncode}): {cmd} :: {(proc.stderr or proc.stdout).strip()[:200]}",
                 )
         new_status = "done"
-        new_text = update_status(set_evidence(task.text, args.note), new_status)
+        new_text = update_status(set_evidence(task.text, args.note, task.fmt), new_status, task.fmt)
         mark = STATUS_MARK[new_status]
     elif args.command == "reopen":
         require(task.status == "done", "ledger_state", f"{task.id}: only a done task can be reopened")
         new_status = "pending"
-        new_text = update_status(task.text, new_status)
+        new_text = update_status(task.text, new_status, task.fmt)
         mark = STATUS_MARK[new_status]
     else:
         fail("ledger_state", f"unknown command {args.command}")
@@ -872,7 +1165,7 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="preview without changing files")
     parser.add_argument(
         "command",
-        choices=["validate", "audit-links", "status", "next", "start", "block", "done", "reopen", "pass", "review", "selfcheck"],
+        choices=["validate", "audit-links", "render", "status", "next", "start", "block", "done", "reopen", "pass", "review", "selfcheck"],
     )
     parser.add_argument("id", nargs="?")
     parser.add_argument("note", nargs="?")
@@ -886,7 +1179,7 @@ def main() -> int:
     elif args.id or args.note:
         parser.error("unexpected ID or note")
     root = args.root.resolve()
-    is_write = args.command in {"start", "block", "done", "reopen", "pass", "review"}
+    is_write = args.command in {"render", "start", "block", "done", "reopen", "pass", "review"}
     fd = os.open(root, os.O_DIRECTORY)
     try:
         if is_write:

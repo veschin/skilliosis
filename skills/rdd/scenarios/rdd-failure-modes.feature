@@ -325,6 +325,48 @@ Feature: Failure modes and self-check
     Then the failure is rejected
     And invariant: the fix is "Answer: needed? why? what task? simpler? covers every need?; cite TZ IDs and scenarios"
 
+  @P0 @bad
+  Scenario: Failure mode is rejected: Large epic stalls at 80% as hidden links surface mid-run
+    Given a task output matches the failure "Large epic stalls at 80% as hidden links surface mid-run"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Build project-scoped read-only scout + desired_state + verify before any live mutation (BP-11)"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: Live host mutated before full link map and rollback exist
+    Given a task output matches the failure "Live host mutated before full link map and rollback exist"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Stop mutations; complete Steps 1–4 of BP-11 with calibrated verify and rollback first"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: Design opens with reflexive praise instead of adversarial critique
+    Given a task output matches the failure "Design opens with reflexive praise instead of adversarial critique"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Attack every proposal for failure modes, costs, license/scale fit, and simpler rivals before endorsing (BP-05 #9–#11)"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: Shared ingestion, bulk processing, or public repo ships without boundary/dry-run/hygiene gate
+    Given a task output matches the failure "Shared ingestion, bulk processing, or public repo ships without boundary/dry-run/hygiene gate"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Enforce authz boundary, zero-cost dry-run profile, and public-safe naming/history audit before approval (BP-05 #12–#14)"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: Task is unwired or lacks business value, critique, rollback, or live verify
+    Given a task output matches the failure "Task is unwired or lacks business value, critique, rollback, or live verify"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Enforce v3 tasks/*.toml (probe/impl/gate) contract (value, integration_point, critique, fitness/verify, rollback) via todo.py validate and audit-links"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: Rewrite/parity epic guesses 100% scope from LLM memory or mixes languages in technical files
+    Given a task output matches the failure "Rewrite/parity epic guesses 100% scope from LLM memory or mixes languages in technical files"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Ask Prototype vs Full Parity at Wave 0; machine-extract 100% denominator from reference (BP-02); keep all technical artifacts strictly English"
+
   @P0 @happy
   Scenario: Final audit precedes done
     Given all tasks have evidence

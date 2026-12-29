@@ -5,11 +5,12 @@ description: "Use FIRST for every task request - build, fix, set up, configure, 
 
 HARD GATE: the owner is a living person with a very limited attention budget. The owner does not read the model's text, does not open the agent's files and does not see the agent work. The only way to convey a result is a picture in the chat. A path to an agent-made file is not a show. The one exception is an artifact the owner brought. The model must make the owner understand the result at one glance and must understand the owner's words unambiguously.
 
-Tracker: `~/.omp/agent/managed-skills/rdd/scripts/todo.py`. Tests: `~/.omp/agent/managed-skills/rdd/scripts/test_todo.py`.
+Set `SKILL_ROOT` to the directory containing this `SKILL.md`.
+Tracker: `python3 "$SKILL_ROOT/scripts/todo.py"`. Tests: `python3 -m unittest discover -s "$SKILL_ROOT/scripts" -p 'test_*.py'`.
 
 ## Current state
 
-Structure follows the write-a-skill template. The core procedure lives here; long blocks live in `~/.omp/agent/managed-skills/rdd/reference.md`; domain pitfalls in `packs/`; grilling in `grill-me.md`; artifact formats in `docs/contracts/rdd-artifacts.md`. The workspace files in this folder (`TZ.md`, `TODO.md`, `tasks/`, `scenarios/`, `card.json`, `ledger.jsonl`) are the skill's own working example.
+2026-12-29 (v3): added Wave 0 mode fork (`prototype` vs `full_parity` with reference-extracted 100% Parity Machine), English-only technical artifacts rule, v3 typed `tasks/*.toml` (`probe`/`impl`/`gate`, stdlib `tomllib`, `todo.py render`), 3-layer fitness functions (`GUARD`/`TARGET`/`BENCH`), BP-05 #9-#14 adversarial design & boundary/hygiene gates, BP-11 project-scoped epic automation, and 22-class failure taxonomy. Long blocks live in `$SKILL_ROOT/reference.md`; domain pitfalls in `$SKILL_ROOT/packs/`; grilling in `$SKILL_ROOT/grill-me.md`; artifact formats in `$SKILL_ROOT/docs/contracts/rdd-artifacts.md`. The workspace files in this folder (`TZ.md`, `TODO.md`, `tasks/`, `scenarios/`, `card.json`, `ledger.jsonl`) are the skill's own working example.
 
 ## 0. Result card, agreement, done
 
@@ -28,12 +29,14 @@ Structure follows the write-a-skill template. The core procedure lives here; lon
 
 ## 1. TZ, TODO, tasks and scenarios
 
-- `TZ.md`: purpose, architecture, `- FR-NN.` and `- NFR-NN.` requirements, constraints, use cases, epics, acceptance, priority, contracts. No tasks, stories, checklists or evidence. New stages append dated sections; old text is never rewritten.
-- `TODO.md`: index only - status box, ID, title, task file, dependencies/gates, scenario file, bad-path summary. No Gherkin, no task details.
-- `tasks/NN-slug.md`: frontmatter `id`, `title`, `priority`, `status`, `depends_on`, `gate_out`, `tz`, `scenarios`, `contracts`, `files` (optional `verify:`); body Outcome, Subtasks (bad paths before happy paths; each bad path names the error outcome and invariant), Exit gate, Verification evidence (`Evidence: command | observed result | limits`). Never put a task in `TZ.md`.
+- `TZ.md`: purpose, mode (`prototype` vs `full_parity`), architecture, `- FR-NN.` and `- NFR-NN.` requirements, constraints, use cases, epics, acceptance, priority, contracts. No tasks, stories, checklists or evidence. New stages append dated sections; old text is never rewritten.
+- **Wave 0 Mode Fork (for rewrites/migrations/replacements):** ask FIRST whether the goal is a **Prototype / New Product MVP** or **Full Parity (100% replacement)**. In Full Parity mode, Wave 1 builds a **Parity Machine** whose 100% denominator is machine-extracted from the real reference (never guessed from LLM memory) plus a calibrated differential oracle (`reference == target`; reference=100%, blank=0%) before slicing waves (`$SKILL_ROOT/reference.md`, BP-02).
+- **Language hygiene:** all technical artifacts (code, configs, `tasks/*.toml`, schemas, tests, Gherkin) are strictly **English**; chat explanations and cards follow the owner's language.
+- `TODO.md`: index generated from `tasks/` via `todo.py render` (no manual duplication, no Gherkin).
+- `tasks/NN-slug.toml` (v3 default, stdlib `tomllib`; legacy `.md` supported): atomic vertical slice with `kind` in `{probe, impl, gate}` - never waterfall phase tasks (`analysis`, `design`, `tdd`). Every task requires `value`, `integration_point` (audited by `audit-links`), `critique`, and `verify`. `probe` requires `read_only = true`; `impl` requires `[fitness]` (`guard` + `target`), `[[fail_cases]]`, and `[rollback]`; `gate` requires `gate_kind` (`retro` | `wave_exit`). `todo.py done` auto-executes all deduplicated `fitness` and `verify` commands. Never put a task in `TZ.md`.
 - `scenarios/*.feature`: Gherkin 3; tags `@bad`/`@happy` and `@P0`/`@P1`; bad paths first, each with an `invariant:` line. A bad-path test must fail against a wrong or missing implementation before the fix passes it. A scenario that reveals a new requirement updates `TZ.md` before code and reopens affected checks. Freeze formats in `docs/contracts/`; open questions go to `questions.md` and travel in a batch.
 - **Triage:** simple (1 result, 1 task, 1 module, no new contract), medium (1 evaluable result, 2-N tasks, closing gate), epic (2+ stages, 2+ owners, cross-system contract or PoC risk). An epic compiles only leaf tasks. Show the owner the top-level plan before Task 1: stages -> tasks -> subtasks, gates, and the working MVP of each stage. A stage ends with a working MVP and its end-to-end check, not a component list.
-- **Priority P0 -> P1 -> P2:** P0 is the shortest path to a usable result. P1/P2 stay frozen; new ideas open P3, P4, P5 with dated TZ sections and TODO rows. Gates are explicit: a closed gate prevents start, a failed gate blocks all descendants. Parallel work only on disjoint files; one task, one branch, one writer. Blocked task: name missing input, attempted check, resolver; move to independent next work.
+- **Priority P0 -> P1 -> P2, Usable-before-Optimizer & Stop-Tuning:** P0 is the shortest path to a usable result; never hide a testable interactive MVP behind an internal optimizer, and stop micro-tuning once the task clears its performance margin (`$SKILL_ROOT/reference.md`, BP-04). P1/P2 stay frozen; new ideas open P3, P4, P5 with dated TZ sections and TODO rows. Gates are explicit: a closed gate prevents start, a failed gate blocks all descendants. Parallel authoring only on disjoint files (sequential release builds, judge checks, reviews, and `--no-ff` merges); one writer per file. Blocked task: name missing input, attempted check, resolver; move to independent next work.
 
 ## 2. Ten-step task pipeline
 
@@ -52,31 +55,31 @@ An empty session starts from `00_index.md`, `TZ.md`, `TODO.md`: `todo.py validat
 
 ## 3. Gates: architecture, zero trust, retrospective, automation
 
-- **Architecture and overengineering gate** (runs after the card and before any code edit, for every task that adds or changes a component, endpoint, recipe, sync, runner or deploy path). Answer first from TZ, scenarios and MA: Is it needed? Why? What tasks and needs does it serve? Can it be simpler - what is deleted or reused? Does it cover every need and nothing extra? What changes and stays? Then the eight checks in `reference.md` (BP-05).
-- **MA** (when an MA skill is installed, e.g. `skill://metacognitive-autonomy`): check its `SKILL.md` once after the card and at Analysis, Design and every improvement pass. Use `instances` and `candidates` to grow failure scenarios, pick the simplest solution and verify its checks. Skip the MA interview; never claim a card matched unless `instances` lists it. MA absent, non-zero exit or no usable card: continue silently; a missing MA never blocks.
-- **Zero trust:** every file has a TZ/task reason, a runnable verification command with observed output, and a live link into the real product entrypoint and tracker. Fix the whole class of a defect, not one line. Never fabricate metrics. The Step 8 reviewer answers all six points in `reference.md` (BP-07): live link, real oracle, honest perf, 100% requirements and bad paths, truth sync, whole-class sweep.
-- **RETRO and WAVE-EXIT:** retrospective every two completed tasks and at each stage boundary - evaluate against the card, TZ, scenarios, gates; fix every flaw; profile changed paths; reopen affected steps; open findings block the next task. A stage boundary has a blocking WAVE-EXIT acceptance task with exact commands and thresholds.
-- **Automation and ledger:** 90% deterministic core, 10% LLM; the tracker owns state and verdicts, an LLM statement never opens a gate. `card.json` mirrors the pinned card; `ledger.jsonl` is append-only. Tracker (`~/.omp/agent/managed-skills/rdd/scripts/todo.py`, `--root DIR`): `validate`, `status`, `next`, `audit-links`, `start`, `block`, `pass`, `review`, `done`, `reopen`, `selfcheck REPORT`; `--dry-run` previews state changes. Exit 0 valid, 1 stale, 2 invalid. `done` needs two clean passes, accepted review and evidence; validator rules are in `reference.md` (BP-09).
+- **Architecture and overengineering gate** (runs after the card and before any code edit, for every task that adds or changes a component, endpoint, recipe, sync, runner or deploy path). **Adversarial design first:** never open with praise or reflexive agreement - attack every proposal for failure modes, costs, scale/license fit, authz boundaries, dry-run profiling, and public-safe hygiene before endorsing. Answer first from TZ, scenarios and MA: Is it needed? Why? What tasks and needs does it serve? Can it be simpler - what is deleted or reused? Does it cover every need and nothing extra? What changes and stays? Then run all 14 checks in `$SKILL_ROOT/reference.md` (BP-05).
+- **MA** (automatic when an MA skill is installed, e.g. `skill://metacognitive-autonomy`): check its `SKILL.md` once after the card and at Analysis, Design and every improvement pass. Use `instances` and `candidates` to grow failure scenarios, pick the simplest solution and verify its checks. Skip the MA interview; never claim a card matched unless `instances` lists it. MA absent, non-zero exit or no usable card: continue silently; a missing MA never blocks.
+- **Zero trust:** every file has a TZ/task reason, a runnable verification command with observed output, and a live link into the real product entrypoint and tracker. Fix the whole class of a defect, not one line. Never fabricate metrics. The Step 8 reviewer answers all six points in `$SKILL_ROOT/reference.md` (BP-07): live link, real oracle, honest perf, 100% requirements and bad paths, truth sync, whole-class sweep & hygiene.
+- **RETRO and WAVE-EXIT:** retrospective every 2-3 completed tasks and at each stage boundary - evaluate against the card, TZ, scenarios, gates; fix every flaw; profile changed paths; reopen affected steps; open findings block the next task. A stage boundary has a blocking WAVE-EXIT acceptance task with exact commands and thresholds (`$SKILL_ROOT/reference.md`, BP-08).
+- **Automation and ledger:** 90% deterministic core, 10% LLM; the tracker owns state and verdicts, an LLM statement never opens a gate. `card.json` mirrors the pinned card; `ledger.jsonl` is append-only. Tracker (`python3 "$SKILL_ROOT/scripts/todo.py" --root DIR`): `render`, `validate`, `status`, `next`, `audit-links`, `start`, `block`, `pass`, `review`, `done`, `reopen`, `selfcheck REPORT`; `--dry-run` previews state changes. Exit 0 valid, 1 stale, 2 invalid. `done` auto-executes `fitness` + `verify` commands and requires two distinct clean passes, accepted review, and evidence; validator rules are in `$SKILL_ROOT/reference.md` (BP-09).
 
 ## 4. Migration (rdd-migrate)
 
 `rdd-migrate` is the same card -> agreement -> TZ -> TODO -> audit loop on an existing product. It starts with a migration card and a read-only audit, not with code.
 
 - Step 0 - migration card: target result, boundary, PoC/MVP, risks, assumptions, one question; pin at agreement.
-- Step 1 - freeze and inventory: archive or tag current state; stop new features; inventory code, build, tests, probes, CI, deploy, docs, tickets; separate claimed done from observed; keep a rollback point.
+- Step 1 - freeze and inventory: archive or tag current state; stop new features; inventory code, build, tests, probes, CI, deploy, docs, tickets; separate claimed done from observed; keep a rollback point. **Fast-Track Rewrite ("Freeze Oracle, Retire Legacy"):** if the read-only audit reveals a fundamental architectural failure in core data representation or runtime, freeze ONLY the behavioral oracle, golden corpus, and contract tests, mark the legacy codebase for full replacement, and go straight to clean-room TZ/TODO.
 - Step 2 - TZ audit or reconstruction (loop): audit existing TZ as a draft or reconstruct from archives, code, tests, probes and owner answers; mark hypotheses; fix the defects; gate: `TZ.md` pinned, zero blocking defect, open questions batched.
 - Step 3 - function audit (loop) until convergence: map every function to a requirement, scenario or gap; every requirement to a function or gap; every probe/test to a scenario; record observed behavior, status and disposition with evidence; existing probes and tests are behavior contracts. Gate: zero unknown, zero orphan, zero contradiction, owner confirms the map. Do not build TODO or change product behavior while any unknown, orphan or contradiction remains; the audit may add probes, not fixes.
 - Step 4 - pin TZ and build ideal TODO: freeze converged TZ; leaf tasks only; bad and good Gherkin, dependencies, gates, evidence; P0 reaches the first usable MVP.
 - Step 5 - compliance loop: matrix requirement -> task -> implementation -> evidence; close implemented behavior with evidence; every gap opens a task or blocker; rerun until zero mandatory gaps and `validate` exits 0.
 - Step 6 - execute and close: the ten-step pipeline, two clean passes, independent review, `--no-ff` merge, stage checks, evidence, ledger; final audit against card, TZ, scenarios, constraints; release only after a clean audit.
 
-Part A (adoption and recovery: five-point process and anti-theater audit) is in `reference.md` (BP-03). World-first planning and the frozen judge (`reference.md`, BP-02) are mandatory for medium and epic projects; the external-model fleet recipe is `reference.md` (BP-10).
+Part A (adoption and recovery: five-point process and anti-theater audit) is in `$SKILL_ROOT/reference.md` (BP-03). World-first planning, Parity Mode and the frozen judge (`$SKILL_ROOT/reference.md`, BP-02) and project-scoped epic automation (`$SKILL_ROOT/reference.md`, BP-11: read-only `scout` -> `current_state` + link map -> 3-layer `GUARD`/`TARGET`/`BENCH` fitness suite -> 6-step task loop with zero live mutations before Steps 1-4 and rollback) are mandatory for large audits, migrations and multi-host epics; the external-model fleet recipe is `$SKILL_ROOT/reference.md` (BP-10).
 
 ## 5. Companion guides
 
-- **Grilling** ("прогрил меня"): read `~/.omp/agent/managed-skills/rdd/grill-me.md`; one question at a time with a recommendation; no building during the interview.
-- **Domain packs:** after the card, when the TODO is drafted, name the dominant kind from `~/.omp/agent/managed-skills/rdd/packs/README.md` and read only `packs/<kind>.md`; audit tasks against its pitfalls.
-- **Harness mapping:** OMP - `task` for the independent reviewer, `ask` for the single question, `todo` tool mirrors stages (files stay the source of truth); Antigravity - `invoke_subagent`, `ask_question`, `update_steps`. References: `skill://systems-analyst` for FR/NFR and EARS, `skill://gherkin` for scenarios.
+- **Grilling** ("прогрил меня"): read `$SKILL_ROOT/grill-me.md`; one question at a time with a recommendation; no building during the interview.
+- **Domain packs:** after the card, when the TODO is drafted, name the dominant kind from `$SKILL_ROOT/packs/README.md` and read only `$SKILL_ROOT/packs/<kind>.md`; audit tasks against its pitfalls.
+- **Harness mapping:** OMP - `task` for the independent reviewer, `ask` for the single question, `todo` tool mirrors stages (files stay the source of truth); Antigravity (`agy`) - `invoke_subagent`, `ask_question`, `update_steps`. Optional references when installed: `systems-analyst` for FR/NFR and EARS, `gherkin` for scenarios.
 
 ## Failure modes
 
@@ -96,8 +99,14 @@ Part A (adoption and recovery: five-point process and anti-theater audit) is in 
 | Migration starts with code or old statuses | adopted repo trusted | Audit or reconstruct TZ first; old statuses are not evidence |
 | Task state lives only in chat or a status word | state not written | Write evidence, pass log, and ledger; validation owns the state |
 | Overengineering beyond the request | design not minimal | Delete superfluous abstractions; the minimum design meets every requirement |
+| Large epic stalls at 80% as hidden links surface mid-run | weak upfront scouting / blind edits | Build project-scoped read-only `scout` + `desired_state` + `verify` before any live mutation (`reference.md`, BP-11) |
+| Live host mutated before full link map and rollback exist | live mutation before design & rollback | Stop mutations; complete Steps 1-4 of BP-11 with calibrated `verify` and rollback first |
+| Design opens with reflexive praise instead of adversarial critique | sycophancy / unchallenged proposal | Attack every proposal for failure modes, costs, license/scale fit, and simpler rivals before endorsing (`reference.md`, BP-05 #9-#11) |
+| Shared ingestion, bulk processing, or public repo ships without boundary/dry-run/hygiene gate | skipped authz, profiling, or naming check | Enforce authz boundary, zero-cost dry-run profile, and public-safe naming/history audit before approval (`reference.md`, BP-05 #12-#14) |
+| Task is unwired or lacks business value, critique, rollback, or live verify | vague task contract / module built in isolation | Enforce v3 `tasks/*.toml` (`probe`/`impl`/`gate`) contract (`value`, `integration_point`, `critique`, `fitness`/`verify`, `rollback`) via `todo.py validate` and `audit-links` |
+| Rewrite/parity epic guesses 100% scope from LLM memory or mixes languages in technical files | skipped Parity Mode fork / English-only rule | Ask Prototype vs Full Parity at Wave 0; machine-extract 100% denominator from reference (`reference.md`, BP-02); keep all technical artifacts strictly English |
 
-More failure modes: `reference.md` (extended catalog) and `scenarios/rdd-failure-modes.feature`.
+More failure modes: `$SKILL_ROOT/reference.md` (extended catalog) and `$SKILL_ROOT/scenarios/rdd-failure-modes.feature`.
 
 ## Session mistakes
 
@@ -110,12 +119,14 @@ More failure modes: `reference.md` (extended catalog) and `scenarios/rdd-failure
 - Requirements and tasks lived in one file. Keep TZ for requirements, TODO for the index, task files for work, scenarios for Gherkin.
 - A project used atomic tasks and green mock tests to hide bad architecture: per-file network loops, content hashing, duplicate reads, dead flags, test-only helpers, fixture markers as the product data path. The architecture gate now runs before any implementation.
 - MA was tagged by hand in repeated sessions; flaws accumulated and changed paths were never profiled. MA now runs automatically, and a retrospective is mandatory every two tasks and at every stage boundary.
+- Large system/migration epics stalled at 80% when hidden links (hardlinks, hooks, firewall chains, hardware caps) surfaced mid-execution. BP-11 now requires project-scoped read-only `scout` + `desired_state` + `verify` and a 6-step task loop before any live mutation.
+- Feature-design sessions suffered from reflexive agreement that hid scale/license mismatches, platform overengineering, missing ingestion authz boundaries, blind bulk processing, and leaked internal names. BP-05 #9-#14 and BP-07 #17-#22 now enforce adversarial design critique and boundary/hygiene gates from commit one.
 
 ## Scripts
 
 | Script | Purpose |
 |---|---|
-| `~/.omp/agent/managed-skills/rdd/scripts/todo.py` | Tracker and validator for TZ, TODO, task files, scenarios, card and ledger. Python 3.10+, stdlib only. `--help` lists commands. |
-| `~/.omp/agent/managed-skills/rdd/scripts/test_todo.py` | Planted bad-artifact tests for every validator rule. Stdlib unittest. |
+| `python3 "$SKILL_ROOT/scripts/todo.py"` | Tracker and validator for TZ, TODO, task files (`*.toml` and legacy `*.md`), scenarios, card and ledger. Python 3.11+, stdlib only (`tomllib`). `--help` lists commands. |
+| `python3 -m unittest discover -s "$SKILL_ROOT/scripts" -p 'test_*.py'` | Planted bad-artifact tests (`test_todo.py`) for every validator rule. Stdlib unittest. |
 
 Self-check before yielding: the card was the first visible output and showed the result with what changes and what does not; the owner agreed once; triage, stages and the top-level plan ran; every task ran the ten steps with returns and has scenarios, accept/fail, and a card element; retrospectives ran every two tasks and at stage boundaries; two clean passes and review precede done; the audit ran; the report opens with a picture.

@@ -161,10 +161,10 @@ is a directory with a `SKILL.md` and any files it needs.
 #### [rdd](skills/rdd/)
 
 - **Purpose:** Start a task request with a result card: a picture of the desired result, with what changes and what stays.
-- **Result:** One agreed card, then a top-level plan of stages -> tasks -> subtasks (every stage ends with a working MVP), `TZ.md` requirements, a `TODO.md` task index, task files run through ten mandatory steps with returns, Gherkin scenarios, world-first planning with a frozen judge, an architecture gate, independent zero-trust review, a migration audit loop, automatic MA golden dataset cards, retrospectives every two tasks and at stage boundaries, a pinned `card.json` and ledger, and an audit of the delivered result against the card. Long-form rule blocks live in `reference.md`.
+- **Result:** One agreed card, Wave 0 mode selection (`prototype` vs `full_parity` with a reference-extracted Parity Machine), `TZ.md` requirements, a generated `TODO.md` index (`todo.py render`), typed English-only `tasks/*.toml` (`probe`/`impl`/`gate`, legacy `.md` supported) run through ten mandatory steps with returns, Gherkin scenarios, world-first planning with a frozen judge, 3-layer fitness functions (`GUARD`/`TARGET`/`BENCH`), a 14-check architecture and adversarial-design gate (scale/license, authz, dry-run profiling, public-safe naming), independent zero-trust review with a 22-class failure taxonomy, a migration and fast-track rewrite loop, project-scoped epic automation, automatic MA golden dataset cards, blocking `RETRO` and `WAVE-EXIT` gates, a pinned `card.json` and ledger, and a final audit against the card. Long-form rule blocks live in `reference.md`.
 - **Scripts:**
-  - `todo.py` validates TZ, TODO, task files, scenarios, card and ledger, lists ready tasks, runs self-check, and records state, passes and review evidence.
-  - `test_todo.py` runs planted bad-artifact tests for every validator rule.
+  - `todo.py` (Python 3.11+ stdlib `tomllib`) renders `TODO.md`, validates TZ, TODO, task files, scenarios, contracts, card and ledger, audits live links (`audit-links`), auto-executes `fitness` and `verify` commands on `done`, lists ready tasks, runs self-check, and records state, passes and review evidence.
+  - `test_todo.py` runs 57 planted bad-artifact and v3 TOML tests covering every validator rule.
 
 #### [skilliosis](skills/skilliosis/)
 
