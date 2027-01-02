@@ -3,6 +3,7 @@
 ## Contents
 
 - [Install](#install)
+- [Changelog](CHANGELOG.md)
 - [The agents](#the-agents)
   - [Base](#base): [write-a-skill](#write-a-skill), [llm-docs](#llm-docs), [reflection](#reflection), [distill](#distill), [todo-planning](#todo-planning), [rdd](#rdd), [skilliosis](#skilliosis)
   - [Analytics](#analytics): [architect-partner](#architect-partner), [calculator](#calculator), [data-architect](#data-architect), [gherkin](#gherkin), [autodrawio-v2](#autodrawio-v2), [d2](#d2)
