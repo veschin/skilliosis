@@ -62,6 +62,6 @@ bad_paths:
     invariant: Every claim is explicitly GROUNDED [S:<id>], FLAGGED [ASM:<id>]/[GAP:<id>], or deleted; float statements are forbidden.
 sources:
   - ref: SRC-1
-    origin: "owner skill: rdd/grill-me.md (adapted from Matt Pocock's grill-me/grilling)"
+    origin: "rdd/grill-me.md (adapted from Matt Pocock's grill-me/grilling)"
   - ref: SRC-2
-    origin: "owner skill: systems-analyst/SKILL.md (no-FLOAT rule, claim states, citation protocol, output contract)"
+    origin: "RDD requirements analysis practice (no-FLOAT rule, claim states, citation protocol, output contract)"

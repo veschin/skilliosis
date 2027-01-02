@@ -62,6 +62,6 @@ bad_paths:
     invariant: Keep design and development domains separate; never produce unrequested implementation inside Stage 04-design.
 sources:
   - ref: SRC-1
-    origin: "owner skill: architect-partner/SKILL.md (quote-anchored rule, WHY gate, REF graph grammar, CODEX completeness, zero fabrication)"
+    origin: "RDD architecture practice (quote-anchored rule, WHY gate, REF graph grammar, CODEX completeness, zero fabrication)"
   - ref: SRC-2
-    origin: "owner skill: systems-analyst/SKILL.md (citation protocol and [GAP] handling)"
+    origin: "RDD requirements analysis practice (citation protocol and [GAP] handling)"

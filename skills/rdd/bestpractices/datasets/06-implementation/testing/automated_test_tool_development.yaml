@@ -63,4 +63,4 @@ bad_paths:
     invariant: Keep scope strictly to designing or developing the automated testing tool; do not execute tests or report test results.
 sources:
   - ref: ONET-14659
-    origin: "O*NET Task 14659 (SOC 15-1253.00) via metacognitive-autonomy gold card onet-14659"
+    origin: "O*NET Task 14659 (SOC 15-1253.00)"

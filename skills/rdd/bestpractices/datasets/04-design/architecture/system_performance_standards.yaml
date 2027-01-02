@@ -20,10 +20,10 @@ tags_en:
 inputs:
   - name: system_boundary
     materiality: required
-    question: "What system boundary do the determined standards cover? (basis: MA; if unknown, keep the boundary unresolved and do not bind or finalize standards that depend on it.)"
+    question: "What system boundary do the determined standards cover? (if unknown, keep the boundary unresolved and do not bind or finalize standards that depend on it.)"
   - name: performance_requirements
     materiality: required
-    question: "What performance requirements are the standards to address? (basis: MA; if unknown, keep the requirements unresolved and do not invent standards for them.)"
+    question: "What performance requirements are the standards to address? (if unknown, keep the requirements unresolved and do not invent standards for them.)"
 steps:
   - id: confirm_boundary_and_requirements
     action: Record the verified system boundary and performance requirements from source artifacts; hold unresolved items open without inventing values.
@@ -55,4 +55,4 @@ bad_paths:
     invariant: Do not bind standards to an unresolved boundary, and keep implementation and performance testing out of scope.
 sources:
   - ref: ONET-21668
-    origin: "O*NET Task 21668 (SOC 15-1252.00) via legacy MA gold card datasets/gold/21668/card.json"
+    origin: "O*NET Task 21668 (SOC 15-1252.00)"

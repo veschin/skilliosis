@@ -1,6 +1,6 @@
 ---
 name: skilliosis
-description: "Use when asked to install, update, remove, list, or check status of skilliosis skills across agent harnesses (OMP, Pi, opencode, Antigravity/agy, Claude Code), or to sync skills into a project or custom folder."
+description: "Use when asked to install, update, remove, list, or check status of skilliosis skills across the unified ~/.agents/skills store and agent harnesses (OMP, Pi, opencode, Antigravity/agy, Claude Code, Codex), or to sync skills into a project or custom folder."
 ---
 
 # HARD GATE
@@ -16,10 +16,10 @@ Primary script: `python3 "$SKILL_ROOT/scripts/skilliosis.py"` (Python 3.9+, stdl
 
 | Fact | Verified state | Date |
 |---|---|---|
-| Script runtime | Python 3.9+ stdlib only; works standalone (GitHub tarball) or local (`--source DIR`) | 2026-12-28 |
-| Harness targets (defaults; verify currency at use time) | `omp` (`~/.omp/agent/managed-skills`, `.omp/skills`), `pi` (`~/.pi/agent/skills`, `.pi/skills`), `opencode` (`~/.config/opencode/skills`, `.opencode/skills`), `agy` (`~/.gemini/config/skills`, `.agents/skills`), `claude-code` (`~/.claude/skills`, `.claude/skills`) | 2026-12-28 |
-| Target aliases | `claude` -> `claude-code`, `antigravity` -> `agy`, `all` -> all detected harnesses; `--dest DIR` for any custom folder | 2026-12-28 |
-| Safety guarantees | Atomic per-skill replacement, zero symlink/path-traversal escapes, read-only file handling, `--dry-run` on all mutations | 2026-12-28 |
+| Script runtime | Python 3.9+ stdlib only; works standalone (GitHub tarball) or local (`--source DIR`) | 2027-01-02 |
+| Harness targets (defaults; verify currency at use time) | `agents` (`~/.agents/skills`, `.agents/skills` — unified store for agy/OMP/opencode/Codex/Pi/dsh), `omp` (`~/.omp/agent/managed-skills`, `.omp/skills`), `pi` (`~/.pi/agent/skills`, `.pi/skills`), `opencode` (`~/.config/opencode/skills`, `.opencode/skills`), `agy` (`~/.gemini/config/skills`, `.agents/skills`), `claude-code` (`~/.claude/skills`, `.claude/skills`), `codex` (`~/.codex/skills`, `.codex/skills`) <!-- portable-ignore: harness target registry --> | 2027-01-02 |
+| Target aliases | `unified`/`dsh` -> `agents`, `claude` -> `claude-code`, `antigravity` -> `agy`, `openai-codex` -> `codex`, `all` -> all detected harnesses; `--dest DIR` for any custom folder | 2027-01-02 |
+| Safety guarantees | Atomic per-skill replacement, zero symlink/path-traversal escapes, read-only file handling, `--dry-run` on all mutations | 2027-01-02 |
 
 ## Workflow
 
@@ -32,21 +32,24 @@ Primary script: `python3 "$SKILL_ROOT/scripts/skilliosis.py"` (Python 3.9+, stdl
 
 2. **Preview (dry-run).** For any `install --all`, `update`, or `remove` touching existing skills, preview first:
    ```sh
-   python3 "$SKILL_ROOT/scripts/skilliosis.py" install d2 --target omp,pi,opencode,agy,claude-code --dry-run
+   python3 "$SKILL_ROOT/scripts/skilliosis.py" install d2 --target agents --dry-run
    ```
    Done when: planned targets and skill names match the request with zero unexpected overwrites (or `[fresh-install]` / `[force-overwrite]` stated).
 
 3. **Apply.** Execute the exact mutating command:
    ```sh
-   # Install selected skills or all skills (personal or --project)
-   python3 "$SKILL_ROOT/scripts/skilliosis.py" install d2 rdd --target agy,opencode
-   python3 "$SKILL_ROOT/scripts/skilliosis.py" install --all --target claude-code --project
+   # Recommended: install once into the unified ~/.agents/skills store
+   python3 "$SKILL_ROOT/scripts/skilliosis.py" install d2 rdd --target agents
+   python3 "$SKILL_ROOT/scripts/skilliosis.py" install --all --target agents --project
+
+   # Or target specific harnesses explicitly
+   python3 "$SKILL_ROOT/scripts/skilliosis.py" install d2 --target agy,opencode,codex
 
    # Update already-installed catalog skills only (never installs new ones)
    python3 "$SKILL_ROOT/scripts/skilliosis.py" update --target all
 
    # Remove specific skills or all catalog skills (leaves custom skills intact)
-   python3 "$SKILL_ROOT/scripts/skilliosis.py" remove d2 --target agy
+   python3 "$SKILL_ROOT/scripts/skilliosis.py" remove d2 --target agents
    ```
    Pass `--source /path/to/skilliosis` for offline local-clone installs, or `SKILLIOSIS_TAR_URL=...` / `--tar-url URL` for mirrors.
    Done when: command exits `0` and prints every affected target path.
@@ -63,7 +66,7 @@ Primary script: `python3 "$SKILL_ROOT/scripts/skilliosis.py"` (Python 3.9+, stdl
 |---|---|---|
 | Exit `2`: `Interactive mode requires a TTY` | Script invoked without a subcommand in an agent shell | Pass explicit subcommand + `--target` or `--dest` |
 | Exit `2`: `Cannot combine --all with explicit skill names` | Both `--all` and skill names passed to `install`/`remove` | Pass either `--all` or explicit skill names, not both |
-| Exit `2`: `No harnesses detected for --target all` | Target harness dirs/CLIs do not exist yet | Name targets explicitly (`--target agy,claude-code`) or use `--dest DIR` |
+| Exit `2`: `No harnesses detected for --target all` | Target harness dirs/CLIs do not exist yet | Name targets explicitly (`--target agents` or `--target agy,claude-code`) or use `--dest DIR` |
 | Exit `1`: `Skill(s) not installed in selected target(s)` on `update` | `update` only refreshes already-installed skills | Use `install <skill>` for first-time installation |
 | Exit `1`: `Failed to fetch archive` | Offline environment or custom mirror required | Pass `--source /path/to/local/skilliosis` or `--tar-url URL` |
 | Skill marked `outdated` (`*`) right after local edits | Local copy intentionally differs from upstream (custom paths or private files) | Do not run `update` blindly; inspect diff before overwriting (`[force-overwrite]`) |

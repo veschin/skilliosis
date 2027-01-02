@@ -61,4 +61,4 @@ bad_paths:
     invariant: Limit scope strictly to cleaning and manipulating raw data per confirmed rules; exclude downstream analysis, interpretation, and reporting.
 sources:
   - ref: SRC-1
-    origin: "O*NET Task 21826 (SOC 15-2051.00), MA gold card onet-21826"
+    origin: "O*NET Task 21826 (SOC 15-2051.00)"

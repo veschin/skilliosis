@@ -55,4 +55,4 @@ bad_paths:
     invariant: Cover all explicitly requested outputs and exclude neighboring communications work outside the written procedure.
 sources:
   - ref: ONET-18966
-    origin: "O*NET task 18966 (SOC 15-1241.00), MA gold card onet-18966 (18966/card.json); note source supplies deliverable and fields only, procedural steps and checks authored as draft."
+    origin: "O*NET Task 18966 (SOC 15-1241.00)"

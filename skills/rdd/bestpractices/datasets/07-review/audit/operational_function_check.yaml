@@ -57,4 +57,4 @@ bad_paths:
     invariant: Exclude all corrective or repair work; only observe functioning, verify normal operation, and report detected errors.
 sources:
   - ref: ONET-1283
-    origin: "O*NET Task 1283 (SOC 15-1232.00) via metacognitive-autonomy gold card onet-1283"
+    origin: "O*NET Task 1283 (SOC 15-1232.00)"

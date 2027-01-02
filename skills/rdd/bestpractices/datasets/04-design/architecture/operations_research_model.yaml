@@ -58,4 +58,4 @@ bad_paths:
     invariant: Deliver strictly the mathematical or simulation model formulation bounded by decision_context.
 sources:
   - ref: SRC-1
-    origin: "O*NET task 7377 (SOC 15-2031.00), MA gold card onet-7377"
+    origin: "O*NET Task 7377 (SOC 15-2031.00)"

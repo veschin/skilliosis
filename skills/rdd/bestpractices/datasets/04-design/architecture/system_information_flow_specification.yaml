@@ -55,4 +55,4 @@ bad_paths:
     invariant: Restrict the deliverable strictly to the specification of inputs accessed and distribution/use of system results.
 sources:
   - ref: SRC-1
-    origin: "O*NET task 3484 (SOC 15-1211.00), MA gold card onet-3484"
+    origin: "O*NET Task 3484 (SOC 15-1211.00)"

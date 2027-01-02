@@ -16,3 +16,7 @@ Skill for agent-led product work: result card, one agreement, TZ, separate TODO,
 - `packs/` -- domain pitfalls
 - `grill-me.md` -- grilling procedure
 - `bestpractices/` -- embedded YAML->SQLite v3 subskill (`SUBSKILL.md`, `templates/`, `datasets/`, `bestpractices.sqlite`, `scripts/`, `docs/batch-digitization.md`)
+- `evidence-based-research/` -- embedded Stage 2-3 research protocol subskill (`SUBSKILL.md`, `RESEARCH_PROTOCOL_PROMPT.md`, `scripts/`, `features/`)
+- `distill/` -- embedded Stage 3 facts-only distillate subskill (`SUBSKILL.md`, `scripts/check.sh`)
+- `gherkin/` -- embedded Stage 1 & BP-04 English Gherkin subskill (`SUBSKILL.md`)
+- `ponytail/` -- embedded Stage 6-7 code-result minimalism subskill (`SUBSKILL.md`)

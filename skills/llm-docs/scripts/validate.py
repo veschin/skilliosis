@@ -34,6 +34,15 @@ EDITORIAL = {"00_index.md", "90_lessons.md"}
 HASH = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 
 
+def _unique_fields(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError(f"duplicate JSON key {key!r}")
+        fields[key] = value
+    return fields
+
+
 def run(argv, *, data=None, timeout=60):
     call = subprocess.run(
         argv, input=data, capture_output=True, timeout=timeout, check=False
@@ -766,7 +775,8 @@ def check_links(texts, root, pool, allow_external, links):
             if dest in links and anchor in links[dest][1]:
                 continue
             if line and dest.is_file():
-                length = len(dest.read_bytes().splitlines())
+                body = texts[dest] if dest in texts else dest.read_bytes()
+                length = len(body.splitlines())
                 if 1 <= int(line[1]) <= int(line[2] or line[1]) <= length:
                     continue
             issues.append(f"{doc}: broken anchor {link}")
@@ -873,6 +883,89 @@ def drift_issues(sources, documents, pool):
     return issues
 
 
+def _repository_issues(root, sources):
+    repo = Path(os.fsdecode(git(root, "rev-parse", "--show-toplevel").rstrip(b"\n")))
+    docs = {root.relative_to(repo).as_posix()}
+    if "." in docs:
+        raise ValueError("documentation root must be a subdirectory of the repository")
+    head = git(repo, "rev-parse", "HEAD").decode().strip()
+    current = tree(repo, head)
+    remaining = {path for path in current if not inside(path, docs)}
+    issues = []
+    for data in sources.values():
+        name, source_repo, _, reviewed, _, baseline, _, paths, excluded = data
+        if source_repo != repo:
+            continue
+        remaining = {path for path in remaining if not inside(path, paths)}
+        if reviewed == head:
+            continue
+        for path in current.keys() | baseline.keys():
+            if (
+                inside(path, paths)
+                and not inside(path, docs)
+                and not inside(path, excluded)
+                and current.get(path) != baseline.get(path)
+            ):
+                issues.append(f"{name}: reviewed source differs at HEAD: {path}")
+    issues.extend(
+        f"repository-wide: outside declared scope: {path}" for path in remaining
+    )
+    return issues
+
+
+def _requires_claims(doc, repository_wide):
+    parts = PurePosixPath(doc).parts
+    name = parts[-1]
+    return name not in EDITORIAL and (
+        SPEC.fullmatch(name) is not None
+        or (
+            repository_wide
+            and name not in {"PRD.md", "ROADMAP.md", "TODO.md", "handoff.md"}
+            and parts[0] != "devlog"
+        )
+    )
+
+
+def _reference_issues(root, texts, links):
+    references = {
+        path
+        for path in texts
+        if _requires_claims(path.relative_to(root).as_posix(), True)
+    }
+    if not references:
+        return ["repository-wide: no reference pages"]
+    index = root / "00_index.md"
+    if index not in texts:
+        return []  # The link check already reports the missing index.
+    seen = {index}
+    pending = [index]
+    while pending:
+        path = pending.pop()
+        for target in links[path][0]:
+            url = urlsplit(target)
+            if url.scheme or url.netloc or not url.path:
+                continue
+            dest = (path.parent / unquote(url.path)).resolve()
+            if dest in texts and dest not in seen:
+                seen.add(dest)
+                pending.append(dest)
+    return [
+        f"{path.relative_to(root)}: not reachable from 00_index.md"
+        for path in references - seen
+    ]
+
+
+def _link_tasks(texts, pool, jobs):
+    items = list(texts.items())
+    # Pandoc parses a batch per process; small projects pay one startup.
+    chunks = min(jobs, (len(items) + 63) // 64) or 1
+    width = (len(items) + chunks - 1) // chunks or 1
+    return [
+        pool.submit(markdown, dict(items[i : i + width]))
+        for i in range(0, len(items), width)
+    ]
+
+
 def validate(root, config, args, pool, cleanup):
     sources = {
         data[0]: data
@@ -889,19 +982,14 @@ def validate(root, config, args, pool, cleanup):
     issues = drift_issues(sources, documents, pool)
     if args.drift_only:
         return issues, [], {}
+    if args.repository_wide:
+        issues += _repository_issues(root, sources)
     texts = {
         path: path.read_text(encoding="utf-8")
         for path in root.rglob("*.md")
         if path.is_file() and not path.is_symlink()
     }
-    items = list(texts.items())
-    # Pandoc parses a batch per process; small projects pay one startup.
-    chunks = min(args.jobs, (len(items) + 63) // 64) or 1
-    width = (len(items) + chunks - 1) // chunks or 1
-    links_tasks = [
-        pool.submit(markdown, dict(items[i : i + width]))
-        for i in range(0, len(items), width)
-    ]
+    links_tasks = [] if args.render else _link_tasks(texts, pool, args.jobs)
     leads = []
     needed = defaultdict(set)
     batches = defaultdict(dict)
@@ -1038,17 +1126,9 @@ def validate(root, config, args, pool, cleanup):
         ]
     else:
         ages = []
-    parsed = {
-        path: item for task in links_tasks for path, item in task.result().items()
-    }
-    issues += check_links(texts, root, pool, args.external_links, parsed)
     for path in texts:
         doc = path.relative_to(root).as_posix()
-        if (
-            SPEC.fullmatch(path.name)
-            and path.name not in EDITORIAL
-            and doc not in documents
-        ):
+        if _requires_claims(doc, args.repository_wide) and doc not in documents:
             issues.append(f"{doc}: no coverage/evidence registration")
         for key in re.findall(r"^<!-- llm-docs: ([\w.-]+) -->$", texts[path], re.M):
             spec = documents.get(doc, {})
@@ -1119,7 +1199,7 @@ def validate(root, config, args, pool, cleanup):
                 citations = ", ".join(f"[{ref}](#evidence-{ref})" for ref in refs)
                 sections[key] = section(key, f"{text}\n\nEvidence: {citations}.")
                 has_fact = True
-        checked_spec = SPEC.fullmatch(path.name) and path.name not in EDITORIAL
+        checked_spec = _requires_claims(doc, args.repository_wide)
         if checked_spec and not has_fact:
             issues.append(f"{doc}: no factual claim with replayed evidence")
         generated = defaultdict(list)
@@ -1135,6 +1215,23 @@ def validate(root, config, args, pool, cleanup):
                     issues.append(
                         f"{doc}:{key}: generated section differs (use --render)"
                     )
+    if args.render:
+        if issues:
+            return issues, leads, per_doc
+        for doc, blocks in per_doc.items():
+            path = root / doc
+            missing = dict(blocks)
+            preview = REGION.sub(lambda m: missing.pop(m[1], m[0]), texts[path])
+            if missing:
+                preview = "\n\n".join([preview.rstrip(), *missing.values()]) + "\n"
+            texts[path] = preview
+        links_tasks = _link_tasks(texts, pool, args.jobs)
+    parsed = {
+        path: item for task in links_tasks for path, item in task.result().items()
+    }
+    issues += check_links(texts, root, pool, args.external_links, parsed)
+    if args.repository_wide:
+        issues += _reference_issues(root, texts, parsed)
     return issues, leads, per_doc
 
 
@@ -1160,6 +1257,11 @@ def main():
         "--drift-only",
         action="store_true",
         help="report committed source changes and review targets without replaying evidence",
+    )
+    parser.add_argument(
+        "--repository-wide",
+        action="store_true",
+        help="require scope for tracked paths at HEAD and evidence for all reference pages",
     )
     parser.add_argument(
         "--against-head",
@@ -1190,6 +1292,10 @@ def main():
     args = parser.parse_args()
     if args.against_head and not args.drift_only:
         parser.error("--against-head requires --drift-only")
+    if args.repository_wide and (args.render or args.drift_only):
+        parser.error(
+            "--repository-wide requires full validation, not --render or --drift-only"
+        )
     if args.drift_only and (args.render or args.older_than or args.external_links):
         parser.error(
             "--drift-only cannot be combined with --render, --older-than or --external-links"
@@ -1211,7 +1317,10 @@ def main():
             )
             args.root = repo / "docs/llm"
         root = args.root.resolve()
-        config = json.loads((root / "verify.json").read_text(encoding="utf-8"))
+        config = json.loads(
+            (root / "verify.json").read_text(encoding="utf-8"),
+            object_pairs_hook=_unique_fields,
+        )
         with ExitStack() as cleanup, ThreadPoolExecutor(max_workers=args.jobs) as pool:
             issues, leads, sections = validate(root, config, args, pool, cleanup)
     except (

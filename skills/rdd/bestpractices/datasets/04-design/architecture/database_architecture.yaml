@@ -79,7 +79,7 @@ bad_paths:
   invariant: Keep implementation and operation strictly outside this deliverable boundary.
 sources:
 - ref: O1
-  origin: O*NET Task 16115 (SOC 15-1243.00), legacy MA gold card onet-16115
+  origin: "O*NET Task 16115 (SOC 15-1243.00)"
 - ref: S1
   origin: ISO/IEC/IEEE 42010 Systems and Software Engineering - Architecture Description
     (general concepts; no specific section cited)

@@ -61,4 +61,4 @@ bad_paths:
     invariant: Exclude producing or changing the network design; emit evidence-backed evaluation findings only.
 sources:
   - ref: ONET-18975
-    origin: "O*NET task 18975 (SOC 15-1241.00), MA gold card onet-18975 (18975/card.json); note source supplies deliverable and fields only, assessment method and checks authored as draft."
+    origin: "O*NET Task 18975 (SOC 15-1241.00)"

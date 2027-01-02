@@ -57,4 +57,4 @@ bad_paths:
     invariant: Do not declare performance enhancement verified unless explicit upgrade_requirements checks are executed and recorded.
 sources:
   - ref: SRC-1
-    origin: "MA gold card onet-16102 (O*NET task 16102, SOC 15-1243.00); A1/A2 unsupported in source card"
+    origin: "O*NET Task 16102 (SOC 15-1243.00)"

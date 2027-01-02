@@ -55,4 +55,4 @@ bad_paths:
     invariant: Deliver only confirmed system goals and logical flow diagrams strictly within program_boundary.
 sources:
   - ref: SRC-1
-    origin: "O*NET task 3476 (SOC 15-1211.00), MA gold card onet-3476"
+    origin: "O*NET Task 3476 (SOC 15-1211.00)"

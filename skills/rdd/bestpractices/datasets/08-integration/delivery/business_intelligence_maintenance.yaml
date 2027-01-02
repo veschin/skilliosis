@@ -52,4 +52,4 @@ bad_paths:
     invariant: Limit changes strictly to maintaining or updating the named existing BI artifact; exclude new artifact builds and adjacent outputs.
 sources:
   - ref: SRC-1
-    origin: "O*NET Task 16139 (SOC 15-2051.01), MA gold card onet-16139"
+    origin: "O*NET Task 16139 (SOC 15-2051.01)"

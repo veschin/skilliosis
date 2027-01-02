@@ -60,4 +60,4 @@ bad_paths:
     invariant: Limit output strictly to graphs, charts, or visualizations conveying the supplied analysis_results.
 sources:
   - ref: SRC-1
-    origin: "O*NET task 21828 (SOC 15-2051.00), MA gold card onet-21828"
+    origin: "O*NET Task 21828 (SOC 15-2051.00)"

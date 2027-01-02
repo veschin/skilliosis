@@ -64,4 +64,4 @@ bad_paths:
     invariant: Keep test execution, result reporting, and warehouse changes strictly outside this deliverable scope.
 sources:
   - ref: SRC-1
-    origin: "MA gold card onet-16130 (O*NET task 16130, SOC 15-1243.01); A1/A2 unsupported in source card"
+    origin: "O*NET Task 16130 (SOC 15-1243.01)"

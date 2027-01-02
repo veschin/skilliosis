@@ -45,7 +45,7 @@ steps:
     action: "Write the distillate using the six-section Registered Report skeleton: REGISTRATION, FLOW, FINDINGS, THREATS TO VALIDITY, VERDICT (useful | useless), and REPRODUCTION."
     condition: All citable facts and gaps have been extracted with exact provenance labels.
   - id: run_mechanical_hard_gate
-    action: "Run the mechanical gate script (distill/scripts/check.sh) and replay checks (research.py check when using evidence-based-research), fixing every flagged hit until the gate exits 0."
+    action: "Run the mechanical gate script (rdd/distill/scripts/check.sh) and replay checks (rdd/evidence-based-research/scripts/research.py check when using evidence-based-research), fixing every flagged hit until the gate exits 0."
     condition: Draft distillate artifact has been written to disk.
 method_selection: Always run replay/integrity verification before semantic auditing; pair mechanical wording/provenance gating (check.sh) with explicit criterion-by-criterion methodology compliance checking to separate evidence integrity from logical entailment.
 evidence_rules:
@@ -58,9 +58,9 @@ disqualifiers:
   - Findings missing a provenance label, paraphrases presented as verbatim quotes, or silently omitted failed/negative runs.
 checks:
   - criterion: Mechanical distillate gate exits 0 with all six Registered Report sections present, zero banned session URIs, zero opinion wording hits, and provenance labels on every finding.
-    evidence: Command output of `distill/scripts/check.sh <artifact>` showing exit code 0 and zero violations.
+    evidence: Command output of `rdd/distill/scripts/check.sh <artifact>` showing exit code 0 and zero violations.
   - criterion: Every applicable frozen methodology criterion has a recorded actual observation, evidence locator, and explicit disposition including negative or missing results.
-    evidence: Audit ledger or protocol review rows matching frozen criterion IDs alongside `research.py check` replay output where applicable.
+    evidence: Audit ledger or protocol review rows matching frozen criterion IDs alongside `rdd/evidence-based-research/scripts/research.py check` replay output where applicable.
 bad_paths:
   - case: Distillate slips evaluative words like "best", "optimal", or "recommended" into FINDINGS instead of listing options neutrally.
     invariant: Zero unquoted opinion wording survives `check.sh`; options are listed strictly as options, never as verdicts.
@@ -70,6 +70,6 @@ bad_paths:
     invariant: Persist every cited output as a local file next to the distillate and reference only durable files, URLs, and commands.
 sources:
   - ref: SRC-1
-    origin: "owner skill: distill/SKILL.md (Registered Report skeleton, provenance labels, scripts/check.sh hard gate)"
+    origin: "embedded subskill: rdd/distill/SUBSKILL.md (Registered Report skeleton, provenance labels, scripts/check.sh hard gate)"
   - ref: SRC-2
-    origin: "owner skill: evidence-based-research/SKILL.md (replay/check gate, P7.05 criterion review, integrity vs entailment)"
+    origin: "embedded subskill: rdd/evidence-based-research/SUBSKILL.md (replay/check gate, P7.05 criterion review, integrity vs entailment)"

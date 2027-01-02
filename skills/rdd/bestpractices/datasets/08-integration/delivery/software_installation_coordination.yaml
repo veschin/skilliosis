@@ -55,4 +55,4 @@ bad_paths:
     invariant: Enforce strict installation-only scope and stop or redirect requests for development, procurement, operation, or post-installation support.
 sources:
   - ref: SRC-1
-    origin: "O*NET Task 21666 (SOC 15-1252.00), MA gold card onet-21666"
+    origin: "O*NET Task 21666 (SOC 15-1252.00)"

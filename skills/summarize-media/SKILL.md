@@ -16,7 +16,7 @@ Use one Markdown post format for all inputs unless the user asks for a different
    - Offline: read the complete pasted text, local article, transcript, or caption file in order. For caption files, use cue text, not timestamps or sequence numbers. If the full source is unavailable, report the gap and ask for a complete copy; do not pass excerpts off as the full source.
 3. **Read the whole thing before writing.** Summarizing the first 60% omits the back half.
 4. **Produce exactly the output contract below.** No intro paragraph, no closing pleasantries, no restating the task. The post IS the response.
-5. **Score the draft before delivering.** Use the Jev rubric only when available and authorized; otherwise self-score as described below. Offline work does not submit source or draft text to external review tools.
+5. **Score the draft before delivering.** Use an authorized independent rubric review tool when configured; otherwise self-score as described below. Offline work does not submit source or draft text to external review tools.
 6. **Language: match the user.** Russian user -> Russian output. Keep identifiers, quotes, terms verbatim in original.
 
 ## OUTPUT CONTRACT (rigid - single format for all content)
@@ -75,18 +75,18 @@ Use one Markdown post format for all inputs unless the user asks for a different
 - If the source is mostly marketing, one closing line may name the verifiable details (concrete prices, dates, parameters).
 - If nothing fails scrutiny, write `Претензий нет - заявления проверяемы или скромны.` only if the available evidence supports it; otherwise state the specific verification limit. Never invent defects to fill the block.
 
-## Scoring (Jev)
+## Scoring (rubric check)
 
-After the draft exists, before delivery, call `jev_consult` once: `mode: "score"`, the post as `context`, this rubric as `criteria` (0 = worst, 2 = ready):
+After the draft exists, before delivery, evaluate the post once against this 0..2 rubric (using an authorized external review tool when available, or self-scoring via the fallback below):
 
 ```json
 {"mode":"score","question":"Выполняет ли пост контракт пересказа источника <название>?","context":"<текст поста>","evidence":[],"criteria":["0 - искажает источник, теряет ценные пункты или смешивает пересказ с оценкой агента","1 - пересказ верен и полон, но содержит наполнитель, повторы либо критика идёт без цитат или без названного контр-авторитета","2 - все ценные пункты в порядке источника без наполнителя, атрибуция расставлена, каждый пункт критики несёт цитату и названного автора"]}
 ```
 
 - The reply names the nearest step. Step 2 -> deliver. Step 1 -> fix what that step names, score the changed draft once more, deliver. Step 0 or a second step 1 -> rewrite the failing block and deliver.
-- Below step 2, append after the post, outside every block: `Оценка Jev: <N>/2 - ниже верхней ступени.`
-- At most two scoring calls per post; name the source in `question` so each post gets its own refusal budget. NEVER resubmit identical material after a refusal.
-- **Fallback.** If the call is unavailable, not permitted, refused, below the confidence floor or out of attempts, self-score using the same rubric and append `Оценка без Jev (<причина>): <N>/2.` Never label a self-score as a Jev verdict. For `без критики`, score the retelling alone.
+- Below step 2, append after the post, outside every block: `Оценка рубрики: <N>/2 - ниже верхней ступени.`
+- At most two external scoring calls per post; name the source in `question` so each post stays bounded. NEVER resubmit identical material after a refusal.
+- **Fallback.** If an external scoring call is unavailable, not permitted, refused, below the confidence floor or out of attempts, self-score using the same rubric and append `Самооценка (<причина>): <N>/2.` Never label a self-score as an independent external verdict. For `без критики`, score the retelling alone.
 
 ## What counts as evidence (the bar for Критика pushback)
 
@@ -128,8 +128,8 @@ Resolve `SKILL_ROOT` to the absolute directory containing this installed `SKILL.
 - **Article is incomplete** -> the reader provided an excerpt or paywall stub -> use authorized full HTML, a public snapshot, or a complete supplied copy.
 - **No caption access** -> captions missing, format unavailable, or anonymous extraction blocked -> use a full local transcript or caption file; never retry with a browser profile or account.
 - **Summarizing from first 60%** -> back half missed -> read ALL chunks always.
-- **Jev score loop** -> resubmitting the same draft after a refusal -> one rescore on changed text, then the fallback.
-- **Self-score labelled as Jev** -> fallback output claims a Jev verdict -> name the cause in the line.
+- **Review score loop** -> resubmitting the same draft after a refusal -> one rescore on changed text, then the fallback.
+- **Self-score labelled as independent verdict** -> fallback output claims an external verdict -> name the cause in the line.
 - **Score line inside the post** -> contract drift -> the line goes after the post, outside all blocks.
 
 ## Session mistakes

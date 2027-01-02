@@ -54,4 +54,4 @@ bad_paths:
     invariant: Never design a backup strategy or restore data beyond the declared disaster recovery operations.
 sources:
   - ref: ONET-1317
-    origin: "O*NET Task 1317 (SOC 15-1244.00) via metacognitive-autonomy gold card onet-1317"
+    origin: "O*NET Task 1317 (SOC 15-1244.00)"

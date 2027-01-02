@@ -61,4 +61,4 @@ bad_paths:
     invariant: Restrict deliverable strictly to monitoring, analysis, and evidence-backed findings; exclude implementation and unrequested network changes.
 sources:
   - ref: SRC-1
-    origin: "O*NET Task 18979 (SOC 15-1241.00), MA gold card onet-18979"
+    origin: "O*NET Task 18979 (SOC 15-1241.00)"

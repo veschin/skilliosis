@@ -61,4 +61,4 @@ bad_paths:
     invariant: Require an actually provided, accessible source_dataset and exclude downstream analysis from this deliverable.
 sources:
   - ref: ONET-7382
-    origin: "O*NET Task 7382 (SOC 15-2031.00) via legacy MA gold card datasets/gold/7382/card.json"
+    origin: "O*NET Task 7382 (SOC 15-2031.00)"

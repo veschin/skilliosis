@@ -72,6 +72,6 @@ bad_paths:
     invariant: Open primary sources directly, keep quotes verbatim in the original language, and flag secondary sources only when the original is unreachable.
 sources:
   - ref: SRC-1
-    origin: "owner skill: evidence-based-research/SKILL.md (phases 0-4, discovery, preregistration, freeze, MA method boundary)"
+    origin: "embedded subskill: rdd/evidence-based-research/SUBSKILL.md (phases 0-4, discovery, preregistration, freeze)"
   - ref: SRC-2
-    origin: "owner skill: researcher/SKILL.md (scientific opponent workflow, maturity labels, primary-source quote+URL rules)"
+    origin: "RDD research practice (scientific opponent workflow, maturity labels, primary-source quote+URL rules)"

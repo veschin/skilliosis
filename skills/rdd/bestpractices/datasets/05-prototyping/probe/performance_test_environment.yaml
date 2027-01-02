@@ -58,4 +58,4 @@ bad_paths:
     invariant: Never modify the production environment or conduct performance tests; only install and configure the isolated recreation.
 sources:
   - ref: ONET-14656
-    origin: "O*NET Task 14656 (SOC 15-1253.00) via metacognitive-autonomy gold card onet-14656"
+    origin: "O*NET Task 14656 (SOC 15-1253.00)"

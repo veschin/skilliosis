@@ -57,4 +57,4 @@ bad_paths:
     invariant: Exclude general system maintenance and changes unrelated to restoring normal functioning of the affected system.
 sources:
   - ref: ONET-20950
-    origin: "O*NET Task 20950 (SOC 15-1211.00) via metacognitive-autonomy gold card onet-20950"
+    origin: "O*NET Task 20950 (SOC 15-1211.00)"

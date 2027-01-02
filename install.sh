@@ -68,13 +68,13 @@ add_candidate() { # label install-path cli-name
   fi
 }
 
+add_candidate "Agents (unified)" "$HOME/.agents/skills"            dsh
 add_candidate "OMP"              "$HOME/.omp/agent/managed-skills" omp
 add_candidate "Pi"               "$HOME/.pi/agent/skills"          pi
 add_candidate "opencode"         "$HOME/.config/opencode/skills"   opencode
 add_candidate "Antigravity"      "$HOME/.gemini/config/skills"     agy
 add_candidate "Claude Code"      "$HOME/.claude/skills"            claude
 add_candidate "OpenAI Codex"     "$HOME/.codex/skills"             codex
-add_candidate "DeepSeek Harness" "$HOME/.agents/skills"            dsh
 
 if [ "$LIST" -eq 1 ]; then
   if [ "${#DETECTED[@]}" -eq 0 ]; then
@@ -167,8 +167,30 @@ else
   targets+=("$custom")
 fi
 
+resolve_dir() { # canonical physical dir when existing, else raw path
+  local d="$1"
+  if [ -d "$d" ]; then
+    (cd -P "$d" && pwd -P)
+  else
+    printf '%s\n' "$d"
+  fi
+}
+
 failed=0
+seen_targets=()
 for t in "${targets[@]}"; do
+  canon="$(resolve_dir "$t")"
+  dup=0
+  if [ "${#seen_targets[@]}" -gt 0 ]; then
+    for s in "${seen_targets[@]}"; do
+      if [ "$s" = "$canon" ]; then
+        dup=1
+        break
+      fi
+    done
+  fi
+  [ "$dup" -eq 1 ] && continue
+  seen_targets+=("$canon")
   install_to "$t" || failed=1
 done
 

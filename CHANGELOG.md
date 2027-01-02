@@ -1,5 +1,15 @@
 # Changelog
 
+## 2027-01-02 v2.0 catalog / installers / skilliosis
+- Added: unified `skills/issue/` merging issue authoring and issue acceptance with `scripts/create-issue.sh` and prompt-injection consent guard
+- Added: `agents` (`~/.agents/skills`, `.agents/skills`) and `codex` (`~/.codex/skills`, `.codex/skills`) targets in `skilliosis.py`, `skills/skilliosis/`, `install.sh`, and `install.ps1`
+- Added: `skills/write-a-skill/scripts/validate-skills.py` and `test_validate_skills.py` (18 tests) enforcing cross-harness Agent Skills Spec v1, zero-hardcode portability (`$HOME`/`$SKILL_ROOT`), shadow detection, and live harness discovery
+- Added: `skills/llm-docs/quickstart.md` mandatory first-page runbook and hardened prose/manifest enforcement in `validate.py`
+- Changed: embedded `evidence-based-research`, `distill`, `gherkin`, and `ponytail` as `SUBSKILL.md` modules inside `skills/rdd/` (v3.2) and rebuilt `bestpractices.sqlite` with updated subskill paths and clean public provenance
+- Changed: rewrote `skills/write-a-skill/SKILL.md` for unified cross-harness authoring (`$HOME/.agents/skills`)
+- Changed: updated `README.md` and `AGENTS.md` to reflect the 11-skill catalog and direct cross-harness validation workflow
+- Removed: standalone `distill`, `evidence-based-research`, `gherkin` (embedded into `rdd`), `issue-authoring` and `issue-acceptance` (merged into `issue`), and retired `architect-partner`, `code-guard`, `todo-planning`, `web-research-protocol` along with their unused cover images
+
 ## 2027-01-02 2db1ac4 rdd
 - Added: 8-stage E2E lifecycle (`01-analysis`..`08-integration`) plus cross-cutting `00-cross-cutting` layer (on-demand PoCs and 1-3 pass blind-spot reviews)
 - Added: embedded `bestpractices/` YAML-to-SQLite v3 subskill (`SUBSKILL.md`, 4 typed templates, 76 verified practices across 17 categories, `bestpractices.sqlite` with bilingual FTS5)

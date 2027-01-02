@@ -28,7 +28,7 @@ Hash input: `TZ.md`, `SKILL.md`, `00_index.md`, `scenarios/`, `docs/contracts/`,
 | FR-09 gates and dependencies | `gate_unique`, `gate_exists`, `gate_open`, `acyclic`, `disjoint_files` tests; closed gate named in `next` |
 | FR-10 Gherkin first and bad paths | `scenario_contract`, `task_refs`, `task_files`, `task_paths` tests; `scenarios/*.feature` with `@bad`/`@happy`, bad first, `invariant:` |
 | FR-11 task file basis needs accept fail | `task_frontmatter`, `task_basis`, `task_paths`, `evidence_format` tests |
-| FR-12 ten-step pipeline, architecture design, MA, retrospective and clean passes | `clean_passes` test; 10 clean `pass` ledger entries for tasks 01-05; `scenario_contract` test |
+| FR-12 ten-step pipeline, architecture design, best-practices catalog, retrospective and clean passes | `clean_passes` test; 10 clean `pass` ledger entries for tasks 01-05; `scenario_contract` test |
 | FR-13 independent review | `review_accepted` test; 5 `accept` review entries from reviewer RddReview; reviewer section below |
 | FR-14 card, ledger and automation | `card_pinned`, `ledger_state` tests; `test_validate_is_deterministic` |
 | FR-15 migration order | `test_migration_rules_in_skill_order`; `scenarios/rdd-migration.feature` |

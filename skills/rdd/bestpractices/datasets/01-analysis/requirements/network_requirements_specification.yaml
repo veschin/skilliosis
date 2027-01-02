@@ -52,4 +52,4 @@ bad_paths:
     invariant: Deliver only requirements covering platforms, interfaces, and bandwidths; exclude implementation work.
 sources:
   - ref: ONET-18964
-    origin: "O*NET task 18964 (SOC 15-1241.00), MA gold card onet-18964 (18964/card.json); note source supplies deliverable and fields only, procedural steps and checks authored as draft."
+    origin: "O*NET Task 18964 (SOC 15-1241.00)"

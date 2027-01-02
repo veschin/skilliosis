@@ -1,30 +1,35 @@
 ---
 name: rdd
-description: "Use FIRST for every task request - build, fix, set up, configure, migrate, refactor, research, choose or compare tools - and for planning, TZ, mocks or \"прогрил меня\". Enforces the mandatory 8-stage E2E pipeline (Stage 1 discusses ONLY the future target result card; Stages 2-8 cover research, research review, design, prototyping, implementation, review, integration) backed by the embedded bestpractices YAML->SQLite subskill."
+description: "Use FIRST for every task request - build, fix, set up, configure, migrate, refactor, research, distill facts, write English Gherkin scenarios, simplify/review code (ponytail), or planning/TZ/mocks/\"прогрил меня\". Enforces the mandatory 8-stage E2E pipeline backed by embedded subskills: bestpractices (SQLite), evidence-based-research, distill, gherkin, and ponytail."
 ---
 
 HARD GATE: the owner is a living person with a very limited attention budget. The owner does not read the model's text, does not open the agent's files and does not see the agent work. The only way to convey a result is a picture in the chat. A path to an agent-made file is not a show. The one exception is an artifact the owner brought. The model must make the owner understand the result at one glance and must understand the owner's words unambiguously.
 
 Set `SKILL_ROOT` to the directory containing this `SKILL.md`.
 Tracker: `python3 "$SKILL_ROOT/scripts/todo.py"`. Tests: `python3 -m unittest discover -s "$SKILL_ROOT/scripts" -p 'test_*.py'`.
-Bestpractices SQLite subskill: `$SKILL_ROOT/bestpractices/SUBSKILL.md` (`bestpractices.sqlite` read-only, YAML source in `bestpractices/datasets/`).
+Embedded subskills (not standalone top-level skills):
+- `bestpractices`: `$SKILL_ROOT/bestpractices/SUBSKILL.md` (`bestpractices.sqlite` read-only, YAML source in `bestpractices/datasets/`).
+- `evidence-based-research`: `$SKILL_ROOT/evidence-based-research/SUBSKILL.md` (Stage 2-3 research protocol, capture, replay).
+- `distill`: `$SKILL_ROOT/distill/SUBSKILL.md` (Stage 3 facts-only Registered Report distillate + `distill/scripts/check.sh`).
+- `gherkin`: `$SKILL_ROOT/gherkin/SUBSKILL.md` (Stage 1 & BP-04 evidence-backed English Gherkin scenarios).
+- `ponytail`: `$SKILL_ROOT/ponytail/SUBSKILL.md` (Stage 6-7 code-result minimalism & root-cause discipline).
 
 ## Current state
 
-2027-01-02 (v3.1): locked canonical 8-stage E2E lifecycle (`01-analysis`..`08-integration`) + cross-cutting layer (`00-cross-cutting`: cheap PoC on any stage + 1-3 blind-spot review passes per stage) backed by embedded `bestpractices/` YAML->SQLite v3 subskill (76 verified practices across 17 categories and 4 typed templates: `procedure`, `research_method`, `probe_oracle`, `engineering_rule`). Retains Wave 0 mode fork (`prototype` vs `full_parity`), v3 typed `tasks/*.toml` (`probe`/`impl`/`gate`), 3-layer fitness functions (`GUARD`/`TARGET`/`BENCH`), BP-05 #9-#14 gates, BP-11 epic automation, and 22-class failure taxonomy. Long blocks live in `$SKILL_ROOT/reference.md`; domain pitfalls in `$SKILL_ROOT/packs/`; grilling in `$SKILL_ROOT/grill-me.md`; artifact formats in `$SKILL_ROOT/docs/contracts/rdd-artifacts.md`.
+2027-01-02 (v3.2): locked canonical 8-stage E2E lifecycle (`01-analysis`..`08-integration`) + cross-cutting layer (`00-cross-cutting`: cheap PoC on any stage + 1-3 blind-spot review passes per stage) backed by 5 embedded `SUBSKILL.md` subskills (`bestpractices` YAML->SQLite v3 with 76 verified practices across 17 categories and 4 typed templates, `evidence-based-research`, `distill`, `gherkin`, and `ponytail`). Retains Wave 0 mode fork (`prototype` vs `full_parity`), v3 typed `tasks/*.toml` (`probe`/`impl`/`gate`), 3-layer fitness functions (`GUARD`/`TARGET`/`BENCH`), BP-05 #9-#14 gates, BP-11 epic automation, and 22-class failure taxonomy. Long blocks live in `$SKILL_ROOT/reference.md`; domain pitfalls in `$SKILL_ROOT/packs/`; grilling in `$SKILL_ROOT/grill-me.md`; artifact formats in `$SKILL_ROOT/docs/contracts/rdd-artifacts.md`.
 
 ## Canonical 8-Stage E2E Lifecycle + Cross-Cutting Heart (ONLY Valid Flow for Complex Tasks)
 
 Every complex build, design, research, migration, or multi-step task MUST follow these 8 stages in order. At EVERY active stage, query `$SKILL_ROOT/bestpractices/bestpractices.sqlite` (`sqlite3 -readonly -json`) pulling **both the active stage and `00-cross-cutting`** (`WHERE stage IN ('<stage>', '00-cross-cutting')`) BEFORE acting:
 
 - **Cross-cutting (`00-cross-cutting`, active at EVERY stage):** cheap **PoC instead of guessing** (`risk_retiring_probe_poc`) and **1-3 blind-spot review passes** before closing any stage (`iterative_blind_spot_review`).
-1. **Analysis (`01-analysis`):** sharp interview without redundant questions (`scoped_adversarial_interview`: inspect repo/docs first, 1 question at a time with recommendation), **ONLY the future target result** (`outcome_first_result_card` — zero premature stack/code talk), failure paths first (`bad_paths_and_invariants`).
-2. **Research (`02-research`):** pick optimal research methodology + 1-2 cheap scout PoCs FIRST (`research_methodology_and_scout_poc`), then verifiable options/comparisons (`alternative_discovery`, `comparative_evaluation`, `deterministic_dry_run_profile`).
-3. **Research Review (`03-research-review`):** audit method compliance and produce a **facts-only verbatim distillate** (`evidence_distillate_and_method_audit`: provenance labels, zero opinions), screen hard criteria (`eligibility_screen`), validate inputs & feasibility.
+1. **Analysis (`01-analysis`):** sharp interview without redundant questions (`scoped_adversarial_interview`: inspect repo/docs first, 1 question at a time with recommendation), **ONLY the future target result** (`outcome_first_result_card` — zero premature stack/code talk), failure paths first (`bad_paths_and_invariants`, English scenarios via `$SKILL_ROOT/gherkin/SUBSKILL.md`).
+2. **Research (`02-research`):** pick optimal research methodology + 1-2 cheap scout PoCs FIRST (`research_methodology_and_scout_poc`), then verifiable options/comparisons (`alternative_discovery`, `comparative_evaluation`, `deterministic_dry_run_profile`, protocol via `$SKILL_ROOT/evidence-based-research/SUBSKILL.md`).
+3. **Research Review (`03-research-review`):** audit method compliance and produce a **facts-only verbatim distillate** via `$SKILL_ROOT/evidence-based-research/SUBSKILL.md` + `$SKILL_ROOT/distill/SUBSKILL.md` (`evidence_distillate_and_method_audit`: provenance labels, zero opinions, `distill/scripts/check.sh` gate), screen hard criteria (`eligibility_screen`), validate inputs & feasibility.
 4. **Design (`04-design`):** anchor every decision strictly to Stage 1 analysis + Stage 3 distillate = TZ (`evidence_anchored_architecture`), adversarial critique first (`adversarial_design_gate`), authz boundary, budgets, `keep/fix/remove`.
 5. **Prototyping (`05-prototyping`):** deep architectural probes (`performance_test_environment`, `software_system_model_analysis`, `risk_retiring_probe_poc`) + calibrated Frozen Judge (`calibrated_frozen_judge`: `reference=0`, `planted-bad!=0`).
-6. **Implementation (`06-implementation`):** write ONLY **TZ- or oracle-motivated** failing bad-path tests first (`spec_traced_behavior_tests`, `red_first_tdd_slice` — forbid filler tests), smallest clean code wired into the live entrypoint.
-7. **Review (`07-review`):** independent 6-point Zero-Trust review (`zero_trust_six_point_review`), whole-class sweep, measured metrics (`performance_report`), docs audit, and two distinct clean passes.
+6. **Implementation (`06-implementation`):** write ONLY **TZ- or oracle-motivated** failing bad-path tests first (`spec_traced_behavior_tests`, `red_first_tdd_slice` — forbid filler tests), then apply `$SKILL_ROOT/ponytail/SUBSKILL.md` code-result discipline (reuse -> stdlib -> native -> minimal root-cause diff) wired into the live entrypoint.
+7. **Review (`07-review`):** independent 6-point Zero-Trust review (`zero_trust_six_point_review`) + `$SKILL_ROOT/ponytail/SUBSKILL.md` minimalism audit, whole-class sweep, measured metrics (`performance_report`), docs audit, and two distinct clean passes.
 8. **Integration (`08-integration`):** live product wiring + consumer blast-radius check (`walking_skeleton_and_live_wire` — unwired code = 0% done), release readiness, hygiene & final audit (`public_hygiene_and_gate_close`).
 
 Return loop: any contradiction or failed gate returns to the earliest affected stage. Section 2 (ten-step leaf-task sub-loop) runs strictly inside Stages 6-8; BP-11 maps system/infra epics onto Stages 2-8.
@@ -96,7 +101,8 @@ Part A (adoption and recovery: five-point process and anti-theater audit) is in 
 
 - **Grilling** ("прогрил меня"): read `$SKILL_ROOT/grill-me.md`; one question at a time with a recommendation; no building during the interview.
 - **Domain packs:** after the card, when the TODO is drafted, name the dominant kind from `$SKILL_ROOT/packs/README.md` and read only `$SKILL_ROOT/packs/<kind>.md`; audit tasks against its pitfalls.
-- **Harness mapping:** OMP - `task` for the independent reviewer, `ask` for the single question, `todo` tool mirrors stages (files stay the source of truth); Antigravity (`agy`) - `invoke_subagent`, `ask_question`, `update_steps`. Optional references when installed: `systems-analyst` for FR/NFR and EARS, `gherkin` for scenarios.
+- **Harness mapping:** OMP - `task` for the independent reviewer, `ask` for the single question, `todo` tool mirrors stages (files stay the source of truth); Antigravity (`agy`) - `invoke_subagent`, `ask_question`, `update_steps`.
+- **Embedded subskills:** `bestpractices/SUBSKILL.md` (SQLite catalog), `evidence-based-research/SUBSKILL.md` (research protocol & replay), `distill/SUBSKILL.md` (facts-only distillate), `gherkin/SUBSKILL.md` (English scenarios), and `ponytail/SUBSKILL.md` (code-result minimalism).
 
 ## Failure modes
 
@@ -139,7 +145,7 @@ More failure modes: `$SKILL_ROOT/reference.md` (extended catalog) and `$SKILL_RO
 - A phase plan postponed hard interactions until after infrastructure. Derive critical probes from the result before fixing the build order.
 - Requirements and tasks lived in one file. Keep TZ for requirements, TODO for the index, task files for work, scenarios for Gherkin.
 - A project used atomic tasks and green mock tests to hide bad architecture: per-file network loops, content hashing, duplicate reads, dead flags, test-only helpers, fixture markers as the product data path. The architecture gate now runs before any implementation.
-- MA was tagged by hand in repeated sessions; flaws accumulated and changed paths were never profiled. MA now runs automatically, and a retrospective is mandatory every two tasks and at every stage boundary.
+- Stage best practices were previously tagged by hand in repeated sessions; flaws accumulated and changed paths were never profiled. Stage best practices (`bestpractices.sqlite`) now run automatically, and a retrospective is mandatory every two tasks and at every stage boundary.
 - Large system/migration epics stalled at 80% when hidden links (hardlinks, hooks, firewall chains, hardware caps) surfaced mid-execution. BP-11 now requires project-scoped read-only `scout` + `desired_state` + `verify` and a 6-step task loop before any live mutation.
 - Feature-design sessions suffered from reflexive agreement that hid scale/license mismatches, platform overengineering, missing ingestion authz boundaries, blind bulk processing, and leaked internal names. BP-05 #9-#14 and BP-07 #17-#22 now enforce adversarial design critique and boundary/hygiene gates from commit one.
 
@@ -149,5 +155,8 @@ More failure modes: `$SKILL_ROOT/reference.md` (extended catalog) and `$SKILL_RO
 |---|---|
 | `python3 "$SKILL_ROOT/scripts/todo.py"` | Tracker and validator for TZ, TODO, task files (`*.toml` and legacy `*.md`), scenarios, card and ledger. Python 3.11+, stdlib only (`tomllib`). `--help` lists commands. |
 | `python3 -m unittest discover -s "$SKILL_ROOT/scripts" -p 'test_*.py'` | Planted bad-artifact tests (`test_todo.py`) for every validator rule. Stdlib unittest. |
+| `python3 "$SKILL_ROOT/bestpractices/scripts/validate.py"` / `build_db.py` | Validate YAML datasets, build deterministic `bestpractices.sqlite` with FTS5, and `--verify` DB/YAML sync. |
+| `python3 "$SKILL_ROOT/evidence-based-research/scripts/research.py"` | Capture, replay, validate, render, and archive study evidence (`SUBSKILL.md`). |
+| `bash "$SKILL_ROOT/distill/scripts/check.sh" <artifact>` | Hard gate for Stage 3 Registered Report distillates (sections, URIs, opinion wording, provenance labels). |
 
 Self-check before yielding: the card was the first visible output and showed the result with what changes and what does not; the owner agreed once; triage, stages and the top-level plan ran; every task ran the ten steps with returns and has scenarios, accept/fail, and a card element; retrospectives ran every two tasks and at stage boundaries; two clean passes and review precede done; the audit ran; the report opens with a picture.

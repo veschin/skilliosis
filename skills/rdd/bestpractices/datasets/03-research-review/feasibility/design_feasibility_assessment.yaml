@@ -102,7 +102,7 @@ bad_paths:
     record findings and blockers only.
 sources:
 - ref: O1
-  origin: O*NET Task 21662 (SOC 15-1252.00), legacy MA gold card onet-21662
+  origin: "O*NET Task 21662 (SOC 15-1252.00)"
 - ref: S1
   origin: ISO/IEC/IEEE 29148 Requirements Engineering (general concepts; no specific
     section cited)

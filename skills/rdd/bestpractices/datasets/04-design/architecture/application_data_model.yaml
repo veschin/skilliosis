@@ -52,4 +52,4 @@ bad_paths:
     invariant: Exclude database implementation from this deliverable and separate any schema execution into an independent implementation task.
 sources:
   - ref: ONET-16108
-    origin: "Legacy MA gold card onet-16108 (O*NET task_id 16108, soc_code 15-1243.00): archetype application_data_model; note A1/A2 were unsupported in raw duty statement."
+    origin: "O*NET Task 16108 (SOC 15-1243.00)"

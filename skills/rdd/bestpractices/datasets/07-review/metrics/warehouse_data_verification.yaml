@@ -65,4 +65,4 @@ bad_paths:
     invariant: Keep the deliverable strictly read-only findings; never correct, transform, or load warehouse data.
 sources:
   - ref: SRC-1
-    origin: "MA gold card onet-16121 (O*NET task 16121, SOC 15-1243.01); A1/A2 unsupported in source card"
+    origin: "O*NET Task 16121 (SOC 15-1243.01)"

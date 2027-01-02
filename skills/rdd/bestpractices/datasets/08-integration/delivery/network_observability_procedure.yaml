@@ -55,4 +55,4 @@ bad_paths:
     invariant: Deliver the repeatable procedure only; exclude performing the tracking, projection, or reporting itself.
 sources:
   - ref: ONET-18973
-    origin: "O*NET task 18973 (SOC 15-1241.00), MA gold card onet-18973 (18973/card.json); note source supplies deliverable and fields only, procedural steps and checks authored as draft."
+    origin: "O*NET Task 18973 (SOC 15-1241.00)"

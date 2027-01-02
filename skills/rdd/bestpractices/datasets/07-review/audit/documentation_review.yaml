@@ -58,4 +58,4 @@ bad_paths:
     invariant: Emit findings and locations only; exclude rewriting or correcting source documentation from this deliverable.
 sources:
   - ref: ONET-14647
-    origin: "Legacy MA gold card onet-14647 (O*NET task_id 14647, soc_code 15-1253.00): archetype documentation_review; note A1/A2 were unsupported in raw duty statement."
+    origin: "O*NET Task 14647 (SOC 15-1253.00)"

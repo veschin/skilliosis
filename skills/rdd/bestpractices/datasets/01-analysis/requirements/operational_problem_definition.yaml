@@ -25,7 +25,7 @@ inputs:
     question: "What information obtained from management is available for defining the operational problem? (basis: O1; if unknown, keep the input unresolved; do not infer or substitute management information.)"
   - name: decision_context
     materiality: required
-    question: "What decision context is relevant to defining the operational problem? (basis: MA; if unknown, keep the input unresolved; do not infer or substitute a decision context.)"
+    question: "What decision context is relevant to defining the operational problem? (if unknown, keep the input unresolved; do not infer or substitute a decision context.)"
 steps:
   - id: capture_management_inputs
     action: Record the exact information obtained from management and the relevant decision context with source attribution; leave absent items explicitly unresolved.
@@ -51,4 +51,4 @@ bad_paths:
     invariant: Limit the output to defining the operational problem; exclude problem-solving and operational change implementation.
 sources:
   - ref: ONET-7379
-    origin: "O*NET Task 7379 (SOC 15-2031.00) via legacy MA gold card datasets/gold/7379/card.json"
+    origin: "O*NET Task 7379 (SOC 15-2031.00)"

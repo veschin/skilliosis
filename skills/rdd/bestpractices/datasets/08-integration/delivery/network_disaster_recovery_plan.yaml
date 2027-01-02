@@ -52,4 +52,4 @@ bad_paths:
     invariant: Produce only the disaster recovery plan deliverable; exclude executing the recovery itself.
 sources:
   - ref: ONET-18968
-    origin: "O*NET task 18968 (SOC 15-1241.00), MA gold card onet-18968 (18968/card.json); note source supplies deliverable and fields only, procedural steps and checks authored as draft."
+    origin: "O*NET Task 18968 (SOC 15-1241.00)"

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
+# portable-ignore-file: skilliosis manages target harness skill directories by design.
 """skilliosis - lightweight Python skill manager for agent harnesses.
 
 Manages installing, updating, inspecting, and removing skills from skilliosis
-into OMP, Pi, opencode, Antigravity (agy), Claude Code, or any custom folder.
+into the unified ~/.agents/skills store, OMP, Pi, opencode, Antigravity (agy),
+Claude Code, OpenAI Codex, or any custom folder.
 Zero third-party dependencies (Python 3.9+ stdlib only). Works both inside a
 local clone of skilliosis and standalone (fetching the GitHub tarball).
 """
@@ -61,6 +63,14 @@ class Harness:
 
 HARNESSES: tuple[Harness, ...] = (
     Harness(
+        key="agents",
+        label="Agents (unified)",
+        personal_dir="~/.agents/skills",
+        project_dir=".agents/skills",
+        cli_names=("dsh",),
+        probe_dirs=("~/.agents",),
+    ),
+    Harness(
         key="omp",
         label="OMP",
         personal_dir="~/.omp/agent/managed-skills",
@@ -100,12 +110,23 @@ HARNESSES: tuple[Harness, ...] = (
         cli_names=("claude",),
         probe_dirs=("~/.claude",),
     ),
+    Harness(
+        key="codex",
+        label="OpenAI Codex",
+        personal_dir="~/.codex/skills",
+        project_dir=".codex/skills",
+        cli_names=("codex",),
+        probe_dirs=("~/.codex",),
+    ),
 )
 
 HARNESS_BY_KEY: dict[str, Harness] = {h.key: h for h in HARNESSES}
 HARNESS_ALIASES: dict[str, str] = {
+    "unified": "agents",
+    "dsh": "agents",
     "claude": "claude-code",
     "antigravity": "agy",
+    "openai-codex": "codex",
 }
 
 
@@ -415,7 +436,7 @@ def resolve_targets(
 
     def add_target(key: str, label: str, path: Path) -> None:
         abs_path = os.path.abspath(str(path))
-        norm_key = os.path.normcase(abs_path)
+        norm_key = os.path.normcase(os.path.realpath(abs_path))
         if norm_key in seen_paths:
             return
         seen_paths.add(norm_key)
@@ -434,7 +455,7 @@ def resolve_targets(
                 if not detected:
                     raise ManagerError(
                         "No harnesses detected for --target all. Specify harness names explicitly "
-                        "(omp, pi, opencode, agy, claude-code) or use --dest DIR.",
+                        "(agents, omp, pi, opencode, agy, claude-code, codex) or use --dest DIR.",
                         exit_code=2,
                     )
                 for h in detected:
@@ -561,7 +582,7 @@ def cmd_install(args: argparse.Namespace) -> int:
         raise ManagerError("Specify skill name(s) or --all to install.", exit_code=2)
     targets = resolve_targets(raw_targets=args.target, dest_dirs=args.dest, project=args.project)
     if not targets:
-        raise ManagerError("Specify --target <omp,pi,opencode,agy,claude-code|all> or --dest DIR.", exit_code=2)
+        raise ManagerError("Specify --target <agents,omp,pi,opencode,agy,claude-code,codex|all> or --dest DIR.", exit_code=2)
 
     with open_skills_source(source_dir=args.source, remote=args.remote, tar_url=args.tar_url) as (skills_root, _):
         catalog = discover_skills(skills_root)
@@ -577,7 +598,7 @@ def cmd_install(args: argparse.Namespace) -> int:
 def cmd_update(args: argparse.Namespace) -> int:
     targets = resolve_targets(raw_targets=args.target, dest_dirs=args.dest, project=args.project)
     if not targets:
-        raise ManagerError("Specify --target <omp,pi,opencode,agy,claude-code|all> or --dest DIR.", exit_code=2)
+        raise ManagerError("Specify --target <agents,omp,pi,opencode,agy,claude-code,codex|all> or --dest DIR.", exit_code=2)
 
     with open_skills_source(source_dir=args.source, remote=args.remote, tar_url=args.tar_url) as (skills_root, _):
         catalog = discover_skills(skills_root)
@@ -626,7 +647,7 @@ def cmd_remove(args: argparse.Namespace) -> int:
         raise ManagerError("Specify skill name(s) or --all to remove.", exit_code=2)
     targets = resolve_targets(raw_targets=args.target, dest_dirs=args.dest, project=args.project)
     if not targets:
-        raise ManagerError("Specify --target <omp,pi,opencode,agy,claude-code|all> or --dest DIR.", exit_code=2)
+        raise ManagerError("Specify --target <agents,omp,pi,opencode,agy,claude-code,codex|all> or --dest DIR.", exit_code=2)
 
     explicit_names: list[str] = []
     if not args.all:
@@ -811,7 +832,7 @@ def _add_common_flags(parser: argparse.ArgumentParser, *, suppress_defaults: boo
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="skilliosis.py",
-        description="Manage skilliosis skills across OMP, Pi, opencode, Antigravity (agy), and Claude Code.",
+        description="Manage skilliosis skills across the unified ~/.agents/skills store, OMP, Pi, opencode, Antigravity (agy), Claude Code, and OpenAI Codex.",
     )
     _add_common_flags(parser, suppress_defaults=False)
 
@@ -824,7 +845,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_status = sub.add_parser("status", help="Show harness detection and installed skill status")
     _add_common_flags(p_status, suppress_defaults=True)
-    p_status.add_argument("-t", "--target", action="append", help="Harness target(s): omp,pi,opencode,agy,claude-code,all")
+    p_status.add_argument("-t", "--target", action="append", help="Harness target(s): agents,omp,pi,opencode,agy,claude-code,codex,all")
     p_status.add_argument("--dest", action="append", help="Custom destination directory (repeatable)")
     p_status.add_argument("--json", action="store_true", help="Output JSON")
     p_status.set_defaults(func=cmd_status)
@@ -833,14 +854,14 @@ def build_parser() -> argparse.ArgumentParser:
     _add_common_flags(p_install, suppress_defaults=True)
     p_install.add_argument("skills", nargs="*", help="Skill name(s) to install")
     p_install.add_argument("--all", action="store_true", help="Install all available skills")
-    p_install.add_argument("-t", "--target", action="append", help="Harness target(s): omp,pi,opencode,agy,claude-code,all")
+    p_install.add_argument("-t", "--target", action="append", help="Harness target(s): agents,omp,pi,opencode,agy,claude-code,codex,all")
     p_install.add_argument("--dest", action="append", help="Custom destination directory (repeatable)")
     p_install.set_defaults(func=cmd_install)
 
     p_update = sub.add_parser("update", help="Update already-installed skilliosis skills")
     _add_common_flags(p_update, suppress_defaults=True)
     p_update.add_argument("skills", nargs="*", help="Specific skill name(s) to update (default: all installed)")
-    p_update.add_argument("-t", "--target", action="append", help="Harness target(s): omp,pi,opencode,agy,claude-code,all")
+    p_update.add_argument("-t", "--target", action="append", help="Harness target(s): agents,omp,pi,opencode,agy,claude-code,codex,all")
     p_update.add_argument("--dest", action="append", help="Custom destination directory (repeatable)")
     p_update.set_defaults(func=cmd_update)
 
@@ -848,7 +869,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_common_flags(p_remove, suppress_defaults=True)
     p_remove.add_argument("skills", nargs="*", help="Skill name(s) to remove")
     p_remove.add_argument("--all", action="store_true", help="Remove all installed skilliosis catalog skills")
-    p_remove.add_argument("-t", "--target", action="append", help="Harness target(s): omp,pi,opencode,agy,claude-code,all")
+    p_remove.add_argument("-t", "--target", action="append", help="Harness target(s): agents,omp,pi,opencode,agy,claude-code,codex,all")
     p_remove.add_argument("--dest", action="append", help="Custom destination directory (repeatable)")
     p_remove.set_defaults(func=cmd_remove)
 

@@ -90,7 +90,7 @@ bad_paths:
   invariant: Keep test execution strictly outside this deliverable boundary.
 sources:
 - ref: O1
-  origin: O*NET Task 14638 (SOC 15-1253.00), legacy MA gold card onet-14638
+  origin: "O*NET Task 14638 (SOC 15-1253.00)"
 - ref: S1
   origin: ISO/IEC/IEEE 29119 Software Testing (general test design and documentation
     concepts; no specific section cited)

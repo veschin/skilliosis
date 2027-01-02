@@ -59,8 +59,8 @@ bad_paths:
     invariant: Cap review at 3 passes; unresolved material gaps block stage exit and force returning to the earlier stage or owner decision.
 sources:
   - ref: SRC-1
-    origin: "owner skill: systems-analyst/SKILL.md (no-FLOAT rule, ambiguity pass, severity-tagged quality gate)"
+    origin: "RDD requirements analysis practice (no-FLOAT rule, ambiguity pass, severity-tagged quality gate)"
   - ref: SRC-2
-    origin: "owner skill: architect-partner/SKILL.md (flat severity-sorted audit report, whole-artifact provenance scan, fail-closed gaps)"
+    origin: "RDD architecture practice (flat severity-sorted audit report, whole-artifact provenance scan, fail-closed gaps)"
   - ref: SRC-3
-    origin: "owner skill: evidence-based-research/SKILL.md (independent release review, negative results, unverified disclosure)"
+    origin: "embedded subskill: rdd/evidence-based-research/SUBSKILL.md (independent release review, negative results, unverified disclosure)"

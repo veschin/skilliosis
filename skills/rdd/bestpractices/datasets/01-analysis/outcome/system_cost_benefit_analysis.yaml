@@ -57,4 +57,4 @@ bad_paths:
     invariant: Exclude performing system implementation and neighboring uncommissioned deliverables from this analysis.
 sources:
   - ref: ONET-3483
-    origin: "Legacy MA gold card onet-3483 (O*NET task_id 3483, soc_code 15-1211.00): archetype system_cost_benefit_analysis; note A1/A2 were unsupported in raw duty statement."
+    origin: "O*NET Task 3483 (SOC 15-1211.00)"

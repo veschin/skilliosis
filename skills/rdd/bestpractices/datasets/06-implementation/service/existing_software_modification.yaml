@@ -59,4 +59,4 @@ bad_paths:
     invariant: Anchor all changes to the confirmed existing software_revision and exclude creating new software.
 sources:
   - ref: ONET-21670
-    origin: "Legacy MA gold card onet-21670 (O*NET task_id 21670, soc_code 15-1252.00): archetype existing_software_modification; note A1/A2 were unsupported in raw duty statement."
+    origin: "O*NET Task 21670 (SOC 15-1252.00)"

@@ -61,4 +61,4 @@ bad_paths:
     invariant: Exclude software-system implementation or code modification; deliver only the analysis and mathematical modeling.
 sources:
   - ref: ONET-21667
-    origin: "O*NET Task 21667 (SOC 15-1252.00) via metacognitive-autonomy gold card onet-21667"
+    origin: "O*NET Task 21667 (SOC 15-1252.00)"

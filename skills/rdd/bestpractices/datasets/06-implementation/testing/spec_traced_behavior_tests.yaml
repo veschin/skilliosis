@@ -68,6 +68,6 @@ bad_paths:
     invariant: Unresolved behavior becomes a decision question, never a passing test; tests exercise real behavior and fail on wrong implementations.
 sources:
   - ref: SRC-1
-    origin: "owner skill: test-driven-development/SKILL.md (Iron Law, Red-Green-Refactor, minimal clear tests, testing anti-patterns)"
+    origin: "RDD TDD practice (Iron Law, Red-Green-Refactor, minimal clear tests, testing anti-patterns)"
   - ref: SRC-2
-    origin: "owner skill: gherkin/SKILL.md (evidence-backed English scenarios, hard gate on unknowns, outcome-distinguishing examples)"
+    origin: "embedded subskill: rdd/gherkin/SUBSKILL.md (evidence-backed English scenarios, hard gate on unknowns, outcome-distinguishing examples)"

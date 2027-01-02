@@ -55,4 +55,4 @@ bad_paths:
     invariant: Leave requirement-dependent design decisions unresolved until requirements are explicitly confirmed.
 sources:
   - ref: ONET-18967
-    origin: "O*NET task 18967 (SOC 15-1241.00), MA gold card onet-18967 (18967/card.json); note source supplies deliverable and fields only, procedural steps and checks authored as draft."
+    origin: "O*NET Task 18967 (SOC 15-1241.00)"

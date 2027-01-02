@@ -5,32 +5,36 @@
 - [Install](#install)
 - [Changelog](CHANGELOG.md)
 - [The agents](#the-agents)
-  - [Base](#base): [write-a-skill](#write-a-skill), [llm-docs](#llm-docs), [reflection](#reflection), [distill](#distill), [todo-planning](#todo-planning), [rdd](#rdd), [skilliosis](#skilliosis)
-  - [Analytics](#analytics): [architect-partner](#architect-partner), [calculator](#calculator), [data-architect](#data-architect), [gherkin](#gherkin), [autodrawio-v2](#autodrawio-v2), [d2](#d2)
-  - [Development](#development): [development](#development-work-orders), [code-guard](#code-guard), [issue-acceptance](#issue-acceptance), [issue-authoring](#issue-authoring), [org-md-docx-pdf](#org-md-docx-pdf), [ru-formal](#ru-formal), [skill-opensource](#skill-opensource)
-  - [Research](#research): [evidence-based-research](#evidence-based-research), [web-research-protocol](#web-research-protocol), [summarize-media](#summarize-media)
+  - [Base](#base): [write-a-skill](#write-a-skill), [llm-docs](#llm-docs), [rdd](#rdd), [skilliosis](#skilliosis)
+  - [Analytics](#analytics): [autodrawio-v2](#autodrawio-v2), [d2](#d2)
+  - [Development](#development): [issue](#issue), [org-md-docx-pdf](#org-md-docx-pdf), [ru-formal](#ru-formal), [skill-opensource](#skill-opensource)
+  - [Research](#research): [summarize-media](#summarize-media)
 
 ## Install
 
 ### Python skill manager (`skilliosis.py`)
 
-Zero-dependency Python 3.9+ CLI manager to list, inspect, install, update, and remove skills for **OMP**, **Pi**, **opencode**, **Antigravity (`agy`)**, and **Claude Code** (works from a local clone or standalone):
+Zero-dependency Python 3.9+ CLI manager to list, inspect, install, update, and remove skills for the unified **Agents store (`~/.agents/skills`)**, **OMP**, **Pi**, **opencode**, **Antigravity (`agy`)**, **Claude Code**, and **OpenAI Codex** (works from a local clone or standalone):
 
 ```sh
 # Standalone download + interactive picker
 curl -fsSL https://raw.githubusercontent.com/veschin/skilliosis/main/skilliosis.py -o skilliosis.py &&
   python3 skilliosis.py
 
-# Or non-interactive commands (from a clone or standalone script)
+# Recommended: install once into the unified ~/.agents/skills store
+# (read natively by Antigravity, OMP, opencode, Codex, and Pi)
+python3 skilliosis.py install --all --target agents
+
+# Or target specific harnesses / project folders
 python3 skilliosis.py list
 python3 skilliosis.py status
-python3 skilliosis.py install d2 --target omp,pi,opencode,agy,claude-code
-python3 skilliosis.py install --all --target agy --project
+python3 skilliosis.py install d2 rdd --target agents,claude-code
+python3 skilliosis.py install --all --target agents --project
 python3 skilliosis.py update --target all
-python3 skilliosis.py remove d2 --target agy
+python3 skilliosis.py remove d2 --target agents
 ```
 
-Flags: `--target omp,pi,opencode,agy,claude-code,all` (aliases `claude`, `antigravity`), `--dest DIR`, `--project` (project-local folders), `--dry-run`, `--source DIR`, `--remote`, `--tar-url URL` (or `SKILLIOSIS_TAR_URL`), `--json` (`list`/`status`).
+Flags: `--target agents,omp,pi,opencode,agy,claude-code,codex,all` (aliases `unified`, `dsh`, `claude`, `antigravity`, `openai-codex`), `--dest DIR`, `--project` (project-local folders), `--dry-run`, `--source DIR`, `--remote`, `--tar-url URL` (or `SKILLIOSIS_TAR_URL`), `--json` (`list`/`status`).
 
 ### Shell installers (Linux, macOS, Windows)
 
@@ -66,9 +70,11 @@ Pass these options to `bash "$installer"` on Linux and macOS or `& $installer` o
 | Install into every detected harness without the picker | `-y` | `-Yes` |
 
 > [!TIP]
-> One folder can feed several tools: `.claude/skills` serves Claude Code and
-> opencode, `.agents/skills` serves DeepSeek Harness, opencode and recent
-> Codex builds. Restart Codex after installing - it scans skills at startup.
+> **One folder for every harness:** `~/.agents/skills` (and `.agents/skills`
+> per project) is natively discovered by Antigravity (`agy`), OMP, opencode,
+> OpenAI Codex, Pi, and DeepSeek Harness. For Claude Code, symlink
+> `~/.claude/skills -> ../.agents/skills` to avoid duplicate copies. Restart
+> Codex after installing - it scans skills at startup.
 
 <details>
 <summary>Manual install and the full destination table</summary>
@@ -78,22 +84,22 @@ wherever your harness looks. `DEST` is the folder from the table below
 (`~` is `%USERPROFILE%` on Windows):
 
 ```sh
-DEST="${DEST:-$HOME/.claude/skills}"; mkdir -p "$DEST"; curl -fsSL https://github.com/veschin/skilliosis/archive/refs/heads/main.tar.gz | tar -xz --strip-components=2 -C "$DEST" skilliosis-main/skills
+DEST="${DEST:-$HOME/.agents/skills}"; mkdir -p "$DEST"; curl -fsSL https://github.com/veschin/skilliosis/archive/refs/heads/main.tar.gz | tar -xz --strip-components=2 -C "$DEST" skilliosis-main/skills
 ```
 
 ```powershell
-$dest="$env:USERPROFILE/.claude/skills"; New-Item -ItemType Directory -Force -Path $dest | Out-Null; $t="$env:TEMP/skilliosis.tar.gz"; Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/veschin/skilliosis/archive/refs/heads/main.tar.gz" -OutFile $t; tar -xzf $t -C $dest --strip-components=2 skilliosis-main/skills; Remove-Item $t
+$dest="$env:USERPROFILE/.agents/skills"; New-Item -ItemType Directory -Force -Path $dest | Out-Null; $t="$env:TEMP/skilliosis.tar.gz"; Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/veschin/skilliosis/archive/refs/heads/main.tar.gz" -OutFile $t; tar -xzf $t -C $dest --strip-components=2 skilliosis-main/skills; Remove-Item $t
 ```
 
 | Harness | Personal | Per project |
 | --- | --- | --- |
+| Unified (`agents` - agy, OMP, opencode, Codex, Pi, DeepSeek Harness) | `~/.agents/skills` | `.agents/skills` |
 | OMP | `~/.omp/agent/managed-skills` | `.omp/skills` |
 | Pi | `~/.pi/agent/skills` | `.pi/skills` |
 | opencode | `~/.config/opencode/skills` | `.opencode/skills` |
 | Antigravity (`agy`) | `~/.gemini/config/skills` | `.agents/skills` |
-| Claude Code | `~/.claude/skills` | `.claude/skills` |
-| OpenAI Codex | `~/.codex/skills` | no native support - set `CODEX_HOME` per project |
-| DeepSeek Harness | `~/.agents/skills` (or `~/.dsh/skills`) | `.agents/skills` (or `.dsh/skills`) |
+| Claude Code | `~/.claude/skills` (or symlink `../.agents/skills`) | `.claude/skills` |
+| OpenAI Codex | `~/.codex/skills` (also reads `~/.agents/skills`) | `.agents/skills` (or `.codex/skills`) |
 
 Windows needs `tar.exe`, built in since Windows 10 1803. Append a skill name
 to the archive path to install just that skill.
@@ -102,8 +108,9 @@ to the archive path to install just that skill.
 
 ## The agents
 
-skilliosis collects agent skills from the author's daily OMP setup. Each skill
-is a directory with a `SKILL.md` and any files it needs.
+skilliosis collects portable, cross-harness agent skills following Agent Skills
+Spec v1 (`<name>/SKILL.md`). Each skill is a self-contained directory with a
+`SKILL.md`, optional embedded `SUBSKILL.md` modules, and any scripts it needs.
 
 ### Base
 
@@ -111,20 +118,22 @@ is a directory with a `SKILL.md` and any files it needs.
 
 <img src="images/write-a-skill.webp" alt="Skillogenesis" width="160">
 
-- **Purpose:** Create, revise, or audit an OMP skill.
-- **Result:** An installed `SKILL.md` for a new or revised skill, or a list of rules that need fixing after an audit.
-- **Scripts:** None.
+- **Purpose:** Create, improve, migrate, or audit portable cross-harness Agent Skills (unified `$HOME/.agents/skills` store, `$HOME`/`$SKILL_ROOT` zero-hardcode rules, `SUBSKILL.md` convention for nested subskills).
+- **Result:** A validated skill conforming to Agent Skills Spec v1 across Antigravity, OMP, opencode, Codex, Claude Code, and Pi, or a mechanical audit report of violations.
+- **Scripts:**
+  - `validate-skills.py` validates YAML frontmatter, description lengths (`<=1024`), portability (no hardcoded machine/harness paths), shadow duplicates, live harness discovery (`doctor --live`), and installs a portable Git `pre-commit` hook.
+  - `test_validate_skills.py` runs 18 unit tests covering planted defects, portability checks, shadow detection, and hook installation.
 
 #### [llm-docs](skills/llm-docs/)
 
 <img src="images/llm-docs.webp" alt="Flash-cilla" width="160">
 
-- **Purpose:** Document a repository or update its docs after a code change.
-- **Result:** Pages in `docs/llm/` and a `verify.json` manifest that ties claims to evidence at a Git revision.
+- **Purpose:** Document how a repository or service actually works, recover missing facts in `docs/llm/`, or refresh docs after source changes.
+- **Result:** Evidence-backed pages in `docs/llm/` generated via `--render` from a `verify.json` manifest pinned to a Git revision, with `quickstart.md` as the mandatory first-page runbook and `templates.md` as the schema reference.
 - **Scripts:**
   - `scout-repo.py` inventories the repository.
   - `validate.sh` launches the documentation validator.
-  - `validate.py` checks links and replays evidence.
+  - `validate.py` checks links, rejects unregistered prose, and replays evidence.
   - `markdown.lua` extracts Markdown structure for validation.
   - `symbols.py` dispatches symbol extraction.
   - `symbols.cjs` extracts JavaScript and TypeScript declarations.
@@ -134,88 +143,31 @@ is a directory with a `SKILL.md` and any files it needs.
   - `check-resource-scope.sh` checks support for those limits.
   - `backfill-dates.sh` fills in missing document dates.
 
-#### [reflection](skills/architect-partner/reflection/)
-
-<img src="images/reflection.webp" alt="Reflectospira" width="160">
-
-- **Purpose:** Turn confirmed mistakes and owner-approved conventions from a work session into project rules.
-- **Result:** Prevention notes and conventions in `AGENTS.md`; `QUOTES.md` drops entries once their content is recorded elsewhere.
-- **Scripts:** None of its own.
-
-#### [distill](skills/distill/)
-
-<img src="images/distill.webp" alt="Distillospora" width="160">
-
-- **Purpose:** Preserve research facts without carrying over the author's opinions or recommendations.
-- **Result:** A report with measurements, verbatim quotes, source references, and reproduction commands.
-- **Scripts:**
-  - `check.sh` checks required sections, provenance labels, and wording.
-
-#### [todo-planning](skills/todo-planning/)
-
-<img src="images/todo-planning.webp" alt="Plancton" width="160">
-
-- **Purpose:** Break a specification into tasks that can be scheduled and checked.
-- **Result:** A backlog where each task names an observable outcome, its source requirement, prerequisites, and an acceptance check.
-- **Scripts:** None.
-
 #### [rdd](skills/rdd/)
 
-- **Purpose:** Enforce a strict 8-stage E2E engineering lifecycle (`01-analysis`..`08-integration` + `00-cross-cutting` PoC and 1-3 pass blind-spot review) backed by an embedded YAML->SQLite v3 `bestpractices` subskill, starting every request with an outcome-only result card.
-- **Result:** One agreed outcome-only result card, Wave 0 mode selection (`prototype` vs `full_parity` with a reference-extracted Parity Machine), stage-queried best practices from `bestpractices.sqlite` (76 verified practices across 17 categories and 4 typed templates: `procedure`, `research_method`, `probe_oracle`, `engineering_rule`), `TZ.md` requirements, a generated `TODO.md` index (`todo.py render`), typed English-only `tasks/*.toml` (`probe`/`impl`/`gate`), Gherkin scenarios, calibrated Frozen Judges (`GUARD`/`TARGET`/`BENCH`), a 14-check adversarial design gate, independent 6-point zero-trust review with a 22-class failure taxonomy, blocking `RETRO`/`WAVE-EXIT` gates, a pinned `card.json` and ledger, and a final audit against the card. Long-form rule blocks live in `reference.md`; SQLite subskill guide in `bestpractices/SUBSKILL.md`.
+- **Purpose:** Enforce a strict 8-stage E2E engineering lifecycle (`01-analysis`..`08-integration` + `00-cross-cutting` PoC and 1-3 pass blind-spot review) backed by five embedded `SUBSKILL.md` modules: `bestpractices` (SQLite v3), `evidence-based-research`, `distill`, `gherkin`, and `ponytail`.
+- **Result:** One agreed outcome-only result card, Wave 0 mode selection (`prototype` vs `full_parity` with a reference-extracted Parity Machine), stage-queried practices from `bestpractices.sqlite` (76 verified practices across 17 categories and 4 typed templates), replayable research packages (`evidence-based-research`), facts-only Registered Report distillates (`distill`), English Gherkin 3 acceptance scenarios (`gherkin`), `TZ.md` requirements, a generated `TODO.md` index (`todo.py render`), typed English-only `tasks/*.toml` (`probe`/`impl`/`gate`), calibrated Frozen Judges (`GUARD`/`TARGET`/`BENCH`), a 14-check adversarial design gate, minimal root-cause code discipline (`ponytail`), independent 6-point zero-trust review with a 22-class failure taxonomy, blocking `RETRO`/`WAVE-EXIT` gates, a pinned `card.json` and ledger, and a final audit against the card.
+- **Embedded subskills (`SUBSKILL.md`):**
+  - `bestpractices/SUBSKILL.md` -- YAML->SQLite v3 stage practice catalog (76 practices, bilingual FTS5).
+  - `evidence-based-research/SUBSKILL.md` -- preregistered research protocol, source capture, quote/stats replay, and ZIP archiving.
+  - `distill/SUBSKILL.md` -- facts-only Registered Report distillate with provenance labels and mechanical hard gate.
+  - `gherkin/SUBSKILL.md` -- evidence-backed English `Given`/`When`/`Then` scenario authoring.
+  - `ponytail/SUBSKILL.md` -- reuse-first, stdlib-first minimal working diff and root-cause discipline.
 - **Scripts:**
   - `scripts/todo.py` (Python 3.11+ stdlib `tomllib`) renders `TODO.md`, validates TZ, TODO, task files, scenarios, contracts, card and ledger, audits live links (`audit-links`), auto-executes `fitness` and `verify` commands on `done`, and records state, passes and review evidence.
   - `scripts/test_todo.py` runs 57 planted bad-artifact and v3 TOML tests covering every validator rule.
-  - `bestpractices/scripts/validate.py` + `build_db.py` + `test_bestpractices.py` validate typed YAML datasets (4 templates, 76 practices), compile deterministic read-only `bestpractices.sqlite` with bilingual FTS5 (excluding `excludes` from FTS5), verify DB/YAML hash sync, and run 15 calibration tests.
+  - `bestpractices/scripts/validate.py` + `build_db.py` + `test_bestpractices.py` validate typed YAML datasets (76 practices), compile deterministic read-only `bestpractices.sqlite`, verify DB/YAML hash sync, and run 15 calibration tests.
+  - `evidence-based-research/scripts/research.py` + `test_research.py` + `test_protocol.py` archive sources, extract verbatim quotes, compute paired/unpaired statistics, verify release receipts, and run 36 protocol and replay tests.
+  - `distill/scripts/check.sh` enforces required Registered Report sections, provenance labels, zero session URIs, and zero opinion wording.
 
 #### [skilliosis](skills/skilliosis/)
 
-- **Purpose:** Let an agent directly inspect, install, update, and remove `skilliosis` skills across OMP, Pi, opencode, Antigravity (`agy`), Claude Code, or custom folders using the bundled manager script.
+- **Purpose:** Let an agent directly inspect, install, update, and remove `skilliosis` skills across the unified `~/.agents/skills` store, OMP, Pi, opencode, Antigravity (`agy`), Claude Code, OpenAI Codex, or custom folders using the bundled manager script.
 - **Result:** Verified skill installation, update, or removal with pre-mutation `status` / `--dry-run` checks and post-mutation status confirmation.
 - **Scripts:**
   - `skilliosis.py` lists available skills, reports per-harness sync status (`up-to-date` / `outdated`), and atomically installs, updates, or removes skills (works from a local clone or standalone via GitHub tarball).
 
 ### Analytics
-
-#### [architect-partner](skills/architect-partner/)
-
-<img src="images/architect-partner.webp" alt="Architectococcus" width="160">
-
-- **Purpose:** Design a subsystem, storage layout, or data flow within an existing system.
-- **Result:** An agreed specification with decisions tied to verbatim user quotes and linked evidence.
-- **Scripts:**
-  - `guard.sh` checks protected artifacts.
-  - `quotes.sh` maintains the quote book.
-  - `ref.sh` maintains the SQLite claims graph.
-  - `check-links.sh` checks links in older Markdown reference files.
-
-#### [calculator](skills/architect-partner/calculator/)
-
-<img src="images/calculator.webp" alt="Calculobacillus" width="160">
-
-- **Purpose:** Size a system using agreed inputs and documented estimates.
-- **Result:** An XLSX workbook with formulas and a written justification for the inputs.
-- **Scripts:**
-  - `create.py` builds the workbook.
-  - `check.py` evaluates formulas.
-  - `check_usage.py` flags unused inputs.
-  - `unwind.py` prints a result's calculation tree.
-
-#### [data-architect](skills/architect-partner/data-architect/)
-
-<img src="images/data-architect.webp" alt="Databacter" width="160">
-
-- **Purpose:** Explain how databases, storage formats, and data pipelines work.
-- **Result:** A plain-language explanation with a concrete example and the tradeoff behind the design.
-- **Scripts:** None.
-
-#### [gherkin](skills/gherkin/)
-
-<img src="images/gherkin.webp" alt="Gherkinella" width="160">
-
-- **Purpose:** Turn business rules into acceptance scenarios and expose conflicts before implementation.
-- **Result:** English `Given`/`When`/`Then` scenarios for agreed behavior, with open decisions written as separate questions.
-- **Scripts:** None.
 
 #### [autodrawio-v2](skills/autodrawio-v2/)
 
@@ -240,37 +192,14 @@ is a directory with a `SKILL.md` and any files it needs.
 
 ### Development
 
-#### [development](skills/architect-partner/development/) work orders
+#### [issue](skills/issue/)
 
-<img src="images/development.webp" alt="Gearococcus" width="160">
+<img src="images/issue-acceptance-and-issue-authoring.webp" alt="Issuella" width="160">
 
-- **Purpose:** Delegate research, implementation, experiments, or benchmarks within a fixed scope.
-- **Result:** A work order with the expected artifact, output location, and verification command. The worker returns the artifact or a refusal report.
-- **Scripts:** None of its own.
-
-#### [code-guard](skills/code-guard/)
-
-<img src="images/code-guard.webp" alt="Guardococcus" width="160">
-
-- **Purpose:** Check changed Python, shell, Go, Rust, JavaScript, and TypeScript files.
-- **Result:** A text or JSON report of lint and formatting findings, with supported fixes applied when requested.
+- **Purpose:** Unified tracker-issue workflow covering both authoring new issues from verified evidence and assessing/accepting existing issues before implementation.
+- **Result:** Either an evidence-backed title and issue body (reproduction steps, observed vs expected behavior, acceptance checks) previewed before explicit submission, or a claim-by-claim acceptance verdict (`accept`, `accept with narrower scope`, `already satisfied`, `disagree`, `unresolved`) verified against primary sources.
 - **Scripts:**
-  - `guard.py` runs the available checks and fixes.
-
-<img src="images/issue-acceptance-and-issue-authoring.webp" alt="Issuella, shared by issue-acceptance and issue-authoring" width="160">
-
-#### [issue-acceptance](skills/issue-acceptance/)
-
-- **Purpose:** Decide which parts of an existing issue justify a change.
-- **Result:** A review that records each claim, its evidence, and whether to accept it, narrow it, reject it, or leave it open.
-- **Scripts:** None.
-
-#### [issue-authoring](skills/issue-authoring/)
-
-- **Purpose:** Draft a tracker issue from verifiable evidence.
-- **Result:** A title and body with reproduction steps where applicable, observed and expected results, and acceptance checks.
-- **Scripts:**
-  - `create-issue.sh` prints a local JSON preview or submits an approved issue to GitHub or GitLab.
+  - `create-issue.sh` prints a local JSON preview by default, or submits an explicitly approved issue to GitHub or GitLab (`--publish`).
 
 #### [org-md-docx-pdf](skills/org-md-docx-pdf/)
 
@@ -293,35 +222,12 @@ is a directory with a `SKILL.md` and any files it needs.
 
 <img src="images/skill-opensource.webp" alt="Openospora" width="160">
 
-- **Purpose:** Prepare an OMP skill for sharing without editing the original.
+- **Purpose:** Prepare an agent skill for sharing without editing the original.
 - **Result:** A separate directory or ZIP archive with personal details and session history removed.
 - **Scripts:**
   - `scan-personal.sh` reports possible personal markers in JSON.
 
 ### Research
-
-#### [evidence-based-research](skills/evidence-based-research/)
-
-<img src="images/evidence-based-research.webp" alt="Evidentella" width="160">
-
-- **Purpose:** Set the research method and criteria before collecting results, then test claims against archived sources and recorded measurements.
-- **Result:** A Markdown report or JSONL claim records, with a local ZIP archive for replaying quotes and calculations.
-- **Scripts:**
-  - `research.py` archives sources, extracts quotes, computes statistics, and checks and releases reports.
-  - `test_research.py` tests evidence replay and both report formats.
-  - `test_protocol.py` tests protocol freezing, release, revision, and acceptance.
-  - `research_steps.py` runs the CLI from the Behave scenarios.
-
-#### [web-research-protocol](skills/web-research-protocol/)
-
-<img src="images/web-research-protocol.webp" alt="Scoutella" width="160">
-
-- **Purpose:** Research a question that requires multiple sources without letting the search run indefinitely.
-- **Result:** A `synthesis.md` with claims and source quotes in standard mode, or a `research.json` evidence ledger in deep mode.
-- **Scripts:**
-  - `scout-research-state.py` validates deep-mode artifacts.
-  - `scout-web-search-health.py` reports search-provider status.
-  - `scout-searxng-health.sh` probes a SearXNG endpoint.
 
 #### [summarize-media](skills/summarize-media/)
 

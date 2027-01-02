@@ -473,13 +473,99 @@ class SkilliosisHappyPathTests(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertTrue((dest / "d2" / "SKILL.md").is_file())
 
+    def test_install_into_unified_agents_and_codex_personal_and_project_paths(self) -> None:
+        res = run_cli(
+            [
+                "--source",
+                str(self.src),
+                "install",
+                "d2",
+                "--target",
+                "unified,openai-codex",
+            ],
+            home=self.home,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertTrue((self.home / ".agents/skills/d2/SKILL.md").is_file())
+        self.assertTrue((self.home / ".codex/skills/d2/SKILL.md").is_file())
+
+        proj = self.root / "proj-unified"
+        proj.mkdir()
+        res_proj = run_cli(
+            [
+                "--source",
+                str(self.src),
+                "install",
+                "d2",
+                "--project",
+                "--target",
+                "agents,agy,codex",
+            ],
+            home=self.home,
+            cwd=proj,
+        )
+        self.assertEqual(res_proj.returncode, 0, res_proj.stderr)
+        self.assertTrue((proj / ".agents/skills/d2/SKILL.md").is_file())
+        self.assertTrue((proj / ".codex/skills/d2/SKILL.md").is_file())
+        # agents and agy share .agents/skills in --project mode and must deduplicate cleanly
+        self.assertEqual(res_proj.stdout.count(".agents/skills"), 1, res_proj.stdout)
+
+    def test_symlinked_claude_to_agents_deduplicates_targets(self) -> None:
+        agents_dir = self.home / ".agents" / "skills"
+        agents_dir.mkdir(parents=True)
+        claude_parent = self.home / ".claude"
+        claude_parent.mkdir(parents=True)
+        os.symlink("../.agents/skills", claude_parent / "skills")
+
+        inst = run_cli(
+            ["--source", str(self.src), "install", "d2", "--target", "agents,claude-code"],
+            home=self.home,
+        )
+        self.assertEqual(inst.returncode, 0, inst.stderr)
+        self.assertEqual(len(inst.stdout.strip().splitlines()), 1, inst.stdout)
+        self.assertTrue((agents_dir / "d2" / "SKILL.md").is_file())
+
+        (self.src / "skills/d2/SKILL.md").write_text(
+            '---\nname: d2\ndescription: "D2 v2"\n---\n# D2 v2\n',
+            encoding="utf-8",
+        )
+        upd = run_cli(
+            ["--source", str(self.src), "update", "--target", "agents,claude-code"],
+            home=self.home,
+        )
+        self.assertEqual(upd.returncode, 0, upd.stderr)
+        self.assertEqual(len(upd.stdout.strip().splitlines()), 1, upd.stdout)
+        self.assertNotIn("Already up-to-date", upd.stdout)
+
+        rm = run_cli(
+            ["--source", str(self.src), "remove", "--all", "--target", "agents,claude-code"],
+            home=self.home,
+        )
+        self.assertEqual(rm.returncode, 0, rm.stderr)
+        self.assertEqual(len(rm.stdout.strip().splitlines()), 1, rm.stdout)
+        self.assertNotIn("No installed skilliosis skills found", rm.stdout)
+        self.assertFalse((agents_dir / "d2").exists())
+
     def test_real_repo_skills_include_d2_and_list_cleanly(self) -> None:
         res = run_cli(["list", "--json"], home=self.home)
         self.assertEqual(res.returncode, 0, res.stderr)
         names = {item["name"] for item in json.loads(res.stdout)}
-        self.assertIn("d2", names)
-        self.assertIn("rdd", names)
-        self.assertIn("skilliosis", names)
+        self.assertEqual(
+            names,
+            {
+                "autodrawio-v2",
+                "d2",
+                "issue",
+                "llm-docs",
+                "org-md-docx-pdf",
+                "rdd",
+                "ru-formal",
+                "skill-opensource",
+                "skilliosis",
+                "summarize-media",
+                "write-a-skill",
+            },
+        )
 
     def test_bundled_skill_script_matches_root_script_byte_for_byte(self) -> None:
         bundled = REPO_ROOT / "skills" / "skilliosis" / "scripts" / "skilliosis.py"
@@ -532,8 +618,8 @@ class SkilliosisHappyPathTests(unittest.TestCase):
             close_fds=True,
         )
         os.close(slave_fd)
-        # Feed: targets "4,5" (agy, claude-code) -> action "1" (install) -> skill "1" (d2)
-        answers = [b"4,5\n", b"1\n", b"1\n"]
+        # Feed: targets "5,6" (agy, claude-code) -> action "1" (install) -> skill "1" (d2)
+        answers = [b"5,6\n", b"1\n", b"1\n"]
         out_chunks: list[bytes] = []
         try:
             for ans in answers:

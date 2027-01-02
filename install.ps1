@@ -4,9 +4,10 @@
     the skill colony into the folder your harness scans for SKILL.md files.
 
 .DESCRIPTION
-    Detects OMP, Pi, opencode, Antigravity (agy), Claude Code, Codex and
-    DeepSeek Harness by their config folders or CLI commands, then installs
-    the skills into the folder you pick. Works in Windows PowerShell 5.1 and pwsh.
+    Detects the unified Agent Skills store (~/.agents/skills) as well as OMP,
+    Pi, opencode, Antigravity (agy), Claude Code, and OpenAI Codex by their
+    config folders or CLI commands, then installs the skills into the folder
+    you pick. Works in Windows PowerShell 5.1 and pwsh.
 
 .PARAMETER Dest
     Install into this folder (skips the picker).
@@ -51,13 +52,13 @@ $ArchiveRoot = "skilliosis-main/skills"
 function Get-Harnesses {
     $found = @()
     $probes = @(
+        @{ Label = "Agents (unified)"; Dir = "$HOME/.agents/skills";            Cmd = "dsh" },
         @{ Label = "OMP";              Dir = "$HOME/.omp/agent/managed-skills"; Cmd = "omp" },
         @{ Label = "Pi";               Dir = "$HOME/.pi/agent/skills";          Cmd = "pi" },
         @{ Label = "opencode";         Dir = "$HOME/.config/opencode/skills";   Cmd = "opencode" },
         @{ Label = "Antigravity";      Dir = "$HOME/.gemini/config/skills";     Cmd = "agy" },
         @{ Label = "Claude Code";      Dir = "$HOME/.claude/skills";            Cmd = "claude" },
-        @{ Label = "OpenAI Codex";     Dir = "$HOME/.codex/skills";             Cmd = "codex" },
-        @{ Label = "DeepSeek Harness"; Dir = "$HOME/.agents/skills";            Cmd = "dsh" }
+        @{ Label = "OpenAI Codex";     Dir = "$HOME/.codex/skills";             Cmd = "codex" }
     )
     foreach ($p in $probes) {
         $cmdOk = $false
@@ -111,7 +112,7 @@ function Choose-Target($harnesses) {
     }
     Write-Host ("  [{0}] {1,-20}" -f $i, "Custom path")
     $pick = Read-Host "Pick a destination [1-$i, q to quit]"
-    if ($pick -match '^(q|Q)$') { exit 0 }
+    if ($pick -match '^(q|Q)$' -or -not $pick) { exit 0 }
     $n = 0
     if ([int]::TryParse($pick, [ref]$n) -and $n -ge 1 -and $n -le $i) {
         if ($n -eq $i) {
@@ -157,7 +158,29 @@ if ($Dest) {
     $targets += $custom
 }
 
-foreach ($t in $targets) { Install-To $t }
+function Resolve-CanonicalDir([string]$path) {
+    if (Test-Path -LiteralPath $path) {
+        $item = Get-Item -LiteralPath $path -Force
+        if ($item.LinkType -and $item.Target) {
+            $raw = if ($item.Target -is [array]) { $item.Target[0] } else { $item.Target }
+            if ([System.IO.Path]::IsPathRooted($raw)) {
+                return [System.IO.Path]::GetFullPath($raw).TrimEnd('\', '/').ToLowerInvariant()
+            }
+            $base = Split-Path -Parent $item.FullName
+            return [System.IO.Path]::GetFullPath((Join-Path $base $raw)).TrimEnd('\', '/').ToLowerInvariant()
+        }
+        return [System.IO.Path]::GetFullPath($item.FullName).TrimEnd('\', '/').ToLowerInvariant()
+    }
+    return [System.IO.Path]::GetFullPath($path).TrimEnd('\', '/').ToLowerInvariant()
+}
+
+$seenTargets = New-Object 'System.Collections.Generic.HashSet[string]'
+foreach ($t in $targets) {
+    $canon = Resolve-CanonicalDir $t
+    if ($seenTargets.Add($canon)) {
+        Install-To $t
+    }
+}
 
 Write-Host ""
 Write-Host "Done. Name a skill to your assistant - it reads SKILL.md from the installed folder."

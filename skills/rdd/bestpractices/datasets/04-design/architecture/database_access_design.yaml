@@ -22,10 +22,10 @@ tags_en:
 inputs:
   - name: database_context
     materiality: required
-    question: "Which database context must the access design address? (basis: MA; if unknown, leave the database context unbound and block context-dependent design decisions.)"
+    question: "Which database context must the access design address? (if unknown, leave the database context unbound and block context-dependent design decisions.)"
   - name: data_access_requirements
     materiality: required
-    question: "Which data access requirements must the design meet? (basis: MA; if unknown, leave the requirements unbound and block design decisions that depend on them.)"
+    question: "Which data access requirements must the design meet? (if unknown, leave the requirements unbound and block design decisions that depend on them.)"
 steps:
   - id: bind_context_and_requirements
     action: Record the verified database context and data access requirements from primary documentation; leave any missing input explicitly unbound and block decisions that depend on it.
@@ -51,4 +51,4 @@ bad_paths:
     invariant: Restrict the deliverable to designs of database application structures; implementation and deployment remain excluded.
 sources:
   - ref: ONET-16110
-    origin: "O*NET Task 16110 (SOC 15-1243.00) via legacy MA gold card datasets/gold/16110/card.json"
+    origin: "O*NET Task 16110 (SOC 15-1243.00)"

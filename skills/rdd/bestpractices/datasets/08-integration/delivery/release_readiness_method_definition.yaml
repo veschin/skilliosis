@@ -52,4 +52,4 @@ bad_paths:
     invariant: Separate method definition from release-decision execution as independent deliverables.
 sources:
   - ref: ONET-14649
-    origin: "Legacy MA gold card onet-14649 (O*NET task_id 14649, soc_code 15-1253.00): archetype release_readiness_method_definition; note A1/A2 were unsupported in raw duty statement."
+    origin: "O*NET Task 14649 (SOC 15-1253.00)"

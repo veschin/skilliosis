@@ -25,7 +25,7 @@ inputs:
     question: "What information processing or computation needs must the design address? (basis: O1; if unknown, keep the needs unresolved and block design decisions that depend on them.)"
   - name: system_boundary
     materiality: required
-    question: "What systems, components, and interfaces are inside or outside the design boundary? (basis: MA; if unknown, keep the boundary unresolved and block design decisions that depend on it.)"
+    question: "What systems, components, and interfaces are inside or outside the design boundary? (if unknown, keep the boundary unresolved and block design decisions that depend on it.)"
 steps:
   - id: verify_needs_and_boundary
     action: Extract and verify documented information processing or computation needs together with the systems, components, and interfaces inside and outside the design boundary.
@@ -51,4 +51,4 @@ bad_paths:
     invariant: Keep the deliverable strictly scoped to the computer system design; exclude implementation, testing, and unrelated outputs.
 sources:
   - ref: ONET-3474
-    origin: "O*NET Task 3474 (SOC 15-1211.00) via legacy MA gold card datasets/gold/3474/card.json"
+    origin: "O*NET Task 3474 (SOC 15-1211.00)"
