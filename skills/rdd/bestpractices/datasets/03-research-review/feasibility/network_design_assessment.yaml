@@ -1,0 +1,64 @@
+id: network_design_assessment
+kind: research_method
+stage: 03-research-review
+category: feasibility
+status: verified
+title_ru: Оценка соответствия проекта сети требованиям заказчика
+summary_en: Evaluate a candidate network design against confirmed customer requirements to determine whether those requirements are met efficiently and effectively.
+applies: When asked to assess an existing candidate network design against explicitly provided customer requirements without modifying the design.
+excludes: Producing, redesigning, modifying, or implementing the network design is out of scope.
+tags_ru:
+  - оценка_проекта
+  - архитектура_сети
+  - требования_заказчика
+  - реализуемость
+  - аудит_проекта
+tags_en:
+  - network_design_assessment
+  - feasibility
+  - requirements_compliance
+  - design_evaluation
+  - efficiency_review
+inputs:
+  - name: candidate_design
+    materiality: required
+    question: "Which candidate network design is to be evaluated?"
+  - name: network_requirements
+    materiality: required
+    question: "What customer requirements must the candidate design meet?"
+steps:
+  - id: bind_design_and_requirements
+    action: Verify the exact identity and revision of the candidate design artifact and the confirmed customer requirements; block evaluation if either is missing or ambiguous.
+    condition: A request to evaluate a network design against customer requirements has been received.
+  - id: select_evaluation_method
+    action: Choose verifiable review criteria per requirement (artifact inspection, capacity/path check, or comparative trade-off check) and freeze pass/fail thresholds before inspecting design details.
+    condition: Both candidate_design and network_requirements are explicitly bound.
+  - id: evaluate_coverage_and_efficiency
+    action: Assess each customer requirement against concrete elements in the candidate design, recording effectiveness (requirement met or unmet) and efficiency evidence (overhead, resource waste, or bottlenecks).
+    condition: Evaluation method and frozen thresholds are documented.
+  - id: emit_verdict_without_redesign
+    action: Publish requirement-by-requirement findings with supporting locators and overall compliance verdict without authoring replacement designs or design edits.
+    condition: All in-scope requirements have been evaluated or marked blocked by missing evidence.
+method_selection: "Use primary artifact inspection for structural and interface compliance, quantitative path/capacity checks for measurable limits (bandwidth, latency, redundancy), and side-by-side comparison only when multiple confirmed candidate designs are supplied; freeze criteria before scoring."
+evidence_rules:
+  - Every effectiveness or efficiency claim must cite a specific locator inside the bound candidate_design artifact and the matching requirement in network_requirements.
+  - Missing design details or unstated customer requirements must be recorded as unresolved/NOT FOUND and must never be filled from assumptions.
+  - Efficiency findings must use comparable, stated units (such as link capacity vs required load) rather than qualitative impressions.
+disqualifiers:
+  - Evaluating an unconfirmed or assumed design revision not explicitly identified by the customer.
+  - Substituting inferred or industry-typical requirements for missing customer-provided network_requirements.
+  - Claiming a requirement is met without citing a specific design element or checkable calculation.
+  - Mixing redesign proposals or configuration edits into the assessment verdict as if they were verified design properties.
+checks:
+  - criterion: Every customer requirement in network_requirements has an explicit met, unmet, or blocked verdict linked to exact evidence in candidate_design.
+    evidence: Assessment matrix containing requirement ID, verdict, design artifact locator, and supporting metric or quote.
+  - criterion: Evaluation output contains zero edits to the candidate design and zero unverified claims about unstated requirements.
+    evidence: Audit log verifying candidate_design revision is unchanged and all assumptions are listed under unresolved blockers.
+bad_paths:
+  - case: Beginning the assessment before candidate_design identity or customer network_requirements are confirmed, or guessing missing requirements.
+    invariant: Keep the design binding and requirement checks blocked whenever either input is missing from customer-provided artifacts.
+  - case: Modifying or replacing the candidate network design during evaluation instead of issuing an assessment verdict.
+    invariant: Exclude producing or changing the network design; emit evidence-backed evaluation findings only.
+sources:
+  - ref: ONET-18975
+    origin: "O*NET task 18975 (SOC 15-1241.00), MA gold card onet-18975 (18975/card.json); note source supplies deliverable and fields only, assessment method and checks authored as draft."

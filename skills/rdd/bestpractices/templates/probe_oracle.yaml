@@ -1,0 +1,41 @@
+# Template: kind=probe_oracle
+# Use for: cross-cutting fast PoC probes on any stage and Stage 5 calibrated Frozen Judges / verification oracles.
+id: example_probe_oracle_id
+kind: probe_oracle
+stage: 00-cross-cutting
+category: poc
+status: draft
+title_ru: Краткое русское название прототипа или оракула
+summary_en: One-sentence English summary of the probe PoC or calibrated oracle contract.
+applies: Exact condition when running a cheap probe PoC or oracle calibration is required.
+excludes: Full production implementation or uncalibrated demos presented as shipped features.
+tags_ru:
+  - прототип
+  - проверка
+  - калибровка
+tags_en:
+  - probe_poc
+  - oracle
+  - calibration
+inputs:
+  - name: uncertain_hypothesis
+    materiality: required
+    question: Which concrete risk, metric, or behavior is uncertain and cheap to test directly?
+steps:
+  - id: run_calibrated_probe
+    action: Build the smallest isolated executable check on real representative inputs and capture observed metrics.
+    condition: Uncertainty would otherwise force guessing during analysis, research, design, or implementation.
+hypothesis: Explicit falsifiable hypothesis or invariant being tested (what outcome proves vs disproves it).
+calibration:
+  reference_pass: Exact expected result on known-good reference (must exit 0 / 100% pass).
+  planted_bad_fail: Exact intentionally broken input or defect that MUST fail (exit != 0).
+stop_threshold: Clear numeric or behavioral criterion at which the probe ends and findings feed back into the owning stage.
+checks:
+  - criterion: Probe runs reproducibly on real inputs and calibration proves good reference passes while planted-bad fails.
+    evidence: Command output log showing both reference pass (exit 0) and planted-bad rejection (non-zero exit).
+bad_paths:
+  - case: Model guesses performance, feasibility, or compatibility in prose instead of running a cheap executable check.
+    invariant: Whenever a claim can be verified cheaply on real inputs, execute a bounded probe before locking decisions.
+sources:
+  - ref: SRC-1
+    origin: Exact primary source, skill, or standard name (no invented section numbers).

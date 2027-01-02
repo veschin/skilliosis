@@ -1,0 +1,55 @@
+id: network_requirements_specification
+kind: procedure
+stage: 01-analysis
+category: requirements
+status: verified
+title_ru: Спецификация сетевых требований к оборудованию и ПО
+summary_en: Define verifiable network hardware and software requirements covering in-scope platforms, interfaces, and bandwidths without implementing them.
+applies: When asked to specify network hardware or software requirements for platforms, interfaces, and bandwidths within an agreed network scope.
+excludes: Implementation, procurement, installation, or configuration of the specified network requirements is out of scope.
+tags_ru:
+  - сетевые_требования
+  - пропускная_способность
+  - интерфейсы
+  - платформы
+  - спецификация
+tags_en:
+  - network_requirements
+  - bandwidth
+  - interfaces
+  - platforms
+  - specification
+inputs:
+  - name: network_scope
+    materiality: required
+    question: "Which platforms and interfaces are in scope for the network requirements?"
+  - name: network_needs
+    materiality: required
+    question: "What network hardware or software requirements, including bandwidths, apply to the in-scope platforms and interfaces?"
+steps:
+  - id: bind_scope
+    action: Record the exact in-scope platforms and interfaces from owner-provided documents; leave unspecified items marked as unresolved rather than assuming them.
+    condition: A request to specify network hardware or software requirements has been received.
+  - id: elicit_needs
+    action: Capture concrete hardware, software, and bandwidth requirements for each in-scope platform and interface, tagging each entry with its source reference or unresolved status.
+    condition: At least one platform or interface is explicitly bound in network_scope.
+  - id: structure_spec
+    action: Organize requirements into a table mapping each platform and interface to its hardware, software, bandwidth value with units, and verification criterion.
+    condition: Requirements have been elicited for the bound scope without inventing missing values.
+  - id: boundary_check
+    action: Verify that the specification excludes implementation steps, vendor procurement, and assumed capacities not traced to input evidence.
+    condition: Draft network requirements specification table is complete.
+return_trigger: "Return to stakeholder clarification if network_scope omits required platforms/interfaces, or if bandwidth and hardware/software values lack a traceable source and remain unresolved."
+checks:
+  - criterion: Every in-scope platform and interface has explicit hardware, software, and bandwidth entries or is explicitly marked unresolved with no invented values.
+    evidence: Requirements matrix linking each platform and interface to requirement text, numeric bandwidth with units (e.g., Mbps/Gbps), and source ref or unresolved marker.
+  - criterion: No implementation tasks, configuration commands, or procurement actions appear in the deliverable.
+    evidence: Review log confirming scope boundary excludes deployment and hardware/software configuration steps.
+bad_paths:
+  - case: Model assumes default platforms, interfaces, or bandwidth numbers (for example, 1 Gbps links) when inputs omit them.
+    invariant: Keep missing network_scope and network_needs fields explicitly unresolved instead of fabricating values.
+  - case: Specification slips into implementation guides, router configs, or vendor purchasing lists.
+    invariant: Deliver only requirements covering platforms, interfaces, and bandwidths; exclude implementation work.
+sources:
+  - ref: ONET-18964
+    origin: "O*NET task 18964 (SOC 15-1241.00), MA gold card onet-18964 (18964/card.json); note source supplies deliverable and fields only, procedural steps and checks authored as draft."

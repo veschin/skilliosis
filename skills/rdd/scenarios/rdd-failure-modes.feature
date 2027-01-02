@@ -284,11 +284,32 @@ Feature: Failure modes and self-check
     And invariant: the fix is "Delete superfluous abstractions; the minimum design meets every requirement"
 
   @P0 @bad
-  Scenario: Failure mode is rejected: MA golden datasets used only when the owner tags them
-    Given a task output matches the failure "MA golden datasets used only when the owner tags them"
+  Scenario: Failure mode is rejected: Bestpractices SQLite catalog used only when the owner tags it
+    Given a task output matches the failure "Bestpractices SQLite catalog used only when the owner tags it"
     When self-check evaluates the output
     Then the failure is rejected
-    And invariant: the fix is "Run MA automatically at analysis and design; no owner tag is needed"
+    And invariant: the fix is "Query bestpractices.sqlite automatically at every active stage (01-analysis..08-integration + 00-cross-cutting); no owner tag is needed"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: Stage 1 (01-analysis) drifts into stack, schema, or implementation details
+    Given a task output matches the failure "Stage 1 (01-analysis) drifts into stack, schema, or implementation details"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Stop and strip internals; Stage 1 runs a sharp interview without redundant questions and discusses EXCLUSIVELY the future target result, boundaries, constraints, and scenarios"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: Research dumps volumes blindly without methodology or scout PoC, or outputs opinions instead of distillate
+    Given a task output matches the failure "Research dumps volumes blindly without methodology or scout PoC, or outputs opinions instead of distillate"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Design methodology + cheap scout PoC first (research_methodology_and_scout_poc); Stage 3 accepts ONLY facts-only evidence distillate (evidence_distillate_and_method_audit)"
+
+  @P0 @bad
+  Scenario: Failure mode is rejected: Unmotivated filler tests written without TZ or oracle basis
+    Given a task output matches the failure "Unmotivated filler tests written without TZ or oracle basis"
+    When self-check evaluates the output
+    Then the failure is rejected
+    And invariant: the fix is "Every test MUST cite a TZ requirement or real source of truth (spec_traced_behavior_tests); delete unmotivated tests"
 
   @P0 @bad
   Scenario: Failure mode is rejected: A retrospective skipped after two tasks or at a stage boundary

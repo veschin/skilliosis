@@ -1,0 +1,61 @@
+id: performance_test_environment
+kind: probe_oracle
+stage: 05-prototyping
+category: probe
+status: verified
+title_ru: Воссоздание среды для нагрузочного тестирования
+summary_en: Recreate a software production environment installed and configured to allow software performance testing without modifying production or executing the tests.
+applies: When a recreation of a software production environment must be installed and configured to enable software performance testing.
+excludes: Do not modify the production environment itself or conduct the performance tests; installing and configuring the recreated environment is the scope.
+tags_ru:
+  - тестовая_среда
+  - производительность
+  - прототип
+  - конфигурация
+  - окружение
+tags_en:
+  - performance_test_environment
+  - production_recreation
+  - environment_setup
+  - prototyping
+  - calibration
+inputs:
+  - name: production_environment_reference
+    materiality: required
+    question: "Which production environment is the reference for the recreation? If unresolved, hold environment design and installation until it is confirmed."
+  - name: environment_scope
+    materiality: required
+    question: "What environment scope and boundaries must the recreation cover? If unresolved, hold environment design and installation until it is confirmed."
+steps:
+  - id: confirm_reference_and_scope
+    action: Record the confirmed reference production environment and exact scope boundaries before provisioning any host, container, or configuration artifact.
+    condition: Both production_environment_reference and environment_scope are provided and verified against owner evidence.
+  - id: isolate_recreation_target
+    action: Provision an isolated target namespace, host, or cluster with separate credentials and network egress rules so traffic cannot reach the live production environment.
+    condition: Reference architecture and environment scope are confirmed.
+  - id: install_and_configure_replica
+    action: Install the required software versions, runtime parameters, and configuration artifacts matching the confirmed reference scope inside the isolated environment.
+    condition: Isolated recreation target is ready and writable without production permissions.
+  - id: calibrate_environment_readiness
+    action: Run bounded readiness checks against both a valid reference configuration and an intentionally misconfigured dependency or parameter to verify the environment check catches drift.
+    condition: Installation and configuration of the recreated environment are complete.
+hypothesis: The isolated recreated environment mirrors the confirmed production reference scope closely enough to accept performance-test traffic without touching production or hiding configuration drift.
+calibration:
+  reference_pass: Baseline readiness probe against the configured recreated environment matches every confirmed version and configuration key in scope and exits with code 0.
+  planted_bad_fail: Readiness probe executed with a deliberately altered runtime parameter, missing service, or production endpoint reference inside the config MUST fail with a non-zero exit code.
+stop_threshold: Stop environment provisioning once all scoped components pass readiness checks, isolation from production is proven, and planted-bad drift triggers non-zero failure; hand off without running performance tests.
+checks:
+  - criterion: Recreated environment contains every component and configuration item within the confirmed environment_scope matching the production_environment_reference.
+    evidence: Side-by-side configuration diff log and service inventory output showing zero unapproved mismatches across scoped keys.
+  - criterion: Recreated environment is strictly isolated from the live production environment with no shared write credentials or live production endpoints.
+    evidence: Network policy dump, sanitized endpoint table, and exit-code log showing zero routes to production addresses.
+  - criterion: Calibration check proves a known-good environment snapshot passes while a planted configuration drift or production-endpoint leak fails.
+    evidence: Command output log containing exit code 0 for the valid snapshot and non-zero exit code for the planted-bad fixture.
+bad_paths:
+  - case: Design and installation begin while production_environment_reference or environment_scope is still guessed or unconfirmed.
+    invariant: Keep unresolved reference or scope blocked and hold environment design and installation until confirmed.
+  - case: Recreated environment points to live production databases, credentials, or queues, or performance tests are executed inside this task.
+    invariant: Never modify the production environment or conduct performance tests; only install and configure the isolated recreation.
+sources:
+  - ref: ONET-14656
+    origin: "O*NET Task 14656 (SOC 15-1253.00) via metacognitive-autonomy gold card onet-14656"

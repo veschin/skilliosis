@@ -1,0 +1,69 @@
+id: calibrated_frozen_judge
+kind: probe_oracle
+stage: 05-prototyping
+category: oracle
+status: verified
+title_ru: Калиброванный эталонный оракул с проверкой на planted-bad
+summary_en: Build and calibrate an automated verification harness where valid reference
+  passes (exit 0) and planted defects reliably fail (exit != 0).
+applies: Stage 5 before scaling implementation across modules, migrations, parsers,
+  validators, or multi-worker fleets.
+excludes: Ad-hoc manual visual spot checks with no automated pass/fail contract.
+tags_ru:
+- оракул
+- калибровка
+- planted-bad
+- судья
+- прототипирование
+- верификация
+tags_en:
+- frozen_judge
+- oracle
+- calibration
+- planted_bad
+- verification_harness
+- regression_guard
+inputs:
+- name: golden_contract
+  materiality: required
+  question: What real reference behavior, golden fixtures, or validator invariants
+    define pass vs fail?
+- name: planted_defects
+  materiality: required
+  question: Which concrete broken inputs or injected bugs must cause the harness to
+    exit non-zero?
+steps:
+- id: calibrate_reference_and_bad
+  action: Execute the harness against both a known-good reference (must exit 0) and
+    intentionally broken planted-bad fixtures covering each failure class (must exit
+    non-zero).
+  condition: Verification harness script and fixtures are written.
+- id: freeze_judge_contract
+  action: Pin harness expectations so implementation authors fix product code rather
+    than weakening checks to turn tests green.
+  condition: Calibration passes 100% on good reference and fails 100% on planted-bad
+    cases.
+hypothesis: Automated verification harness accurately separates conforming product
+  behavior from broken or regressed implementations without human guesswork.
+calibration:
+  reference_pass: Real reference artifact or golden fixture passes 100% of judge assertions
+    with exit code 0.
+  planted_bad_fail: Intentionally broken or sabotaged target (--planted-bad) fails
+    with non-zero exit and exact diagnostic.
+stop_threshold: Freeze judge scripts and hashes as soon as reference scores 100% pass
+  and every planted-bad case fails deterministically.
+checks:
+- criterion: Automated test run demonstrates reference passes with exit 0 and every
+    planted-bad case fails with the exact expected diagnostic.
+  evidence: Observed test runner log showing both positive pass and planted-bad failure
+    assertions.
+bad_paths:
+- case: Verification harness silently returns exit 0 on empty input, missing file,
+    or malformed data.
+  invariant: Treat a judge that fails to reject planted-bad inputs as broken; fix
+    the harness before writing product code.
+sources:
+- ref: RDD-BP-02
+  origin: RDD Calibrated Frozen Judge & Separation of Powers
+- ref: RDD-BP-11
+  origin: RDD Three-Layer Behavioral Fitness Functions

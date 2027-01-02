@@ -1,0 +1,54 @@
+id: computer_system_design
+kind: procedure
+stage: 04-design
+category: architecture
+status: verified
+title_ru: Проектирование компьютерной системы по требованиям обработки информации
+summary_en: Produce a computer system design scoped strictly to documented information processing or computation needs within a verified system boundary.
+applies: When designing a computer system to satisfy documented information processing or computation needs with an explicit boundary of systems, components, and interfaces.
+excludes: Does not include implementation, testing, or other independently commissioned outputs.
+tags_ru:
+  - проектирование_системы
+  - обработка_информации
+  - границы_системы
+  - интерфейсы
+  - архитектура
+tags_en:
+  - computer_system_design
+  - information_processing
+  - computation_needs
+  - system_boundary
+  - interfaces
+inputs:
+  - name: information_processing_needs
+    materiality: required
+    question: "What information processing or computation needs must the design address? (basis: O1; if unknown, keep the needs unresolved and block design decisions that depend on them.)"
+  - name: system_boundary
+    materiality: required
+    question: "What systems, components, and interfaces are inside or outside the design boundary? (basis: MA; if unknown, keep the boundary unresolved and block design decisions that depend on it.)"
+steps:
+  - id: verify_needs_and_boundary
+    action: Extract and verify documented information processing or computation needs together with the systems, components, and interfaces inside and outside the design boundary.
+    condition: A request commissions a computer system design.
+  - id: block_unresolved_dependencies
+    action: Mark any missing processing need or ambiguous boundary item as unresolved and block every design decision that depends on it.
+    condition: One or more required inputs lack documented evidence.
+  - id: produce_scoped_design
+    action: Draft the computer system design covering only components and interfaces inside the verified boundary that address documented processing or computation needs.
+    condition: Both information_processing_needs and system_boundary are resolved and documented.
+return_trigger: Documented information_processing_needs or system_boundary is missing, contradictory, or changes during design, forcing a return to Stage 1/2 to resolve inputs before finalizing the design.
+checks:
+  - criterion: Every component and interface in the computer system design sits inside the documented system boundary and traces to a documented information processing or computation need.
+    evidence: Architecture boundary diagram or component table cross-referencing each element to its need ID and in-scope/out-of-scope boundary designation.
+  - criterion: Design decisions dependent on unresolved needs or boundaries remain explicitly blocked rather than assumed.
+    evidence: Blocked-decisions register enumerating each unresolved input and the specific design choices suspended pending resolution.
+  - criterion: Deliverable excludes implementation, testing, and any other independently commissioned outputs.
+    evidence: Artifact inventory confirming only design specifications are delivered with zero source code implementations or test suites.
+bad_paths:
+  - case: Design decisions proceed while information_processing_needs or system_boundary remain undocumented or assumed.
+    invariant: Keep unresolved needs and boundaries open and block every design decision that depends on them.
+  - case: Scope expands to include implementation, testing, or independently commissioned outputs alongside the system design.
+    invariant: Keep the deliverable strictly scoped to the computer system design; exclude implementation, testing, and unrelated outputs.
+sources:
+  - ref: ONET-3474
+    origin: "O*NET Task 3474 (SOC 15-1211.00) via legacy MA gold card datasets/gold/3474/card.json"

@@ -1,0 +1,60 @@
+id: dbms_upgrade
+kind: procedure
+stage: 08-integration
+category: delivery
+status: verified
+title_ru: Планирование и установка обновления СУБД
+summary_en: Plan and install a database management system software upgrade to enhance database performance while keeping tuning, migration, and backups out of scope.
+applies: When planning and installing a software upgrade for a confirmed database management system revision in a confirmed target environment to meet stated performance requirements.
+excludes: Do not deliver database performance tuning, data migration, or backups; those are separate outputs outside this scope.
+tags_ru:
+  - субд
+  - обновление
+  - интеграция
+  - производительность
+tags_en:
+  - dbms_upgrade
+  - database_software
+  - integration
+  - performance
+inputs:
+  - name: dbms_revision
+    materiality: required
+    question: What database management system revision is the upgrade for?
+  - name: target_environment
+    materiality: required
+    question: What target environment is the database management system upgrade installed in?
+  - name: upgrade_requirements
+    materiality: required
+    question: What requirements must the upgrade meet to enhance database performance?
+steps:
+  - id: resolve_upgrade_scope
+    action: Confirm the target DBMS revision, target environment, and performance upgrade requirements from project evidence before planning the installation.
+    condition: A DBMS software upgrade request has been raised and source inputs are not yet bound.
+  - id: plan_upgrade_execution
+    action: Draft the installation plan bound strictly to the confirmed DBMS revision, target environment, and stated upgrade requirements without adding tuning, migration, or backup deliverables.
+    condition: dbms_revision, target_environment, and upgrade_requirements are resolved from project evidence.
+  - id: install_dbms_upgrade
+    action: Execute the planned DBMS software upgrade in the confirmed target environment using the approved vendor or project upgrade procedure supplied externally.
+    condition: The upgrade plan and an applicable vendor or project upgrade method are confirmed.
+  - id: record_upgrade_outcome
+    action: Record the installed DBMS version, target environment identifier, and verification evidence against the stated upgrade requirements without claiming unverified performance gains.
+    condition: Installation steps have completed in the confirmed target environment.
+return_trigger: Return to scope clarification if dbms_revision, target_environment, or upgrade_requirements are missing, contradictory, or if the applicable upgrade method or verification criteria are not supplied.
+checks:
+  - criterion: All required inputs (dbms_revision, target_environment, upgrade_requirements) are resolved from project evidence before installation begins.
+    evidence: Recorded input binding log or change ticket listing confirmed DBMS revision, environment name, and requirement references.
+  - criterion: Upgrade deliverables exclude database performance tuning, data migration, and backup artifacts.
+    evidence: Change plan manifest showing only DBMS software upgrade planning and installation actions.
+  - criterion: Installed DBMS software version in the target environment matches the planned upgrade target.
+    evidence: Observed database server version output captured from the target environment after installation.
+bad_paths:
+  - case: Planning or installing the DBMS upgrade before confirming dbms_revision or target_environment.
+    invariant: Keep dbms_revision and target_environment unresolved and block planning and installation until both are confirmed from project evidence.
+  - case: Bundling performance tuning, data migration, or backup tasks into the DBMS upgrade deliverable.
+    invariant: Keep tuning, migration, and backups strictly outside this deliverable scope.
+  - case: Claiming the upgrade enhances database performance without project-supplied verification checks or criteria.
+    invariant: Do not declare performance enhancement verified unless explicit upgrade_requirements checks are executed and recorded.
+sources:
+  - ref: SRC-1
+    origin: "MA gold card onet-16102 (O*NET task 16102, SOC 15-1243.00); A1/A2 unsupported in source card"

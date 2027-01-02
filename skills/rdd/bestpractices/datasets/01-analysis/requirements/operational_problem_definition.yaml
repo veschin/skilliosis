@@ -1,0 +1,54 @@
+id: operational_problem_definition
+kind: procedure
+stage: 01-analysis
+category: requirements
+status: verified
+title_ru: Определение операционной проблемы по данным руководства
+summary_en: Define an operational problem strictly by analyzing verified information obtained from management within a documented decision context.
+applies: When formulating an operational problem definition from information provided by management inside an established decision context.
+excludes: Excludes solving the defined problem or implementing any operational change.
+tags_ru:
+  - операционная_проблема
+  - формулировка_проблемы
+  - данные_руководства
+  - контекст_решения
+  - анализ_требований
+tags_en:
+  - operational_problem
+  - problem_definition
+  - management_information
+  - decision_context
+  - requirements_analysis
+inputs:
+  - name: management_information
+    materiality: required
+    question: "What information obtained from management is available for defining the operational problem? (basis: O1; if unknown, keep the input unresolved; do not infer or substitute management information.)"
+  - name: decision_context
+    materiality: required
+    question: "What decision context is relevant to defining the operational problem? (basis: MA; if unknown, keep the input unresolved; do not infer or substitute a decision context.)"
+steps:
+  - id: capture_management_inputs
+    action: Record the exact information obtained from management and the relevant decision context with source attribution; leave absent items explicitly unresolved.
+    condition: An operational problem definition task is initiated.
+  - id: analyze_and_frame_problem
+    action: Derive a bounded operational problem statement grounded strictly in the verified management information and decision context without proposing solutions or operational changes.
+    condition: Both management_information and decision_context are present and verified.
+  - id: verify_no_solutioning
+    action: Check the problem definition to ensure it states the problem only and omits remediation plans, solutions, or implementation steps.
+    condition: A draft operational problem definition has been written.
+return_trigger: Management information or decision context is missing, contradictory, or unverified, requiring a return to collect primary management inputs before defining the problem.
+checks:
+  - criterion: Every claim in the operational problem definition traces directly to verified management information and the stated decision context.
+    evidence: Annotated problem statement or source-mapping table linking each statement clause to its exact management source item and decision-context element.
+  - criterion: Missing management information or decision context is left explicitly unresolved without substitution or inference.
+    evidence: Unresolved-inputs section naming each missing input and confirming zero inferred facts were inserted in its place.
+  - criterion: The deliverable contains no proposed solutions, remediation plans, or operational change implementations.
+    evidence: Review note verifying the document terminates at the defined operational problem with zero solutioning or change-execution sections.
+bad_paths:
+  - case: Analyst infers or substitutes missing management_information or decision_context to complete the problem statement.
+    invariant: Keep missing inputs unresolved; never infer or substitute management information or decision context.
+  - case: Problem definition jumps ahead to solving the problem or implementing operational changes.
+    invariant: Limit the output to defining the operational problem; exclude problem-solving and operational change implementation.
+sources:
+  - ref: ONET-7379
+    origin: "O*NET Task 7379 (SOC 15-2031.00) via legacy MA gold card datasets/gold/7379/card.json"

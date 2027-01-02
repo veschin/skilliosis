@@ -1,0 +1,69 @@
+id: walking_skeleton_and_live_wire
+kind: procedure
+stage: 08-integration
+category: delivery
+status: verified
+title_ru: Сквозное подключение в рабочий entrypoint и проверка регрессий
+summary_en: Wire all accepted components into the real runtime entrypoint, execute
+  live end-to-end scenarios, and confirm zero regressions on existing guards.
+applies: Stage 8 when integrating completed modules, skills, rules, databases, or
+  services into the active workspace or product.
+excludes: Isolated prototype experiments not yet approved for integration.
+tags_ru:
+- интеграция
+- подключение
+- сквозной тест
+- регрессия
+- entrypoint
+- e2e
+- скелет
+tags_en:
+- integration
+- walking_skeleton
+- live_wire
+- e2e_smoke
+- regression_guard
+- entrypoint
+inputs:
+- name: target_entrypoints
+  materiality: required
+  question: Which live configs, routers, CLI commands, or global instructions must
+    load the integrated artifact?
+- name: regression_guards
+  materiality: required
+  question: Which existing tests or system invariants must remain 100% passing after
+    integration?
+steps:
+- id: wire_into_live_system
+  action: Connect the verified artifact into its live entrypoint (config, router,
+    index, or skill manifest) and remove or replace obsolete conflicting references
+    so there is one source of truth.
+  condition: Stage 7 independent review passed with accept verdict.
+- id: run_e2e_and_guard_suite
+  action: Execute an end-to-end smoke run through the real entrypoint plus the full
+    existing regression guard suite; trigger immediate rollback if any guard fails.
+  condition: Live wiring is complete.
+- id: audit_product_consequences
+  action: Inspect downstream consumers, adjacent workflows, and blast radius across
+    the live product so no isolated code change breaks existing user journeys.
+  condition: Code is wired into the live entrypoint and ready for E2E verification.
+return_trigger: Any GUARD regression shield check fails, a consumer contract breaks,
+  or the feature is unreachable from the live product entrypoint.
+checks:
+- criterion: Real entrypoint resolves and exercises the new capability end-to-end
+    while 100% of existing regression guards pass with exit 0.
+  evidence: Observed E2E command output and regression test suite exit status 0.
+bad_paths:
+- case: Artifact sits on disk unreferenced by global config or conflicts with a legacy
+    rule causing ambiguous agent routing.
+  invariant: Verify live discovery and resolve conflicting instructions so exactly
+    one authoritative route exists.
+- case: Code passes unit tests in isolation without verifying real product impact
+    or consumer contracts.
+  invariant: Treat unwired code as 0% complete; verify end-to-end product behavior
+    and downstream consumers before closing.
+sources:
+- ref: RDD-BP-02
+  origin: RDD Walking Skeleton & Ratchet Rule
+- ref: RDD-BP-11
+  origin: RDD GUARD Regression Shield

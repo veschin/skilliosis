@@ -1,0 +1,61 @@
+id: operations_research_model
+kind: procedure
+stage: 04-design
+category: architecture
+status: verified
+title_ru: Математическая и имитационная модель исследования операций
+summary_en: Formulate a mathematical or simulation model relating constants, variables, restrictions, alternatives, conflicting objectives, and numerical parameters.
+applies: When a decision problem requires a formal mathematical or simulation model relating parameters, constraints, alternatives, and objectives.
+excludes: Excludes implementing the model or producing operational recommendations.
+tags_ru:
+  - исследование_операций
+  - математическая_модель
+  - имитационное_моделирование
+  - ограничения
+  - целевые_функции
+tags_en:
+  - operations_research
+  - mathematical_model
+  - simulation_model
+  - model_constraints
+  - decision_context
+inputs:
+  - name: decision_context
+    materiality: required
+    question: What problem is the model intended to represent?
+  - name: modeling_inputs
+    materiality: required
+    question: What constants, variables, alternatives, objectives, and numerical parameters are to be represented?
+  - name: model_constraints
+    materiality: required
+    question: What restrictions govern the model?
+steps:
+  - id: bind_decision_context
+    action: Confirm and record the exact problem statement and scope that the mathematical or simulation model must represent.
+    condition: An operations research modeling request is received.
+  - id: register_model_elements
+    action: Enumerate all confirmed constants, decision variables, alternatives, conflicting objectives, and numerical parameters without inventing missing values.
+    condition: Decision context and modeling_inputs are explicitly confirmed.
+  - id: formalize_constraints
+    action: Express every confirmed restriction governing the model as an explicit equation, inequality, logical rule, or simulation boundary condition.
+    condition: Model elements and model_constraints are explicitly confirmed.
+  - id: assemble_model_formulation
+    action: Relate the registered constants, variables, alternatives, conflicting objectives, numerical parameters, and restrictions in a coherent mathematical or simulation specification.
+    condition: All confirmed elements and constraints are internally consistent and unit-checked.
+  - id: mark_gaps_and_scope
+    action: Audit symbol definitions, units, constraint references, and unresolved inputs, confirming no implementation or operational recommendations are included.
+    condition: Draft model formulation is assembled.
+return_trigger: Return to problem scoping if decision_context is ambiguous, any required numerical parameter or constraint is missing, or conflicting objectives lack explicit formulation intent.
+checks:
+  - criterion: Every constant, variable, alternative, conflicting objective, numerical parameter, and constraint in the model traces to confirmed inputs.
+    evidence: Symbol-and-constraint ledger mapping each formula term and numerical parameter to its source entry and unit without invented values.
+  - criterion: Model formulation relates all confirmed elements consistently while excluding model implementation and operational recommendations.
+    evidence: Scope and consistency review log verifying dimensional/unit alignment and confirming zero executable solver code or operational advice.
+bad_paths:
+  - case: Missing numerical parameters, variables, or restrictions are silently invented to make the model look complete.
+    invariant: Keep missing modeling_inputs and model_constraints unresolved; never fabricate values, elements, or restrictions.
+  - case: Modeling task drifts into coding a solver implementation or issuing operational recommendations.
+    invariant: Deliver strictly the mathematical or simulation model formulation bounded by decision_context.
+sources:
+  - ref: SRC-1
+    origin: "O*NET task 7377 (SOC 15-2031.00), MA gold card onet-7377"

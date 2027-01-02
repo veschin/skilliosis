@@ -1,0 +1,64 @@
+id: software_system_model_analysis
+kind: probe_oracle
+stage: 05-prototyping
+category: probe
+status: verified
+title_ru: Научный анализ и моделирование программной системы
+summary_en: Perform scientific analysis or mathematical modeling to predict and measure outcomes and consequences of a requested software-system design or modification, without implementing the system change.
+applies: When a candidate software-system design or modification requires scientific analysis or mathematical modeling to predict and measure its outcomes and consequences.
+excludes: Implementing or modifying the software system itself is excluded; the duty covers the analysis and modeling, not the resulting code change.
+tags_ru:
+  - моделирование
+  - системный_анализ
+  - прогноз
+  - границы_системы
+  - прототип
+tags_en:
+  - system_modeling
+  - scientific_analysis
+  - outcome_prediction
+  - system_boundary
+  - probe_oracle
+inputs:
+  - name: candidate_design
+    materiality: required
+    question: "What candidate software-system design or modification is the analysis intended to inform? If unresolved, block design-specific analysis; do not infer one."
+  - name: modeling_inputs
+    materiality: required
+    question: "What inputs are available for the scientific analysis or mathematical model? If unresolved, block dependent analysis; do not invent inputs."
+  - name: system_boundary
+    materiality: required
+    question: "What software system and boundary are in scope for the analysis? If unresolved, block work that depends on it; do not assume a boundary."
+steps:
+  - id: lock_analysis_inputs
+    action: Record the exact candidate_design, verified modeling_inputs with units, and explicit system_boundary before constructing any model equations or simulations.
+    condition: All three required inputs are confirmed from source artifacts with no fabricated values.
+  - id: formulate_predictive_model
+    action: Express the assumptions, variables, formulas, or simulation logic predicting outcomes and consequences of the candidate design inside the declared system_boundary.
+    condition: Required inputs and measurement units are locked and internally consistent.
+  - id: calibrate_model_oracle
+    action: Execute the model on a known analytical reference case and on a deliberately perturbed invalid input case to verify sensitivity and error detection before reporting predictions.
+    condition: Executable model or calculation script is assembled from confirmed modeling_inputs.
+  - id: report_predicted_consequences
+    action: Emit measured model outputs, predicted consequences, uncertainty bounds, and unmet input gaps without modifying the target software system.
+    condition: Model calibration passes on the reference case and rejects the planted-bad case.
+hypothesis: The formal model constructed from verified modeling_inputs within system_boundary accurately predicts measurable outcomes and failure consequences of candidate_design.
+calibration:
+  reference_pass: Model execution on a known baseline or analytical reference case reproduces the expected reference value within tolerance and exits with code 0.
+  planted_bad_fail: Model execution on an intentionally violated conservation constraint, out-of-range input, or impossible parameter combination MUST fail with a non-zero exit code.
+stop_threshold: Stop modeling once reference calibration passes, planted-bad rejection triggers non-zero failure, and predicted outcomes with sensitivity bounds are recorded; do not implement the design change.
+checks:
+  - criterion: Model inputs, units, and assumptions trace exclusively to confirmed modeling_inputs inside the declared system_boundary.
+    evidence: Input manifest table pairing each model parameter name, numeric value, unit, and source artifact reference.
+  - criterion: Model calibration demonstrates agreement with a known reference case and rejection of a planted-bad constraint violation.
+    evidence: Model runner output log showing exit code 0 for the reference run and non-zero exit code for the planted-bad input run.
+  - criterion: Deliverable reports predicted outcomes and consequences of candidate_design with zero modifications to production or target system source code.
+    evidence: Analysis report artifact plus git status or diff log showing no edits to the target software system files.
+bad_paths:
+  - case: Analyst invents missing modeling_inputs, assumes an unconfirmed system_boundary, or infers a candidate_design.
+    invariant: Keep unresolved candidate_design, modeling_inputs, or system_boundary blocked; never invent inputs or assume boundaries.
+  - case: Analysis drifts into implementing or patching the target software system instead of producing the model and predicted outcomes.
+    invariant: Exclude software-system implementation or code modification; deliver only the analysis and mathematical modeling.
+sources:
+  - ref: ONET-21667
+    origin: "O*NET Task 21667 (SOC 15-1252.00) via metacognitive-autonomy gold card onet-21667"

@@ -1,0 +1,55 @@
+id: application_data_model
+kind: procedure
+stage: 04-design
+category: architecture
+status: verified
+title_ru: Разработка модели данных приложений и структур БД
+summary_en: Produce data models for requested applications, metadata tables, views, or related database structures anchored to confirmed scope and source definitions.
+applies: Design tasks that request developed data models for applications, metadata tables, views, or related database structures.
+excludes: Implementing the modeled database structures (DDL execution, migrations, or production deployment) is not part of this deliverable.
+tags_ru:
+  - модель_данных
+  - проектирование_бд
+  - метаданные
+  - представления
+tags_en:
+  - data_model
+  - database_design
+  - metadata_tables
+  - views
+inputs:
+  - name: data_model_scope
+    materiality: required
+    question: Which applications, metadata tables, views, or related database structures are in scope for the data model? (If absent, hold scope unresolved and block dependent modeling work.)
+  - name: source_data_definitions
+    materiality: required
+    question: Which source data definitions apply to the structures in scope for the data model? (If absent, hold definitions unresolved and block dependent modeling work.)
+steps:
+  - id: bind_scope_and_definitions
+    action: Record every application, metadata table, view, and related database structure in scope alongside its governing source data definition; mark any missing definition as unresolved before modeling.
+    condition: A request for an application data model, metadata tables, views, or related database structures is received.
+  - id: draft_logical_entities_and_keys
+    action: Define entities, attributes, data types, nullability, primary and foreign keys, and relationships for every in-scope structure directly from the bound source data definitions.
+    condition: Both data_model_scope and source_data_definitions are resolved without ungrounded assumptions.
+  - id: model_metadata_and_views
+    action: Specify metadata table schemas, view projections, join predicates, and derivation rules required for the requested applications, keeping each structure traceable to its source fields.
+    condition: Core entities, keys, and relationships are defined and internally consistent.
+  - id: verify_traceability_and_boundary
+    action: Cross-check that every requested structure appears in the model, every attribute traces to a confirmed source definition, and no DDL or database implementation artifact is included.
+    condition: Draft model covering all in-scope structures and views is complete.
+return_trigger: Missing or conflicting data_model_scope or source_data_definitions, unresolved key/relationship ambiguity, or any attempt to substitute database implementation for the model deliverable.
+checks:
+  - criterion: Every application, metadata table, view, and related database structure in data_model_scope is explicitly represented in the delivered data model.
+    evidence: Scope-to-model traceability table mapping each requested structure name to a defined entity, metadata table, or view in the model artifact.
+  - criterion: Every modeled attribute, key, and view derivation traces back to a confirmed entry in source_data_definitions with zero invented fields.
+    evidence: Field lineage table or schema listing pairing each attribute and constraint with its source definition identifier or unresolved marker.
+  - criterion: The deliverable stops at the data model and excludes executing DDL, creating migrations, or deploying database structures.
+    evidence: Deliverable file inventory confirming only modeling artifacts are produced and no migration or live database change logs exist.
+bad_paths:
+  - case: Modeling proceeds while data_model_scope or source_data_definitions are missing, filling gaps with guessed table or column names.
+    invariant: Hold unresolved scope and source definitions explicitly and block dependent modeling work until confirmed evidence is bound.
+  - case: Model output drifts into writing executable DDL migrations or modifying a database directly instead of delivering the model.
+    invariant: Exclude database implementation from this deliverable and separate any schema execution into an independent implementation task.
+sources:
+  - ref: ONET-16108
+    origin: "Legacy MA gold card onet-16108 (O*NET task_id 16108, soc_code 15-1243.00): archetype application_data_model; note A1/A2 were unsupported in raw duty statement."

@@ -1,0 +1,64 @@
+id: analytical_data_cleaning
+kind: engineering_rule
+stage: 06-implementation
+category: service
+status: verified
+title_ru: Очистка и преобразование сырых аналитических данных
+summary_en: Clean and manipulate raw datasets with statistical software strictly according to confirmed transformation rules, excluding downstream analysis, interpretation, or reporting.
+applies: When cleaning and manipulating raw analytical data with statistical software according to explicitly confirmed rules for the request.
+excludes: Downstream analysis, interpretation or reporting of the data is excluded; the duty covers cleaning and manipulating the raw data only.
+tags_ru:
+  - очистка_данных
+  - сырые_данные
+  - правила_преобразования
+  - статистическое_по
+  - подготовка_данных
+tags_en:
+  - analytical_data_cleaning
+  - raw_data
+  - transformation_rules
+  - statistical_software
+  - data_manipulation
+inputs:
+  - name: source_dataset
+    materiality: required
+    question: Which source dataset is to be cleaned and manipulated?
+  - name: transformation_rules
+    materiality: required
+    question: Which cleaning and manipulation rules are confirmed for the requested dataset?
+steps:
+  - id: confirm_dataset_and_rules
+    action: Verify the exact source_dataset identifier and the confirmed transformation_rules before running any statistical software script.
+    condition: A raw data cleaning or manipulation request has been received.
+  - id: preserve_raw_source_and_apply_rules
+    action: Execute the confirmed cleaning and manipulation rules against a working copy of the raw dataset in statistical software while leaving the source immutable.
+    condition: Both source_dataset and transformation_rules are explicitly confirmed.
+  - id: reconcile_output_against_rules
+    action: Verify row counts, missing-value handling, type coercions, and rule-specific invariants on the cleaned output without performing downstream analysis or reporting.
+    condition: Statistical software transformation run has completed on the working copy.
+rules:
+  - id: require_confirmed_dataset_and_rules
+    condition: Either source_dataset or transformation_rules is absent or unconfirmed.
+    guidance: Hold all dataset cleaning and rule-dependent transformations until both the source dataset and cleaning rules are explicitly confirmed.
+  - id: preserve_immutable_raw_input
+    condition: Executing cleaning or manipulation operations with statistical software.
+    guidance: Always operate on a derived copy or output path so the original raw source dataset remains unaltered and auditable.
+  - id: trace_every_transformation_to_rule
+    condition: Applying any filter, imputation, deduplication, or column manipulation step.
+    guidance: Map each executed operation directly to a confirmed transformation rule; reject silent heuristic fixes or undocumented row drops.
+  - id: enforce_no_downstream_analysis
+    condition: Preparing outputs and closing the data-cleaning deliverable.
+    guidance: Deliver only the cleaned and manipulated dataset plus rule-execution reconciliation logs; exclude downstream analysis, interpretation, and reporting.
+checks:
+  - criterion: Source dataset remains unmodified and every applied transformation traces one-to-one to a confirmed rule.
+    evidence: Checksum comparison confirming unchanged source_dataset plus transformation log mapping each script step to a confirmed rule ID.
+  - criterion: Cleaned output reconciles expected row counts and schema rules without including downstream analysis, interpretation, or reporting artifacts.
+    evidence: Reconciliation summary reporting input/output row counts, null counts, and output file list free of analytical reports or interpretations.
+bad_paths:
+  - case: Engineer applies guessed imputation or outlier-removal rules before transformation_rules are confirmed for the dataset.
+    invariant: Hold rule-dependent transformations until explicit cleaning and manipulation rules are provided and confirmed.
+  - case: Cleaning deliverable drifts into writing statistical interpretations, correlations, or executive reports on the cleaned data.
+    invariant: Limit scope strictly to cleaning and manipulating raw data per confirmed rules; exclude downstream analysis, interpretation, and reporting.
+sources:
+  - ref: SRC-1
+    origin: "O*NET Task 21826 (SOC 15-2051.00), MA gold card onet-21826"

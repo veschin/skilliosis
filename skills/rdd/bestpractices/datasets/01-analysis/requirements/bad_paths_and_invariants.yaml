@@ -1,0 +1,62 @@
+id: bad_paths_and_invariants
+kind: procedure
+stage: 01-analysis
+category: requirements
+status: verified
+title_ru: Перечисление сценариев сбоев и инвариантов до happy path
+summary_en: Enumerate failure, interruption, partial-write, and abuse scenarios with
+  explicit invariants before happy-path acceptance criteria.
+applies: Any task defining requirements, acceptance scenarios, or system contracts
+  where silent failure or partial state is harmful.
+excludes: Pure read-only documentation edits with no executable behavior or state
+  transition.
+tags_ru:
+- сбои
+- плохие пути
+- инварианты
+- требования
+- сценарии
+- аналитика
+tags_en:
+- bad_paths
+- invariants
+- failure_modes
+- requirements
+- gherkin
+- edge_cases
+inputs:
+- name: state_transitions
+  materiality: required
+  question: Which data, external services, or user-visible states can be mutated or
+    disrupted?
+- name: failure_classes
+  materiality: conditional
+  question: Which real-world failures (bad input, timeout, authz violation, partial
+    failure, stale state) occur in production?
+steps:
+- id: list_bad_paths_first
+  action: For every core requirement, write concrete failure scenarios naming both
+    the expected error outcome and the preserved invariant (zero partial writes, rollback,
+    fail-closed refusal).
+  condition: Target outcome and scope boundaries are established.
+- id: separate_unknowns
+  action: Record unresolved requirement questions in a dedicated open-questions list
+    and mark dependent scenarios as proposal until answered.
+  condition: Ambiguous failure policy or missing contract input is discovered.
+return_trigger: A new failure mode or invariant violation surfaces during design or
+  testing that is absent from TZ/scenarios.
+checks:
+- criterion: Every functional requirement has at least one bad-path scenario naming
+    both the failure behavior and the invariant that must remain true.
+  evidence: Scenario list or Gherkin feature files with @bad tags placed ahead of
+    @happy scenarios.
+bad_paths:
+- case: Specification lists only happy-path flows and ignores invalid input, retries,
+    or permission errors.
+  invariant: Reject requirement sign-off until bad paths and invariants are explicitly
+    specified.
+sources:
+- ref: RDD-BP-04
+  origin: RDD TZ, TODO, Tasks & Scenarios Contract
+- ref: OWNER-LOOP-03
+  origin: Global Owner Rules - Enumerate Failure Paths First

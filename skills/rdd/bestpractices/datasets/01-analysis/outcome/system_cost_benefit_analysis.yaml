@@ -1,0 +1,60 @@
+id: system_cost_benefit_analysis
+kind: research_method
+stage: 01-analysis
+category: outcome
+status: verified
+title_ru: Анализ затрат, выгод и окупаемости внедрения системы
+summary_en: Produce a cost-benefit and return-on-investment analysis for a confirmed system implementation decision using explicit available inputs without implementing the system.
+applies: Analysis tasks that evaluate costs, benefits, and return on investment to inform a system implementation decision.
+excludes: Excludes performing the system implementation itself and neighboring deliverables not independently commissioned.
+tags_ru:
+  - анализ_затрат
+  - окупаемость
+  - рентабельность_инвестиций
+  - экономическая_оценка
+tags_en:
+  - cost_benefit_analysis
+  - return_on_investment
+  - system_decision
+  - economic_evaluation
+inputs:
+  - name: decision_context
+    materiality: required
+    question: What system implementation decision is this analysis intended to inform? (If absent, keep unresolved and block decision-specific analysis until confirmed.)
+  - name: cost_benefit_inputs
+    materiality: required
+    question: What cost, benefit, and return-on-investment inputs are available for the analysis? (If absent, keep unavailable inputs unresolved and block conclusions that depend on them.)
+steps:
+  - id: bind_decision_and_inputs
+    action: Record the exact system implementation decision_context, alternatives under comparison, and every confirmed cost, benefit, and ROI input with its source and time horizon.
+    condition: A request for cost-benefit and return-on-investment analysis is received.
+  - id: separate_known_from_missing
+    action: Separate verified inputs from unavailable cost_benefit_inputs and list which conclusions are blocked by each missing input before running any calculation.
+    condition: decision_context and the inventory of available inputs are established.
+  - id: compute_comparable_metrics
+    action: Compute comparable cost, benefit, and ROI metrics using uniform currency, units, and time horizon across every option supported by confirmed inputs.
+    condition: Required inputs for the compared decision options are verified and comparable.
+  - id: report_sensitivity_and_limits
+    action: Document key assumptions, sensitivity to missing or uncertain inputs, and the exact decision boundary supported by the evidence without executing system implementation.
+    condition: Calculations on verified inputs are complete and reproducible.
+method_selection: Choose quantitative ROI and cost-benefit modeling when confirmed numeric cost and benefit inputs share a common unit and horizon; otherwise use a structured gap-and-sensitivity table marking blocked calculations until inputs are supplied.
+evidence_rules:
+  - Every cost, benefit, and ROI figure must cite its confirmed source in cost_benefit_inputs along with currency, unit, and time horizon.
+  - Unavailable inputs must remain explicitly marked unresolved and block any conclusion that depends on them rather than being filled with guessed numbers.
+disqualifiers:
+  - Fabricated or assumed cost/benefit estimates presented as confirmed facts without source anchor.
+  - Comparing alternatives on mismatched currencies, time horizons, or cost boundaries (for example, omitting recurring operating costs from one option).
+  - Bundling system implementation work or uncommissioned neighboring deliverables into the analysis output.
+checks:
+  - criterion: Every numeric cost, benefit, and ROI value traces to a documented source in cost_benefit_inputs with explicit unit, currency, and time horizon.
+    evidence: Input-to-output calculation table listing source reference, unit, currency, horizon, and formula for every reported metric.
+  - criterion: Unavailable inputs remain explicitly marked unresolved and any dependent conclusion is flagged as blocked.
+    evidence: Data-gaps section pairing each missing cost_benefit_inputs item with the specific metric or recommendation it blocks.
+bad_paths:
+  - case: Analysis fills missing cost or benefit inputs with undocumented guesses to produce a single confident ROI number.
+    invariant: Keep unavailable inputs unresolved and block conclusions that depend on them until sourced inputs are provided.
+  - case: Scope expands from evaluating the implementation decision into designing or building the system itself.
+    invariant: Exclude performing system implementation and neighboring uncommissioned deliverables from this analysis.
+sources:
+  - ref: ONET-3483
+    origin: "Legacy MA gold card onet-3483 (O*NET task_id 3483, soc_code 15-1211.00): archetype system_cost_benefit_analysis; note A1/A2 were unsupported in raw duty statement."

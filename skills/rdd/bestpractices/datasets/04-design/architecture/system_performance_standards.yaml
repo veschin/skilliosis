@@ -1,0 +1,58 @@
+id: system_performance_standards
+kind: engineering_rule
+stage: 04-design
+category: architecture
+status: verified
+title_ru: Определение стандартов производительности системы
+summary_en: Determine system performance standards for a requested system scoped strictly to its verified system boundary and performance requirements.
+applies: When determining system performance standards for a requested system whose boundary and performance requirements are defined or need explicit gating before standards are finalized.
+excludes: Implementing the system or testing its performance is excluded; the duty covers determining the standards only.
+tags_ru:
+  - стандарты_производительности
+  - границы_системы
+  - требования_к_производительности
+  - проектирование
+tags_en:
+  - performance_standards
+  - system_boundary
+  - performance_requirements
+  - architecture_design
+inputs:
+  - name: system_boundary
+    materiality: required
+    question: "What system boundary do the determined standards cover? (basis: MA; if unknown, keep the boundary unresolved and do not bind or finalize standards that depend on it.)"
+  - name: performance_requirements
+    materiality: required
+    question: "What performance requirements are the standards to address? (basis: MA; if unknown, keep the requirements unresolved and do not invent standards for them.)"
+steps:
+  - id: confirm_boundary_and_requirements
+    action: Record the verified system boundary and performance requirements from source artifacts; hold unresolved items open without inventing values.
+    condition: A request asks to determine system performance standards for a system.
+  - id: derive_standards_within_boundary
+    action: Formulate each system performance standard strictly for a bound performance requirement inside the confirmed system boundary.
+    condition: Both system_boundary and performance_requirements are resolved and documented.
+rules:
+  - id: unresolved_boundary_gate
+    condition: When system_boundary is unknown, ambiguous, or missing from source inputs.
+    guidance: Keep the boundary unresolved and do not bind or finalize standards that depend on it.
+  - id: no_invented_standards
+    condition: When performance_requirements are absent or incomplete for any component or workflow.
+    guidance: Keep the requirements unresolved and do not invent numeric thresholds or standards for them.
+  - id: standards_only_scope
+    condition: When authoring or reviewing the performance standards deliverable.
+    guidance: Cover determining the standards only; exclude system implementation and performance testing execution.
+checks:
+  - criterion: Every determined performance standard maps explicitly to a confirmed performance requirement inside the documented system boundary.
+    evidence: Standards matrix listing each standard alongside its owning system boundary component and source performance requirement ID.
+  - criterion: No performance standard is fabricated for an unresolved boundary or missing requirement.
+    evidence: Unresolved-inputs log showing zero finalized standards attached to open boundary or requirement entries.
+  - criterion: The deliverable excludes system implementation and performance test execution.
+    evidence: Document table of contents and diff inspection confirming no implementation code or test-run reports are included.
+bad_paths:
+  - case: Inventing generic latency, throughput, or resource standards when performance_requirements are missing.
+    invariant: Keep missing performance requirements unresolved and never invent standards for them.
+  - case: Finalizing system performance standards while system_boundary is still undefined, or executing performance tests as part of this duty.
+    invariant: Do not bind standards to an unresolved boundary, and keep implementation and performance testing out of scope.
+sources:
+  - ref: ONET-21668
+    origin: "O*NET Task 21668 (SOC 15-1252.00) via legacy MA gold card datasets/gold/21668/card.json"

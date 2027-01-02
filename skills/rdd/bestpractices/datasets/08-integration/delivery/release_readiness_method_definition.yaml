@@ -1,0 +1,55 @@
+id: release_readiness_method_definition
+kind: procedure
+stage: 08-integration
+category: delivery
+status: verified
+title_ru: Определение стандартов и процедур готовности к релизу
+summary_en: Define standards, methods, or procedures for determining product quality or release readiness at the confirmed product scope without executing a release decision.
+applies: Tasks that require developing or specifying standards, methods, or procedures for evaluating product quality or release readiness.
+excludes: Do not apply the standards, methods, or procedures to perform a product quality assessment or make a release decision; that application is a separate output.
+tags_ru:
+  - готовность_к_релизу
+  - стандарты_качества
+  - процедуры_релиза
+  - критерии_приёмки
+tags_en:
+  - release_readiness
+  - quality_standards
+  - release_procedures
+  - acceptance_method
+inputs:
+  - name: product_scope
+    materiality: required
+    question: What product or product scope will the standards, methods, or procedures address? (If absent, keep unresolved; do not assume a product and hold only product-bound work.)
+  - name: readiness_requirements
+    materiality: required
+    question: What product-quality or release-readiness requirements must the standards, methods, or procedures address? (If absent, keep unresolved; do not invent criteria.)
+steps:
+  - id: bind_product_and_requirements
+    action: Record the target product_scope and every confirmed quality or release-readiness requirement; mark missing items as unresolved so no invented criteria enter the standard.
+    condition: A request to define quality or release-readiness standards, methods, or procedures is received.
+  - id: define_evaluation_method
+    action: For each confirmed requirement, specify the concrete evaluation method, required inputs, measurement steps, and evidence artifacts needed to assess readiness.
+    condition: Relevant product_scope and readiness_requirements are bound to identified project evidence.
+  - id: specify_pass_fail_thresholds
+    action: Document explicit decision criteria, blocking conditions, roles, and escalation paths that distinguish release-ready from blocked outcomes without evaluating any specific release.
+    condition: Evaluation methods and required evidence artifacts are specified for all bound requirements.
+  - id: separate_definition_from_execution
+    action: Review the draft to confirm it defines reusable standards, methods, or procedures only and contains no completed product quality verdict or go/no-go release decision.
+    condition: Draft standards, methods, or procedures cover all bound requirements.
+return_trigger: Unresolved product_scope or readiness_requirements that block binding, ungrounded pass/fail criteria invented without requirements basis, or mixing a live release decision into the method definition.
+checks:
+  - criterion: Every bound requirement in readiness_requirements maps to a concrete evaluation method, required evidence artifact, and decision criterion.
+    evidence: Requirement-to-procedure matrix linking each readiness requirement ID to its method section, evidence type, and pass/fail rule.
+  - criterion: Unknown or unconfirmed product_scope and readiness_requirements items remain explicitly marked unresolved rather than filled with guessed criteria.
+    evidence: Open-items section listing each missing requirement or scope binding alongside the blocked portion of the deliverable.
+  - criterion: The deliverable defines standards, methods, or procedures only and does not record a product quality assessment or release go/no-go decision.
+    evidence: Document review confirming absence of release verdict tables, executed test pass counts, or deployment approval signatures.
+bad_paths:
+  - case: Readiness criteria are invented from generic habits when readiness_requirements or product_scope are absent from project evidence.
+    invariant: Keep unresolved product scope and requirements explicitly blocked and bind only confirmed project requirements.
+  - case: The deliverable executes a quality check and declares a release ready or blocked instead of defining the reusable method.
+    invariant: Separate method definition from release-decision execution as independent deliverables.
+sources:
+  - ref: ONET-14649
+    origin: "Legacy MA gold card onet-14649 (O*NET task_id 14649, soc_code 15-1253.00): archetype release_readiness_method_definition; note A1/A2 were unsupported in raw duty statement."

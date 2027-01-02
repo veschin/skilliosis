@@ -1,0 +1,67 @@
+id: eligibility_screen
+kind: research_method
+stage: 03-research-review
+category: screening
+status: verified
+title_ru: Отсев кандидатов по обязательным критериям
+summary_en: Produce an eligibility disposition against mandatory inclusion or explicit
+  exclusion criteria.
+applies: The requested result includes deciding or reporting which known or newly
+  found candidates pass, fail or remain unverified against hard criteria.
+excludes: Do not add this as a second requested deliverable merely because a discovery
+  or comparison request contains a filter; do not use it for a preference or performance
+  ranking.
+tags_ru:
+- отсев
+- критерии
+- фильтр
+- допуск
+- исключения
+- ревью ресерча
+tags_en:
+- eligibility_screen
+- screening
+- mandatory_criteria
+- inclusion
+- exclusion
+- pass_fail
+inputs:
+- name: inclusion
+  materiality: conditional
+  question: What must a candidate satisfy to remain eligible?
+- name: exclusion
+  materiality: conditional
+  question: What makes a candidate ineligible regardless of other merits?
+steps:
+- id: eligibility_dispositions
+  action: Apply NASA's mandatory-criteria rule (D3); map every candidate to each criterion
+    with an evidence pointer or an unresolved reason.
+  condition: An eligibility result is requested and at least one inclusion or exclusion
+    criterion is established.
+method_selection: Apply NASA mandatory-criteria screening (D3) only when explicit
+  inclusion or exclusion dispositions are requested.
+evidence_rules:
+- A pass requires verifiable evidence for every mandatory criterion; a fail names
+  the exact violated criterion.
+- An unknown names the exact missing proof and is never treated as a pass.
+disqualifiers:
+- Treating missing evidence as pass or silently turning a soft preference into a hard
+  exclusion filter.
+- Showing any failed option as eligible.
+checks:
+- criterion: 'Inspect the disposition table: a pass has evidence for all hard criteria,
+    a fail names the violation, and an unknown names the missing proof. No failed
+    option is shown as eligible.'
+  evidence: Disposition table (pass/fail/unknown) citing evidence pointers for every
+    pass, violated rules for every fail, and missing proof for every unknown.
+bad_paths:
+- case: Candidate lacks proof for a mandatory criterion.
+  invariant: Mark disposition as unknown with the missing proof named; never treat
+    missing evidence as pass.
+- case: Soft preference silently promoted into hard exclusion filter.
+  invariant: Apply only explicit mandatory inclusion or exclusion rules; keep preferences
+    separate from eligibility.
+sources:
+- ref: D3
+  origin: NASA Systems Engineering Handbook, §6.8.1.2.1, Define the Criteria (screening
+    rule)

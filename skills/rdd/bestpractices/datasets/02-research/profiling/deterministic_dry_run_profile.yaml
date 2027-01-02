@@ -1,0 +1,71 @@
+id: deterministic_dry_run_profile
+kind: research_method
+stage: 02-research
+category: profiling
+status: verified
+title_ru: Детерминированный dry-run профайлинг данных и объёмов
+summary_en: Run a zero-cost deterministic dry-run profile over real inputs before
+  bulk processing, migration, or AI enrichment.
+applies: Any migration, corpus digitization, bulk indexing, ETL pipeline, or AI agent
+  batch job over existing files or records.
+excludes: Greenfield prototypes with zero existing data corpus or single-record interactive
+  edits.
+tags_ru:
+- профайлинг
+- dry-run
+- объемы
+- шум
+- датасеты
+- ресерч
+- инвентаризация
+tags_en:
+- dry_run
+- profiling
+- inventory
+- corpus
+- volume
+- noise_classification
+- research
+inputs:
+- name: source_corpus
+  materiality: required
+  question: Where do the real source files, tables, or records live, and what is the
+    read-only access path?
+- name: classification_rules
+  materiality: conditional
+  question: Which categories, formats, or freshness bounds separate useful records
+    from noise?
+steps:
+- id: run_readonly_scout
+  action: Execute a deterministic read-only script over the real source corpus to
+    measure total counts, byte sizes, schema completeness, missing fields, noise ratio,
+    and unsupported formats.
+  condition: Real input corpus exists and can be inspected without mutating state.
+- id: lock_filter_rules
+  action: Publish an explicit keep/drop/already-covered breakdown table and lock exclusion
+    rules before spending tokens or running mutations.
+  condition: Dry-run profile output is collected.
+method_selection: Run a zero-cost deterministic read-only scout script over the real
+  corpus before any costly AI enrichment or bulk mutation.
+evidence_rules:
+- Record exact command invocation and machine-counted totals summing to 100% of inspected
+  inputs.
+- Separate complete records, empty/unsupported stubs, and out-of-scope noise explicitly.
+disqualifiers:
+- Estimating corpus size or quality from manual spot-checks or memory.
+- Launching bulk LLM or write pipelines before locking keep/drop filter rules.
+checks:
+- criterion: Volume, completeness, and noise breakdown are produced by a repeatable
+    read-only command with exact counts summing to 100% of inspected inputs.
+  evidence: Command invocation and JSON or tabular stdout showing total, kept, dropped,
+    and invalid counts.
+bad_paths:
+- case: Bulk AI or migration pipeline launched directly on raw source folders without
+    checking content quality.
+  invariant: Block bulk execution until a zero-cost dry-run profile exposes empty,
+    noisy, or malformed records.
+sources:
+- ref: RDD-BP-05-13
+  origin: RDD Mandatory Deterministic Dry-Run Profiling Before Bulk Costly Processing
+- ref: RDD-BP-11
+  origin: RDD Read-Only Project Scout & Dependency Map

@@ -1,0 +1,71 @@
+id: evidence_and_license_audit
+kind: research_method
+stage: 03-research-review
+category: screening
+status: verified
+title_ru: Аудит доказательств, лицензий и масштаба после ресерча
+summary_en: Audit research findings for primary-source evidence, scale honesty, license
+  compatibility, and blind spots before entering design.
+applies: Stage 3 gate after research completes and before any architecture or technology
+  choice is locked.
+excludes: Pure option discovery before candidates and evidence have been gathered.
+tags_ru:
+- ревью ресерча
+- источники
+- лицензии
+- масштаб
+- слепые зоны
+- аудит
+- проверка фактов
+tags_en:
+- research_review
+- evidence_audit
+- license_check
+- scale_honesty
+- blind_spots
+- primary_sources
+inputs:
+- name: research_artifact
+  materiality: required
+  question: Which candidate list, benchmark table, or dry-run profile is being reviewed?
+- name: target_scale_and_policy
+  materiality: required
+  question: What target volume, latency, concurrency, and licensing constraints govern
+    the project?
+steps:
+- id: verify_primary_sources
+  action: Check every quantitative claim, benchmark, and capability against primary
+    documentation or reproducible local measurement; strip unverified or SEO-derived
+    claims.
+  condition: Research findings are submitted for Stage 3 review.
+- id: audit_scale_license_gaps
+  action: Verify each surviving technology passes license compliance, justifies its
+    operational weight against real target scale versus simpler in-stack primitives,
+    and list remaining blind spots requiring PoC probes.
+  condition: Primary evidence check is complete.
+method_selection: Verify every research claim against primary vendor documentation
+  or reproducible local execution, then check license and scale justification.
+evidence_rules:
+- Every surviving technology must have a verified primary source, explicit license
+  status, and measured scale threshold over simpler defaults.
+- Unverified gaps must be listed explicitly as blind spots requiring PoC probes.
+disqualifiers:
+- Accepting SEO blog claims or unvetted licenses into Stage 4 design.
+- Adopting heavy specialized components without a measured threshold justifying them
+  over in-stack primitives.
+checks:
+- criterion: Every surviving candidate has verified primary evidence, an explicit
+    license status, a measured scale threshold justifying it over simpler defaults,
+    and an explicit blind-spot list.
+  evidence: Stage 3 review disposition table marking each claim as verified, rejected,
+    or open_for_poc.
+bad_paths:
+- case: Research recommends a heavy third-party tool based on blog claims without
+    checking license or actual data volume.
+  invariant: Reject back to Stage 2 (Research) until primary-source proof, license
+    status, and scale threshold are recorded.
+sources:
+- ref: RDD-BP-05-10
+  origin: RDD Scale-Honest & License-Checked Technology Selection
+- ref: EBR-01
+  origin: Evidence-Based Research Protocol

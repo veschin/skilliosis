@@ -1,0 +1,57 @@
+id: backup_and_recovery_operations
+kind: procedure
+stage: 08-integration
+category: delivery
+status: verified
+title_ru: Операции резервного копирования и аварийного восстановления
+summary_en: Execute confirmed data backup and disaster recovery operations without designing backup strategy or restoring data outside the declared disaster recovery scope.
+applies: When confirmed data backups or disaster recovery operations must be executed on explicitly identified data and operational scope.
+excludes: Does not include designing a backup strategy or restoring data beyond the disaster recovery operations.
+tags_ru:
+  - резервное_копирование
+  - аварийное_восстановление
+  - эксплуатация
+  - бэкап
+  - данные
+tags_en:
+  - backup_operations
+  - disaster_recovery
+  - data_protection
+  - operations
+  - integration
+inputs:
+  - name: backup_data
+    materiality: required
+    question: "Which data is to be backed up? If unresolved, keep backup data unresolved; no backup runs until the data scope is identified and confirmed."
+  - name: recovery_operations
+    materiality: required
+    question: "Which disaster recovery operations are to be performed? If unresolved, keep recovery operations unresolved; no recovery work runs until the operations are identified and confirmed."
+steps:
+  - id: confirm_backup_and_recovery_scope
+    action: Record the exact backup_data inventory and confirmed recovery_operations list before invoking any backup or disaster recovery command.
+    condition: Both backup_data scope and recovery_operations scope are identified and confirmed by the owner or runbook.
+  - id: execute_backup_operation
+    action: Perform the data backup exclusively for the confirmed backup_data scope and capture command output, artifact identifiers, sizes, and completion status.
+    condition: backup_data scope is confirmed and destination storage is accessible.
+  - id: execute_disaster_recovery_operation
+    action: Perform only the confirmed recovery_operations sequence and capture timestamps, step outputs, and exit codes for each action executed.
+    condition: recovery_operations list is confirmed and prerequisites for disaster recovery are verified.
+  - id: verify_operational_completion
+    action: Record completion evidence for each backup artifact and each executed disaster recovery operation without performing unrequested strategy design or extra restores.
+    condition: All scoped backup and disaster recovery operations have completed or exited with a reported error.
+return_trigger: Stop and return for confirmation if backup_data or recovery_operations is unresolved, or if a backup or disaster recovery command exits non-zero or reports incomplete state.
+checks:
+  - criterion: Executed backup covers the exact confirmed backup_data scope with recorded artifact identifier, size, and exit status.
+    evidence: Backup execution log containing target data identifiers, produced archive location, byte size, timestamp, and exit code 0.
+  - criterion: Executed disaster recovery actions match the confirmed recovery_operations list without unapproved restore targets.
+    evidence: Recovery execution transcript listing each performed action, target system, completion timestamp, and exit code.
+  - criterion: Deliverable excludes backup strategy design documents and data restores outside the declared disaster recovery operations.
+    evidence: Task output inventory confirming only backup and scoped disaster recovery operation logs and artifacts were produced.
+bad_paths:
+  - case: Operator starts a backup or disaster recovery run while backup_data or recovery_operations is still ambiguous or inferred.
+    invariant: Keep unresolved data or recovery scopes blocked; run no backup or recovery work until both are identified and confirmed.
+  - case: Operator redesigns the overall backup strategy or restores extra datasets outside the confirmed disaster recovery operations.
+    invariant: Never design a backup strategy or restore data beyond the declared disaster recovery operations.
+sources:
+  - ref: ONET-1317
+    origin: "O*NET Task 1317 (SOC 15-1244.00) via metacognitive-autonomy gold card onet-1317"

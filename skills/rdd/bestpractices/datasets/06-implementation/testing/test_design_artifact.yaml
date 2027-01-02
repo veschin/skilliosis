@@ -1,0 +1,96 @@
+id: test_design_artifact
+kind: engineering_rule
+stage: 06-implementation
+category: testing
+status: verified
+title_ru: Проектирование тестовых артефактов
+summary_en: Design test plans, scenarios, scripts, or procedures for an identified
+  software or system target without executing the tests.
+applies: The request asks to design test plans, scenarios, scripts, or procedures
+  for an identified software or system target.
+excludes: Executing the designed tests is not part of this deliverable.
+tags_ru:
+- тестирование
+- тест-план
+- тестовые сценарии
+- тест-скрипты
+- тестовые процедуры
+- проектирование тестов
+tags_en:
+- test_design
+- test_plan
+- test_scenario
+- test_script
+- test_procedure
+- qa_design
+inputs:
+- name: artifact_kind
+  materiality: required
+  question: 'Which of the requested artifact kinds - test plan, scenario, script,
+    or procedure - is to be designed? Allowed options: plan, scenario, script, procedure,
+    or unknown. If not specified, hold only artifact-kind-dependent design work and
+    confirm the kind with the requester.'
+- name: target_under_test
+  materiality: required
+  question: What software or system is the test design for? If missing, hold only
+    the design of artifacts for that target until the target is identified; do not
+    infer a target.
+steps:
+- id: confirm_artifact_kind_and_target
+  action: Record the requested artifact_kind (plan, scenario, script, or procedure)
+    and identify the exact target_under_test by name, version, or module boundary.
+    Block only work that depends on any unresolved field without inferring values.
+  condition: A test design request is received and either artifact_kind or target_under_test
+    is unconfirmed.
+- id: draft_test_artifact_structure
+  action: Author the selected artifact type for target_under_test with explicit scope,
+    preconditions, test inputs or steps, and expected observable outcomes. Keep test
+    execution out of the deliverable.
+  condition: Both artifact_kind and target_under_test are confirmed.
+- id: link_cases_to_target_behaviors
+  action: Map each planned item, scenario, script step, or procedure check to a specific
+    behavior, requirement, or interface of target_under_test and note any missing
+    specification as an evidence gap.
+  condition: The draft artifact covers the requested target boundary.
+- id: review_negative_and_boundary_coverage
+  action: Add or flag negative, invalid-input, and boundary cases relevant to target_under_test
+    so that the design does not cover only nominal paths.
+  condition: Nominal cases are drafted and target failure surfaces are identified.
+rules:
+- id: test_design_boundary
+  condition: Delivering a test plan, scenario, script, or procedure design.
+  guidance: Keep runtime test execution strictly separate from test design and never
+    fabricate execution logs inside a design artifact.
+- id: test_design_traceability
+  condition: Authoring any test item in the artifact.
+  guidance: Link every test case to an explicit behavior, requirement, or interface
+    of target_under_test with precondition, input, and observable outcome.
+checks:
+- criterion: The deliverable contains the exact requested artifact_kind for the confirmed
+    target_under_test and includes no test execution logs or pass/fail run results
+    presented as executed testing.
+  evidence: Header or metadata names artifact_kind and target_under_test; body contains
+    design specifications only with no fabricated execution outcomes.
+- criterion: Every test item, scenario, script, or procedure defines an explicit precondition,
+    input or action, and observable expected result traceable to target_under_test
+    or records an explicit evidence gap.
+  evidence: Artifact table or section listing precondition, step/input, expected outcome,
+    and target reference or gap note for each item.
+bad_paths:
+- case: Artifact kind is omitted and the author drafts the wrong artifact format or
+    mixes plan, script, and execution report into one document.
+  invariant: Hold artifact-kind-dependent design work until artifact_kind is confirmed
+    with the requester.
+- case: Target software or system is not identified and test cases are inferred from
+    generic assumptions.
+  invariant: Never infer target_under_test; block target-dependent design work until
+    the target is explicitly identified.
+- case: Test design drifts into executing tests or claiming runtime pass/fail results
+    without a separate execution task.
+  invariant: Keep test execution strictly outside this deliverable boundary.
+sources:
+- ref: O1
+  origin: O*NET Task 14638 (SOC 15-1253.00), legacy MA gold card onet-14638
+- ref: S1
+  origin: ISO/IEC/IEEE 29119 Software Testing (general test design and documentation
+    concepts; no specific section cited)

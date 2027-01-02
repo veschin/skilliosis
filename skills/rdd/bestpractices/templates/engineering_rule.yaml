@@ -1,0 +1,40 @@
+# Template: kind=engineering_rule
+# Use for: Stage 6 domain implementation standards, spec-traced tests, API compatibility, schedulers, messaging, data rules.
+id: example_engineering_rule_id
+kind: engineering_rule
+stage: 06-implementation
+category: service
+status: draft
+title_ru: Краткое русское название инженерного стандарта
+summary_en: One-sentence English summary of the domain engineering practice and standard rules.
+applies: Exact implementation scope where this engineering rule applies.
+excludes: Exact boundaries where this engineering rule MUST NOT be applied.
+tags_ru:
+  - разработка
+  - стандарт
+  - контракт
+tags_en:
+  - engineering_rule
+  - implementation
+  - contract
+inputs:
+  - name: target_contract
+    materiality: required
+    question: Which specification, interface contract, or source of truth governs this implementation?
+steps:
+  - id: implement_against_contract
+    action: Exercise the contract through the real boundary with bad paths first and implement the minimal compliant behavior.
+    condition: Target contract and expected observable behavior are confirmed.
+rules:
+  - id: rule_one
+    condition: Exact trigger condition when this standard rule applies (>=10 chars).
+    guidance: Concrete non-negotiable engineering rule or constraint (>=15 chars).
+checks:
+  - criterion: Implementation satisfies every applicable standard rule and verified behavior through the real boundary.
+    evidence: Test execution log, contract diff, or live boundary output proving compliance.
+bad_paths:
+  - case: Implementation violates contract boundary or adds unmotivated tests/abstractions without spec basis.
+    invariant: Every behavior and test must trace to a confirmed requirement, contract, or standard rule.
+sources:
+  - ref: SRC-1
+    origin: Exact primary source, skill, or standard name (no invented section numbers).

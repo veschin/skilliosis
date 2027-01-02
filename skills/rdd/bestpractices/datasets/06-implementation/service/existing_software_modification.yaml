@@ -1,0 +1,62 @@
+id: existing_software_modification
+kind: engineering_rule
+stage: 06-implementation
+category: service
+status: verified
+title_ru: Модификация существующего ПО без потери запрошенных целей
+summary_en: Modify an identified existing software revision to deliver every requested defect correction, hardware adaptation, interface upgrade, or performance improvement without creating new software.
+applies: Implementation tasks that modify an existing software revision for defect correction, hardware adaptation, interface upgrade, or performance improvement.
+excludes: Creating new software is excluded; the duty covers modifying existing software only.
+tags_ru:
+  - модификация_по
+  - исправление_ошибок
+  - адаптация_оборудования
+  - оптимизация_производительности
+tags_en:
+  - software_modification
+  - defect_correction
+  - hardware_adaptation
+  - performance_improvement
+inputs:
+  - name: software_revision
+    materiality: required
+    question: What existing software revision is in scope? (If absent, request evidence identifying the revision; do not infer it.)
+  - name: requested_change
+    materiality: required
+    question: What change is requested? (If absent, clarify the requested change; do not infer or omit an outcome.)
+  - name: software_change_outcome
+    materiality: required
+    question: "Which requested outcome or outcomes does the modification serve: defect_correction, hardware_adaptation, interface_upgrade, or performance_improvement? (If unknown, clarify only unresolved scope.)"
+steps:
+  - id: anchor_revision_and_outcomes
+    action: Pin the exact existing software_revision and enumerate every independently requested change and outcome category before editing any file.
+    condition: A modification request against existing software is received.
+  - id: apply_minimal_scoped_change
+    action: Implement the minimal modification within the anchored existing software revision so each requested outcome is preserved without replacing the system with new software.
+    condition: software_revision, requested_change, and software_change_outcome are confirmed.
+  - id: verify_outcomes_against_baseline
+    action: Exercise the modified revision through the real boundary for each requested outcome and confirm no unrelated existing behavior regressed.
+    condition: Scoped code modification on the target revision is complete.
+rules:
+  - id: preserve_all_requested_outcomes
+    condition: A modification request combines two or more outcomes (defect_correction, hardware_adaptation, interface_upgrade, or performance_improvement).
+    guidance: Preserve and track each independently requested outcome separately; never silently drop or merge an outcome out of scope.
+  - id: modify_existing_revision_only
+    condition: Implementing a requested software change in an existing codebase.
+    guidance: Anchor edits strictly to the identified existing software_revision; creating new standalone software is excluded from this engineering rule.
+  - id: block_on_missing_revision
+    condition: The target software_revision or exact requested_change is missing or ambiguous.
+    guidance: Request identifying evidence before modifying code; never infer a revision, branch, or unstated behavior change.
+checks:
+  - criterion: Every edit applies directly to the identified software_revision and excludes creating replacement new software.
+    evidence: VCS diff anchored to the confirmed base revision showing only in-place modifications to existing components.
+  - criterion: Every independently requested outcome in software_change_outcome is verified against the real boundary without regressions.
+    evidence: Verification log mapping each requested outcome (defect, hardware, interface, or performance) to its observed command output on the modified revision.
+bad_paths:
+  - case: Modification silently drops one outcome when a single request asks for both defect correction and interface upgrade or performance improvement.
+    invariant: Track and verify every independently requested outcome from requested_change and software_change_outcome separately.
+  - case: Task starts implementing greenfield replacement software or edits an unverified revision without confirming software_revision.
+    invariant: Anchor all changes to the confirmed existing software_revision and exclude creating new software.
+sources:
+  - ref: ONET-21670
+    origin: "Legacy MA gold card onet-21670 (O*NET task_id 21670, soc_code 15-1252.00): archetype existing_software_modification; note A1/A2 were unsupported in raw duty statement."

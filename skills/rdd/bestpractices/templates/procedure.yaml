@@ -1,0 +1,37 @@
+# Template: kind=procedure
+# Use for: interviews, architecture reviews, design/review/integration procedures, cross-cutting review loops.
+id: example_procedure_id
+kind: procedure
+stage: 01-analysis
+category: requirements
+status: draft
+title_ru: Краткое русское название процедуры
+summary_en: One-sentence English summary of the procedure and its observable output.
+applies: Exact condition when this procedure MUST be applied.
+excludes: Exact boundaries where this procedure MUST NOT be applied.
+tags_ru:
+  - ключевое_слово_1
+  - ключевое_слово_2
+  - ключевое_слово_3
+tags_en:
+  - keyword_one
+  - keyword_two
+  - keyword_three
+inputs:
+  - name: primary_input
+    materiality: required # required | conditional | project
+    question: Focused question to resolve this input if absent from repo/docs.
+steps:
+  - id: step_one
+    action: Concrete imperative action (>=20 chars) describing exact work to perform.
+    condition: Precondition under which this step runs (>=10 chars).
+return_trigger: Concrete failure, contradiction, or missing-evidence condition that forces returning to an earlier stage.
+checks:
+  - criterion: Observable pass/fail verification condition (>=20 chars; no vague fluff).
+    evidence: Concrete observable artifact, log, table, or command output proving the criterion (>=15 chars, distinct from criterion).
+bad_paths:
+  - case: Realistic failure mode or shortcut the model tends to take (>=10 chars).
+    invariant: Hard invariant that MUST remain true under this failure mode (>=15 chars).
+sources:
+  - ref: SRC-1
+    origin: Exact primary source, skill, or standard name (no invented section numbers).

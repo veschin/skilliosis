@@ -1,0 +1,66 @@
+id: iterative_blind_spot_review
+kind: procedure
+stage: 00-cross-cutting
+category: review
+status: verified
+title_ru: Итеративное состязательное ревью слепых зон на выходе этапа
+summary_en: Run 1 to 3 independent adversarial review passes before closing any stage (1..8) to surface blind spots, contradictions, unverified assumptions, and whole-class defects.
+applies: At the exit gate of every stage from 01-analysis through 08-integration before advancing to the next stage or committing a decision-bearing artifact.
+excludes: Does not replace domain-specific verification scripts, mechanical replay checks, or owner acceptance of product trade-offs.
+tags_ru:
+  - ревью
+  - слепые_зоны
+  - противоречия
+  - системные_дефекты
+  - выходной_шлюз
+tags_en:
+  - blind_spot_review
+  - adversarial_review
+  - stage_gate
+  - whole_class_defect
+  - contradictions
+inputs:
+  - name: stage_artifact
+    materiality: required
+    question: Which concrete artifact, decision record, or diff represents the output of the closing stage?
+  - name: stage_contract
+    materiality: required
+    question: Which source requirements, frozen methodology, or invariants define pass/fail for this stage?
+  - name: prior_findings
+    materiality: conditional
+    question: Which findings were raised and fixed in earlier review passes so regression and completeness can be verified?
+steps:
+  - id: pass_adversarial_blind_spots
+    action: "Run an independent adversarial pass over the stage artifact to list every unsourced claim, unstated assumption, contradiction between sections, and missing failure case sorted from most critical to least."
+    condition: A complete stage artifact exists and is ready for exit-gate inspection.
+  - id: classify_whole_class_defects
+    action: "For each defect found, sweep the entire artifact or repository for the same defect class rather than patching only the single spotted line."
+    condition: At least one defect, unsourced claim, or rule violation was found in the review pass.
+  - id: fix_and_rerun_pass
+    action: "Resolve critical and major findings against primary sources or escalate unresolved gaps to the owner, then run a second independent pass (up to 3 total passes) until zero unaddressed critical defects remain."
+    condition: Findings from the current pass required edits, narrowing of claims, or new evidence.
+  - id: record_exit_verdict
+    action: "Record the flat finding list, pass count, resolved defect classes, and remaining unverified items before authorizing transition to the next stage."
+    condition: The latest review pass finds no new critical contradictions, float claims, or broken invariants.
+return_trigger: A critical contradiction, unverified load-bearing assumption, missing source evidence, or broken contract invariant persists after pass 3 and forces returning to the originating stage or escalating to the owner.
+checks:
+  - criterion: Every critical and major finding across 1 to 3 review passes has a recorded disposition (fixed with evidence, narrowed, or escalated as open gap) before stage exit.
+    evidence: Flat severity-sorted review table showing finding ID, defect class, affected locator, resolution action, and verification check output.
+  - criterion: Each resolved defect was checked across the whole artifact or repository for matching instances of the same defect class.
+    evidence: Sweep search command or diff summary listing all checked locations for the defect class and confirming zero remaining unfixed occurrences.
+  - criterion: Stage exit explicitly lists what remains unverified rather than implying completeness without observation.
+    evidence: Closing review note containing a dedicated unverified-items list and exact commands/artifacts observed during the final pass.
+bad_paths:
+  - case: Reviewer confirms the author's summary without re-reading primary inputs or checking for contradictions and missing failure paths.
+    invariant: Every review pass operates independently against the raw artifact and primary contract, not the author's self-assessment.
+  - case: Only the single flagged line is patched while identical unsourced claims or rule violations remain elsewhere in the artifact.
+    invariant: Any caught defect triggers a whole-class sweep across the entire stage artifact before re-review.
+  - case: Review loop loops indefinitely or passes silently when a material assumption has no supporting evidence.
+    invariant: Cap review at 3 passes; unresolved material gaps block stage exit and force returning to the earlier stage or owner decision.
+sources:
+  - ref: SRC-1
+    origin: "owner skill: systems-analyst/SKILL.md (no-FLOAT rule, ambiguity pass, severity-tagged quality gate)"
+  - ref: SRC-2
+    origin: "owner skill: architect-partner/SKILL.md (flat severity-sorted audit report, whole-artifact provenance scan, fail-closed gaps)"
+  - ref: SRC-3
+    origin: "owner skill: evidence-based-research/SKILL.md (independent release review, negative results, unverified disclosure)"

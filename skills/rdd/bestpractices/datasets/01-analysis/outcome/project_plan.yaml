@@ -1,0 +1,61 @@
+id: project_plan
+kind: procedure
+stage: 01-analysis
+category: outcome
+status: verified
+title_ru: План поставки проекта или пилота с вехами
+summary_en: Create a delivery plan for a single identified project or pilot.
+applies: The requested result is a plan to deliver a particular project outcome, with
+  milestones, dependencies and assigned responsibility within its boundary.
+excludes: A general operating process, a recurring calendar trigger, or evidence that
+  the planned project has executed.
+tags_ru:
+- план
+- проект
+- пилот
+- вехи
+- сроки
+- зависимости
+- поставка
+tags_en:
+- project_plan
+- milestones
+- deliverable
+- deadline
+- dependencies
+- pilot
+inputs:
+- name: deliverable
+  materiality: required
+  question: What artifact or result must this project hand over?
+- name: deadline
+  materiality: conditional
+  question: Is there a committed date or delivery window the plan must meet?
+steps:
+- id: one_project_delivery_plan
+  action: Develop the project plan (A6), identifying roles and resources (A9); locally
+    work backward from any committed delivery window to dependency-ordered milestones.
+  condition: The project deliverable is identified and required timing or approval
+    constraints are known, or open constraints are marked as such.
+return_trigger: Critical-path dependencies or unconfirmed resources prove a committed
+  deadline unsupported.
+checks:
+- criterion: 'Review the written plan: each deliverable has a path through owned milestones,
+    dependencies are consistent with dates, and any committed deadline is met by the
+    plan or identified as unsupported. This does not establish actual delivery.'
+  evidence: Written milestone table mapping each deliverable to an owner, dependency
+    list, and date/estimate with unsupported deadlines flagged.
+bad_paths:
+- case: Committed deadline exceeded by critical-path dependencies or unconfirmed resources.
+  invariant: Mark unsupported deadlines explicitly instead of fabricating compressed
+    estimates or unapproved commitments.
+- case: Milestones list activities without mapping to concrete owner deliverables.
+  invariant: Every deliverable must trace through owned milestones with consistent
+    dependency order.
+sources:
+- ref: A6
+  origin: APQC Cross-Industry PCF 7.4, p. 31, 16413 (project planning activity)
+- ref: S3
+  origin: OMG SPEM 2.0 Method Content, TaskDefinition (work products)
+- ref: A9
+  origin: APQC Cross-Industry PCF 7.4, p. 31, 11123 (project roles activity)

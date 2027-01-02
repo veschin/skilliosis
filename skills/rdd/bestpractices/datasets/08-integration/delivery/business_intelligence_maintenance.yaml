@@ -1,0 +1,55 @@
+id: business_intelligence_maintenance
+kind: procedure
+stage: 08-integration
+category: delivery
+status: verified
+title_ru: Сопровождение и обновление артефактов бизнес-аналитики
+summary_en: Maintain or update an existing requested business intelligence artifact—such as a tool, database, dashboard, system, or method—according to an explicit customer change instruction.
+applies: When maintaining or updating a specific existing business intelligence artifact (tool, database, dashboard, system, or method) under an explicit customer change request.
+excludes: Building new business intelligence artifacts, or work on adjacent outputs not requested as part of the maintenance, is not part of this deliverable.
+tags_ru:
+  - бизнес_аналитика
+  - сопровождение_bi
+  - обновление_дашборда
+  - база_данных_bi
+  - запрос_на_изменение
+tags_en:
+  - business_intelligence
+  - bi_maintenance
+  - dashboard_update
+  - bi_artifact
+  - requested_change
+inputs:
+  - name: bi_artifact
+    materiality: required
+    question: Which business intelligence artifact is to be maintained or updated, confirmed from the customer-provided artifact or an unambiguous customer reference?
+  - name: requested_change
+    materiality: required
+    question: What change to the business intelligence artifact is requested, confirmed from an explicit customer instruction?
+steps:
+  - id: bind_artifact_and_change
+    action: Confirm both the specific bi_artifact identity and the explicit requested_change from customer-provided references before touching any asset.
+    condition: A maintenance or update request for a business intelligence artifact has been received.
+  - id: capture_pre_change_state
+    action: Record the current baseline configuration, schema, or output snapshot of the confirmed bi_artifact so the requested change can be isolated and verified.
+    condition: Both bi_artifact and requested_change are unambiguously confirmed.
+  - id: apply_requested_maintenance
+    action: Execute only the confirmed maintenance or update on the target bi_artifact without building new artifacts or altering adjacent outputs.
+    condition: Pre-change baseline snapshot is recorded for the confirmed artifact.
+  - id: verify_updated_artifact
+    action: Compare the post-change artifact state against the explicit requested_change and confirm adjacent non-requested outputs remain unchanged.
+    condition: Requested maintenance or update has been applied to the target bi_artifact.
+return_trigger: The target bi_artifact identity or requested_change is missing or ambiguous, or fulfilling the request requires building a new BI artifact or modifying adjacent out-of-scope outputs.
+checks:
+  - criterion: Target bi_artifact and requested_change are explicitly bound to customer-provided references prior to modification.
+    evidence: Change ticket or intake note citing exact artifact identifier/path and verbatim customer instruction for the requested change.
+  - criterion: Post-change diff demonstrates the requested update on the target artifact with no newly created BI artifacts or unrequested edits to adjacent outputs.
+    evidence: Before-and-after diff or artifact version comparison showing only requested modifications on the declared bi_artifact.
+bad_paths:
+  - case: Maintainer substitutes a generic source identifier or infers unrequested change requirements from inspecting the artifact alone.
+    invariant: Keep bi_artifact and requested_change unresolved until confirmed by explicit customer reference and instruction.
+  - case: Maintenance task expands into building a new BI dashboard or refactoring adjacent reports not included in the request.
+    invariant: Limit changes strictly to maintaining or updating the named existing BI artifact; exclude new artifact builds and adjacent outputs.
+sources:
+  - ref: SRC-1
+    origin: "O*NET Task 16139 (SOC 15-2051.01), MA gold card onet-16139"

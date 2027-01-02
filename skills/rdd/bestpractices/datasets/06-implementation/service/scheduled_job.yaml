@@ -1,0 +1,77 @@
+id: scheduled_job
+kind: engineering_rule
+stage: 06-implementation
+category: service
+status: verified
+title_ru: Настройка периодической задачи по расписанию
+summary_en: Run an identified unit of work repeatedly on a time-based trigger.
+applies: Work must recur because of elapsed time or a calendar rule, regardless of
+  a user action or a repository event.
+excludes: A one-off plan or reminder, a notification fired only by pipeline completion
+  or failure, or evidence of delivery to a recipient.
+tags_ru:
+- крон
+- расписание
+- джоба
+- периодическая
+- таймер
+- таймзона
+tags_en:
+- scheduled_job
+- cron
+- schedule
+- recurring
+- timezone
+- timer
+inputs:
+- name: execution_environment
+  materiality: project
+  question: Has the environment for running the work been specified?
+- name: cadence
+  materiality: required
+  question: How often must the identified work recur?
+- name: calendar_slot
+  materiality: conditional
+  question: Does it need to occur in a particular calendar slot, and in which time
+    zone?
+- name: timezone
+  materiality: conditional
+  question: Which time zone governs that calendar slot?
+steps:
+- id: scheduled_execution_observed
+  action: Read back the native schedule and due times; observe a scheduler-originated
+    test run. For GitLab, J4 lists the pipelines launched by the schedule.
+  condition: A recurring trigger and the work it must start are known; a calendar
+    slot and zone are resolved together when material.
+rules:
+- id: sched_timezone_pair
+  condition: A recurring job targets a local wall-clock calendar slot.
+  guidance: Resolve calendar_slot and governing timezone (including DST policy) together
+    before activating the schedule.
+- id: sched_origin_readback
+  condition: Verifying a newly configured scheduled job.
+  guidance: Confirm both native next-due-time readback and a scheduler-originated
+    test run; a manual run alone never proves the trigger.
+checks:
+- criterion: The scheduler's next due times match the recurrence and any agreed slot/zone,
+    and a scheduled test trigger is recorded starting the intended job. A manual run
+    tests the workload only; no schedule-origin evidence leaves that part unverified.
+  evidence: Native scheduler readback showing cron/slot/timezone and next due times,
+    plus job log proving a scheduler-originated (non-manual) test run.
+bad_paths:
+- case: Only manual execution tested without observing a scheduler-originated run.
+  invariant: Verify native schedule readback, next due times, timezone, and a scheduler-triggered
+    test run.
+- case: Wall-clock calendar slot configured without resolving timezone and DST policy.
+  invariant: Resolve calendar slot and governing timezone together before enabling
+    the schedule.
+sources:
+- ref: J1
+  origin: GitLab Scheduled pipelines (trigger behavior)
+- ref: J2
+  origin: GitLab Scheduled pipelines (cron scheduling)
+- ref: J3
+  origin: GitLab Pipeline schedules API, Create a new pipeline schedule (cron_timezone
+    parameter)
+- ref: J4
+  origin: GitLab Pipeline schedules API (triggered pipeline readback)

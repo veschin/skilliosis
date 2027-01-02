@@ -1,0 +1,58 @@
+id: program_flow_design
+kind: procedure
+stage: 04-design
+category: architecture
+status: verified
+title_ru: Проектирование целей системы и логики потока программы
+summary_en: Define confirmed system goals and produce diagrams depicting the logical flow of program operations within an explicit program boundary.
+applies: When system goals and the in-scope program boundary are confirmed and logical flow diagrams of program operations must be designed.
+excludes: Program implementation and coding are outside this deliverable boundary.
+tags_ru:
+  - цели_системы
+  - поток_программы
+  - диаграммы
+  - логика_работы
+  - проектирование
+tags_en:
+  - program_flow_design
+  - system_goals
+  - flow_diagrams
+  - program_boundary
+  - logical_flow
+inputs:
+  - name: system_goals
+    materiality: required
+    question: What system goals are in scope?
+  - name: program_boundary
+    materiality: required
+    question: What program or programs are in scope?
+steps:
+  - id: confirm_goals_and_boundary
+    action: Record and confirm the exact in-scope system goals and the program or programs covered before drafting any diagram.
+    condition: A request to define system goals and program flow diagrams is received.
+  - id: articulate_goal_statements
+    action: Organize the confirmed system goals into clear, bounded statements linked to the covered program boundary with no inferred extras.
+    condition: Both system_goals and program_boundary are explicitly confirmed.
+  - id: map_logical_operations
+    action: Enumerate the logical program operations, decisions, branches, loops, and handoffs required to satisfy each confirmed goal within the boundary.
+    condition: Bounded goal statements are documented and accepted for diagramming.
+  - id: produce_flow_diagrams
+    action: Draw diagrams of the logical flow of program operations showing entry points, decision branches, error/exit paths, and boundary edges.
+    condition: Logical operations and decision transitions cover every in-scope goal.
+  - id: verify_goal_flow_trace
+    action: Trace each confirmed system goal through the flow diagrams to confirm completeness and verify zero implementation code is produced.
+    condition: Draft logical flow diagrams are complete.
+return_trigger: Return to goal/boundary confirmation immediately if any required system goal is ambiguous, contradicts another goal, or references operations outside the confirmed program boundary.
+checks:
+  - criterion: Every confirmed system goal maps to explicit operations and paths inside the logical flow diagrams.
+    evidence: Traceability matrix pairing each system_goal ID with corresponding diagram nodes, entry points, and exit paths.
+  - criterion: Diagrams stay strictly inside the confirmed program_boundary and exclude implementation or coding artifacts.
+    evidence: Scope review note confirming boundary nodes match program_boundary and zero source-code files were added.
+bad_paths:
+  - case: Flow diagrams are drawn while system_goals or program_boundary remain unresolved or inferred from guesswork.
+    invariant: Keep unresolved goals and program boundaries blocked; never infer them to draw speculative diagrams.
+  - case: Design procedure drifts into writing implementation code or detailing out-of-scope programs.
+    invariant: Deliver only confirmed system goals and logical flow diagrams strictly within program_boundary.
+sources:
+  - ref: SRC-1
+    origin: "O*NET task 3476 (SOC 15-1211.00), MA gold card onet-3476"

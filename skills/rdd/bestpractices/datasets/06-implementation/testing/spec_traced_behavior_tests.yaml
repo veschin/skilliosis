@@ -1,0 +1,73 @@
+id: spec_traced_behavior_tests
+kind: engineering_rule
+stage: 06-implementation
+category: testing
+status: verified
+title_ru: Тесты поведения с трассировкой к ТЗ и оракулу
+summary_en: Write red-first minimal behavior tests where every test traces to a concrete TZ requirement, settled English Gherkin scenario, or external oracle, forbidding unmotivated coverage-padding or mock-only filler tests.
+applies: Stage 06-implementation whenever writing, modifying, or reviewing unit, integration, or BDD tests for features, bug fixes, or behavior changes.
+excludes: Does not require tests for throwaway prototypes, generated code, or static config files unless explicitly requested; never encodes unresolved business questions as passing assertions.
+tags_ru:
+  - тесты
+  - тдд
+  - трассировка
+  - геркин
+  - поведение
+  - без_пустышек
+tags_en:
+  - tdd
+  - gherkin
+  - spec_traced_tests
+  - behavior_tests
+  - red_green_refactor
+  - anti_padding
+inputs:
+  - name: governing_spec_or_scenario
+    materiality: required
+    question: Which concrete TZ requirement, settled Gherkin scenario, bug report, or external oracle defines the expected behavior?
+  - name: real_code_boundary
+    materiality: required
+    question: Which real interface, function, or CLI boundary must the test exercise to catch a wrong implementation?
+steps:
+  - id: trace_before_writing_test
+    action: "Link the test to a specific requirement ID, settled English Gherkin scenario, reproduced bug, or external oracle before writing any test code; stop and ask if the expected outcome is undecided."
+    condition: A feature, bug fix, or behavior change is queued for implementation.
+  - id: write_minimal_failing_test
+    action: "Write one minimal, clearly named test exercising real code (not mock internals) for one concrete behavior and run it to confirm it fails for the expected missing behavior."
+    condition: The expected behavior is settled and traceable to a spec or oracle.
+  - id: implement_minimal_and_verify_green
+    action: "Write the minimal production code required to make the traced test pass, then re-run the test suite to verify the new test and all existing tests pass cleanly."
+    condition: The traced test has been observed failing for the expected reason.
+  - id: prune_filler_and_mock_tests
+    action: "Delete any test that exists only to pad coverage, repeats trivial plumbing, tests mock behavior instead of real code, or locks an unrequested implementation detail."
+    condition: Reviewing new or existing tests during refactoring or before closing the implementation slice.
+rules:
+  - id: test_requires_spec_or_oracle_trace
+    condition: Adding or keeping any automated test in the repository.
+    guidance: Every test must trace to a concrete TZ requirement (analysis + research synthesis), settled Gherkin scenario, reproduced bug, or external oracle locking expected behavior.
+  - id: red_first_before_production_code
+    condition: Implementing any new feature, bug fix, or behavior change.
+    guidance: Write the failing test first and observe it fail for the expected reason before writing production code; code written before a failing test is discarded and re-implemented fresh.
+  - id: forbid_coverage_padding_and_mock_testing
+    condition: Designing assertions, mocks, or test suites.
+    guidance: Do not write tests solely to raise coverage percentages or assert mock interactions; choose the smallest set of concrete boundary examples that actually catch plausible wrong implementations.
+  - id: unknown_outcome_is_not_a_test
+    condition: Encountering conflicting rules or an unresolved business boundary while writing Gherkin or tests.
+    guidance: Never write a passing assertion for an undecided policy or leave a Then clause conditional; raise a concrete decision question outside Gherkin and keep the settled scenarios separate.
+checks:
+  - criterion: Every new or modified test explicitly maps to a concrete requirement, settled English Gherkin scenario, reproduced bug, or external oracle.
+    evidence: Traceability list or test commit diff pairing each test name with its governing requirement ID, scenario title, or bug issue.
+  - criterion: Each new behavior test was observed failing for the expected missing-feature or bug reason before production code passed it.
+    evidence: Captured RED test run output showing expected failure followed by GREEN test run output with clean exit code 0.
+  - criterion: Zero new tests assert only mock plumbing or duplicate assertions without distinguishing a plausible wrong implementation.
+    evidence: Diff inspection confirming tests exercise real code boundaries and cover boundary/bad-path pairs (such as exact limit vs disallowed side).
+bad_paths:
+  - case: Developer writes production code first and backfills tests afterwards to satisfy a coverage metric.
+    invariant: No production code ships without a spec-traced test observed failing first for the expected reason.
+  - case: Test suite embeds unresolved business ambiguity inside a permissive assertion or mocks away the unit under test.
+    invariant: Unresolved behavior becomes a decision question, never a passing test; tests exercise real behavior and fail on wrong implementations.
+sources:
+  - ref: SRC-1
+    origin: "owner skill: test-driven-development/SKILL.md (Iron Law, Red-Green-Refactor, minimal clear tests, testing anti-patterns)"
+  - ref: SRC-2
+    origin: "owner skill: gherkin/SKILL.md (evidence-backed English scenarios, hard gate on unknowns, outcome-distinguishing examples)"

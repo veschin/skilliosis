@@ -194,7 +194,7 @@ Large audits, migrations and multi-host system epics stall at 80% when hidden li
 | A complex epic starts without the top-level plan shown | plan not shown | Show stages, tasks, subtasks, gates and the MVP of each stage before the first task |
 | A design accepted after one improvement pass | single pass | Run five improvement passes; each removes one superfluous element or flaw |
 | A design invented beyond the requirements | scope creep | Cite TZ IDs and scenarios; unknown behavior goes to TZ before code |
-| MA golden datasets used only when the owner tags them | manual MA trigger | Run MA automatically at analysis and design; no owner tag is needed |
+| Bestpractices SQLite catalog used only when the owner tags it | manual trigger | Query `bestpractices.sqlite` automatically at every active stage (`01-analysis`..`08-integration` + `00-cross-cutting`); no owner tag is needed |
 | A retrospective skipped after two tasks or at a stage boundary | no retro | Run the retrospective before the next task or the stage close |
 | A retrospective records findings without fixes | findings only | Fix every flaw, optimize inaccuracies and reopen the affected steps or tasks |
 | Profiling skipped for the changed paths | no measurement | Profile everything changed and record before/after measurements in evidence |

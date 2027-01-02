@@ -1,0 +1,60 @@
+id: operational_function_check
+kind: procedure
+stage: 07-review
+category: audit
+status: verified
+title_ru: Проверка функционирования системы по командам
+summary_en: Observe system functioning by entering approved commands to verify correct operation and detect errors, without performing corrective or repair work.
+applies: When operational functioning of a specified system must be observed via approved commands to verify normal operation and detect errors.
+excludes: Does not include correcting or repairing detected errors or any other corrective work.
+tags_ru:
+  - проверка_системы
+  - диагностика
+  - наблюдение
+  - ошибки
+  - аудит
+tags_en:
+  - operational_check
+  - diagnostics
+  - system_observation
+  - error_detection
+  - audit
+inputs:
+  - name: affected_system
+    materiality: required
+    question: "Which system functioning is to be observed? If unresolved, keep the system unresolved; observing a guessed system is not performed."
+  - name: approved_diagnostics
+    materiality: required
+    question: "Which commands are to be entered for the observation? If unresolved, keep the commands unresolved; no command is selected or entered until they are provided."
+  - name: normal_operation_definition
+    materiality: required
+    question: "What defines correct operation against which the observed functioning is verified? If unresolved, keep the definition unresolved; correct operation is not inferred without it."
+steps:
+  - id: verify_observation_inputs
+    action: Confirm the target affected_system, exact list of approved_diagnostics commands, and explicit normal_operation_definition before issuing any command.
+    condition: All three inputs are explicitly supplied; otherwise pause and request the missing items.
+  - id: execute_approved_commands
+    action: Run only the approved_diagnostics commands against affected_system in read/observe mode and capture raw stdout, stderr, timestamps, and exit codes verbatim.
+    condition: Target system identity and approved command list are confirmed.
+  - id: compare_against_normal_definition
+    action: Evaluate every captured command output strictly against normal_operation_definition and classify each check as normal operation verified or error detected.
+    condition: Raw command outputs and exit codes are captured completely.
+  - id: emit_observation_report
+    action: Report verified normal behaviors and detected errors with exact supporting command output while leaving system state unchanged.
+    condition: All approved diagnostic commands have been evaluated against normal_operation_definition.
+return_trigger: Return to the requester before running commands if affected_system, approved_diagnostics, or normal_operation_definition is missing, ambiguous, or contradictory.
+checks:
+  - criterion: Only commands explicitly listed in approved_diagnostics were executed against the confirmed affected_system.
+    evidence: Command transcript showing each entered command verbatim, target host or system identifier, timestamp, and exit code.
+  - criterion: Every normal-operation verdict or detected-error finding references an explicit clause in normal_operation_definition.
+    evidence: Comparison table mapping raw command output snippets and exit codes to the corresponding normal_operation_definition rule.
+  - criterion: No corrective, repair, restart, or configuration-change actions were executed on affected_system.
+    evidence: Full session command log confirming zero mutating or repair commands were invoked after errors were observed.
+bad_paths:
+  - case: Operator guesses which system to inspect, selects unapproved diagnostic commands, or infers normal operation without a definition.
+    invariant: Keep unresolved inputs blocked; never observe a guessed system, run unapproved commands, or infer normal operation.
+  - case: Operator detects an error during the check and immediately patches, restarts, or repairs the system inside the same procedure.
+    invariant: Exclude all corrective or repair work; only observe functioning, verify normal operation, and report detected errors.
+sources:
+  - ref: ONET-1283
+    origin: "O*NET Task 1283 (SOC 15-1232.00) via metacognitive-autonomy gold card onet-1283"

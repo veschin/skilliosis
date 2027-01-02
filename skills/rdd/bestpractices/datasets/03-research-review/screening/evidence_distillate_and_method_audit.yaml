@@ -1,0 +1,75 @@
+id: evidence_distillate_and_method_audit
+kind: research_method
+stage: 03-research-review
+category: screening
+status: verified
+title_ru: Аудит соблюдения методологии и дистиллят только фактов
+summary_en: Audit compliance against the frozen research methodology and produce a facts-only Registered Report distillate where every finding carries a verbatim quote or reproducible observation with provenance label and passes mechanical gating.
+applies: Stage 03-research-review when reviewing completed research runs, screening candidate evidence before Stage 04-design, or persisting a facts-only distillate artifact from a research session.
+excludes: Never publishes personal verdicts, unanchored rankings, or opinion wording inside the distillate; excludes speculative fixes or design decisions that belong to Stage 04-design.
+tags_ru:
+  - дистиллят
+  - аудит_методологии
+  - провенанс
+  - факты
+  - ревью_ресерча
+  - цитаты
+tags_en:
+  - distillate
+  - method_audit
+  - provenance
+  - registered_report
+  - replay_check
+  - facts_only
+inputs:
+  - name: frozen_methodology
+    materiality: required
+    question: Which frozen protocol, criteria, and inclusion/exclusion rules govern the research being audited?
+  - name: raw_research_outputs
+    materiality: required
+    question: Which persisted source snapshots, tool outputs, logs, and failed runs comprise the complete research corpus?
+  - name: check_script
+    materiality: required
+    question: Which mechanical gate script verifies section completeness, provenance labels, absence of session URIs, and absence of opinion wording?
+steps:
+  - id: persist_all_cited_outputs
+    action: "Persist every cited source snapshot and agent output as a local file alongside the distillate so zero session-internal URIs (agent://, artifact://, history://) remain in reproduction steps."
+    condition: Research outputs exist across tools, URLs, or agent messages prior to audit.
+  - id: audit_frozen_method_compliance
+    action: "Verify each frozen criterion against actual observations, replay hashes and calculations, preserve failed/negative runs and missing data separately from zero, and flag any deviation from the frozen plan."
+    condition: Both the frozen methodology and raw research outputs are available for inspection.
+  - id: extract_facts_with_provenance
+    action: "Extract one fact per item as a byte-exact quote or reproducible observation, labeling every finding QUOTE, OBSERVED, MEASURED, DERIVED, or NOT FOUND, and rewrite or drop any paraphrase presented as a quote."
+    condition: Raw outputs passed persistence and source integrity checks.
+  - id: write_registered_report_distillate
+    action: "Write the distillate using the six-section Registered Report skeleton: REGISTRATION, FLOW, FINDINGS, THREATS TO VALIDITY, VERDICT (useful | useless), and REPRODUCTION."
+    condition: All citable facts and gaps have been extracted with exact provenance labels.
+  - id: run_mechanical_hard_gate
+    action: "Run the mechanical gate script (distill/scripts/check.sh) and replay checks (research.py check when using evidence-based-research), fixing every flagged hit until the gate exits 0."
+    condition: Draft distillate artifact has been written to disk.
+method_selection: Always run replay/integrity verification before semantic auditing; pair mechanical wording/provenance gating (check.sh) with explicit criterion-by-criterion methodology compliance checking to separate evidence integrity from logical entailment.
+evidence_rules:
+  - "One fact equals one verbatim quote or reproducible observation with an explicit provenance label: QUOTE, OBSERVED, MEASURED, DERIVED, or NOT FOUND."
+  - "Absent evidence is recorded explicitly as NOT FOUND or [GAP]; numbers without a source are treated as questions, never filled from memory."
+  - "Record methodology compliance, actual observation, and evidence locator separately; passing replay proves integrity, not entailment."
+disqualifiers:
+  - Opinion wording inside the distillate (such as best, ideal, recommended, optimal, perfect, superior, лучш, идеальн, рекоменд, оптимальн, важн, ключев, критичн) without a verbatim quote anchor.
+  - Session-internal URIs (agent://, artifact://, history://) used as citations or reproduction paths.
+  - Findings missing a provenance label, paraphrases presented as verbatim quotes, or silently omitted failed/negative runs.
+checks:
+  - criterion: Mechanical distillate gate exits 0 with all six Registered Report sections present, zero banned session URIs, zero opinion wording hits, and provenance labels on every finding.
+    evidence: Command output of `distill/scripts/check.sh <artifact>` showing exit code 0 and zero violations.
+  - criterion: Every applicable frozen methodology criterion has a recorded actual observation, evidence locator, and explicit disposition including negative or missing results.
+    evidence: Audit ledger or protocol review rows matching frozen criterion IDs alongside `research.py check` replay output where applicable.
+bad_paths:
+  - case: Distillate slips evaluative words like "best", "optimal", or "recommended" into FINDINGS instead of listing options neutrally.
+    invariant: Zero unquoted opinion wording survives `check.sh`; options are listed strictly as options, never as verdicts.
+  - case: Audit accepts a passing hash/replay check as proof that the claim conclusion logically follows from the quote.
+    invariant: Separate integrity replay from entailment review; narrow any claim whose conclusion goes beyond the verbatim evidence.
+  - case: Citations point to ephemeral agent or artifact URIs that vanish after the session ends.
+    invariant: Persist every cited output as a local file next to the distillate and reference only durable files, URLs, and commands.
+sources:
+  - ref: SRC-1
+    origin: "owner skill: distill/SKILL.md (Registered Report skeleton, provenance labels, scripts/check.sh hard gate)"
+  - ref: SRC-2
+    origin: "owner skill: evidence-based-research/SKILL.md (replay/check gate, P7.05 criterion review, integrity vs entailment)"

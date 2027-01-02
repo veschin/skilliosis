@@ -1,0 +1,65 @@
+id: zero_trust_six_point_review
+kind: procedure
+stage: 07-review
+category: audit
+status: verified
+title_ru: Независимое 6-пунктовое Zero-Trust ревью и чистые проходы
+summary_en: Run an independent reviewer audit covering live links, real oracle, honest
+  perf, bad paths, truth sync, and whole-class sweep before acceptance.
+applies: Stage 7 gate for every non-trivial implementation before merging or closing
+  a deliverable.
+excludes: Author self-approval or superficial syntax-only spot checks.
+tags_ru:
+- ревью
+- аудит
+- zero trust
+- независимая проверка
+- whole class
+- приемка
+tags_en:
+- zero_trust_review
+- independent_audit
+- live_link
+- whole_class_sweep
+- clean_passes
+- code_review
+- zero-trust
+inputs:
+- name: changed_artifacts
+  materiality: required
+  question: Which files, scripts, schemas, docs, and verification commands are included
+    in the review scope?
+- name: acceptance_contract
+  materiality: required
+  question: Which pinned card requirements, scenarios, and budgets must the reviewer
+    verify?
+steps:
+- id: independent_six_point_audit
+  action: 'Have a fresh reviewer session verify all 6 Zero-Trust points with executed
+    commands: (1) live link to entrypoint, (2) real oracle execution, (3) honest apples-to-apples
+    perf, (4) 100% requirements and bad paths, (5) truth sync across docs/index/DB,
+    (6) whole-class sweep and naming hygiene.'
+  condition: Implementation tests are green and ready for Stage 7 review.
+- id: resolve_and_double_clean_pass
+  action: Fix every finding across the entire defect class (not just the reported
+    line), return to the earliest affected stage on rejection, and record two distinct
+    consecutive clean verification passes after the final edit.
+  condition: Reviewer returns numbered findings or accept verdict.
+return_trigger: Any of the 6 Zero-Trust checks fails, an unlinked file or fabricated
+  metric is found, or reviewer issues a numbered reject verdict.
+checks:
+- criterion: Independent reviewer emits an explicit accept verdict citing observed
+    command output for all 6 checklist items, followed by zero open findings across
+    two clean passes.
+  evidence: Reviewer verdict report with executed verification commands and observed
+    exit codes.
+bad_paths:
+- case: Author self-approves changes or patches only one reported symptom without
+    sweeping the defect class.
+  invariant: Reject self-approval; sweep the entire repository for the defect class
+    and re-run independent review.
+sources:
+- ref: RDD-BP-07
+  origin: RDD Zero-Trust Step 8 Independent Review Checklist
+- ref: RDD-BP-06
+  origin: RDD Two Distinct Clean Passes & Return Loop

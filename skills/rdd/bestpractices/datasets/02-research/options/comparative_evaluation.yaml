@@ -1,0 +1,73 @@
+id: comparative_evaluation
+kind: research_method
+stage: 02-research
+category: options
+status: verified
+title_ru: Сравнительная оценка альтернатив по общим метрикам
+summary_en: Compare alternatives on shared performance measures; recommend or rank
+  only when requested.
+applies: The requested decision needs comparative evidence for at least two named
+  or discoverable alternatives under a shared workload, measure or scenario.
+excludes: A shortlist with fit notes, a pass/fail screen alone, or a migration; a
+  benchmark is not implied by discovery or by a comparison that can be supported by
+  other evidence.
+tags_ru:
+- сравнение
+- оценка
+- метрики
+- матрица
+- альтернативы
+- бенчмарк
+tags_en:
+- comparative_evaluation
+- comparison
+- matrix
+- measures
+- tradeoffs
+- benchmark
+inputs:
+- name: measure
+  materiality: required
+  question: Which observed differences should drive the comparison?
+- name: method
+  materiality: project
+  question: Has a particular evidence-gathering method been prescribed?
+steps:
+- id: comparable_evidence
+  action: Select a method using D5 and evaluate each option against each measure using
+    D4; document scope, evidence and limitations.
+  condition: Comparative evidence is requested and the options and measures are known.
+method_selection: Select between comparable published evidence, source inspection,
+  or controlled experiment based on decision purpose and evidence availability (NASA
+  D5).
+evidence_rules:
+- Every option/measure matrix cell must cite a traceable observation on the aligned
+  workload and unit or explicitly record an evidence gap.
+- Qualify any recommendation with what unresolved gap could reverse the ranking.
+disqualifiers:
+- Comparing options across mismatched workloads, units, or execution modes (apples-to-oranges).
+- Presenting an unqualified ranking when material matrix cells remain unverified.
+checks:
+- criterion: 'Inspect the delivered matrix: each option/measure cell has a traceable
+    result on the stated scale or an explicit gap. Qualify any recommendation if evidence
+    could change it.'
+  evidence: Evaluation matrix with aligned units/workloads per cell, linked evidence/benchmark
+    output, explicit gap markers, and qualified recommendation.
+bad_paths:
+- case: Alternatives measured on different workloads or incompatible units.
+  invariant: Align workload and unit across all options or explicitly flag non-comparability;
+    never aggregate apples and oranges.
+- case: Recommendation presented as final despite missing cells.
+  invariant: Expose every missing evidence cell and qualify any recommendation with
+    what missing proof could flip it.
+sources:
+- ref: D4
+  origin: NASA Systems Engineering Handbook, §6.8.1.2.4, Evaluate Alternative Solutions
+    (activity)
+- ref: D5
+  origin: NASA Systems Engineering Handbook, §6.8.1.2.3, Select Evaluation Methods
+    and Tools (method selection)
+- ref: onet:7383
+  origin: O*NET SOC 15-2031.00
+- ref: onet:16367
+  origin: O*NET SOC 17-2072.01

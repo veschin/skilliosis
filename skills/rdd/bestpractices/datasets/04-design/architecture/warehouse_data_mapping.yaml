@@ -1,0 +1,52 @@
+id: warehouse_data_mapping
+kind: procedure
+stage: 04-design
+category: architecture
+status: verified
+title_ru: Маппинг данных между источниками, хранилищем и витринами
+summary_en: Produce a data mapping between in-scope source systems, data warehouses, and data marts using confirmed source and target data definitions without implementing or executing the mappings.
+applies: When designing a documented mapping of data elements between confirmed source systems, data warehouses, and data marts.
+excludes: Implementing or executing the data mappings is not part of this deliverable.
+tags_ru:
+  - хранилище_данных
+  - маппинг_данных
+  - витрины_данных
+  - архитектура
+tags_en:
+  - data_warehouse
+  - data_mapping
+  - data_marts
+  - architecture
+inputs:
+  - name: source_data_definitions
+    materiality: required
+    question: Which source data definitions apply to the systems in scope for the mapping?
+  - name: target_data_definitions
+    materiality: required
+    question: Which target data definitions apply to the warehouses and data marts in scope for the mapping?
+steps:
+  - id: bind_data_definitions
+    action: Confirm and freeze the governing source_data_definitions and target_data_definitions for every in-scope source system, warehouse, and data mart.
+    condition: A data mapping request has been initiated and definitions are not yet bound.
+  - id: map_source_to_target
+    action: Document element-level correspondences between bound source fields and target warehouse or data mart fields, flagging unresolved gaps explicitly instead of guessing.
+    condition: Both source_data_definitions and target_data_definitions are resolved from project evidence.
+  - id: verify_mapping_boundaries
+    action: Confirm the mapping artifact covers all in-scope source, warehouse, and mart definitions and contains no executable ETL implementation or migration code.
+    condition: Draft mapping specification has been assembled.
+return_trigger: Return to definition gathering if source_data_definitions or target_data_definitions are missing, stale, or contradictory, or if acceptance criteria for mapping conformity are not supplied.
+checks:
+  - criterion: Both source_data_definitions and target_data_definitions are identified and linked before mapping entries are finalized.
+    evidence: Mapping document header citing exact schema versions or definition artifacts for sources, warehouses, and data marts.
+  - criterion: Unmatched or ambiguous fields are marked unresolved rather than filled with assumed mappings.
+    evidence: Mapping matrix gap column or unresolved-items table listing each unmapped element and its missing basis.
+  - criterion: Deliverable consists strictly of the mapping specification without implementing or executing mappings.
+    evidence: Artifact inventory confirming only design mapping documentation with no ETL code execution logs or load artifacts.
+bad_paths:
+  - case: Drafting mapping rules while source_data_definitions or target_data_definitions remain unresolved.
+    invariant: Hold missing definitions unresolved and block mapping work that depends on them.
+  - case: Implementing or executing ETL jobs as part of a mapping-only design deliverable.
+    invariant: Keep implementation and execution of data mappings outside this deliverable scope.
+sources:
+  - ref: SRC-1
+    origin: "MA gold card onet-16124 (O*NET task 16124, SOC 15-1243.01); A1/A2 unsupported in source card"

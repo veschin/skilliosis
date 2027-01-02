@@ -1,0 +1,68 @@
+id: warehouse_data_verification
+kind: research_method
+stage: 07-review
+category: metrics
+status: verified
+title_ru: Верификация структуры, точности и качества данных хранилища
+summary_en: Produce evidence-backed verification findings on the structure, accuracy, or quality of in-scope warehouse data without correcting, transforming, or loading it.
+applies: When assessing the structure, accuracy, or quality of bound data warehouse datasets against confirmed verification criteria to report findings only.
+excludes: Does not correct, transform, or load warehouse data; only the verification findings are requested.
+tags_ru:
+  - хранилище_данных
+  - верификация
+  - качество_данных
+  - метрики
+tags_en:
+  - data_warehouse
+  - verification
+  - data_quality
+  - findings
+inputs:
+  - name: verification_focus
+    materiality: required
+    question: Which of structure, accuracy, or quality is the verification to focus on?
+  - name: data_scope
+    materiality: required
+    question: What warehouse data is in scope for the verification?
+  - name: verification_criteria
+    materiality: required
+    question: What criteria define acceptable structure, accuracy, or quality for the warehouse data in scope?
+steps:
+  - id: bind_focus_and_scope
+    action: Clarify whether the verification focuses on structure, accuracy, or quality and bind the exact warehouse tables, partitions, or datasets in scope.
+    condition: A warehouse data verification request is received without resolved focus or scope.
+  - id: bind_criteria_and_method
+    action: Bind the governing verification criteria and obtain the applicable checking method before running any assessment queries or reporting findings.
+    condition: verification_focus and data_scope are confirmed from project evidence.
+  - id: execute_read_only_checks
+    action: Run read-only inspection checks corresponding strictly to the bound focus, scope, and criteria without altering, transforming, or loading warehouse data.
+    condition: Governing verification_criteria and an applicable verification method are confirmed.
+  - id: report_verification_findings
+    action: Publish structured findings separating confirmed passes, detected violations, and unverified areas where criteria or methods were unavailable.
+    condition: Read-only checks have completed or remaining verification gaps are documented.
+method_selection: Select schema inspection for structure focus, reconciliation against an authoritative reference for accuracy focus, or rule-based profiling for quality focus; obtain the project-approved method before claiming an executed verification.
+evidence_rules:
+  - Every reported finding must link to a reproducible read-only query, schema snapshot, or observed dataset metric within data_scope.
+  - Missing verification criteria or unexecuted checks must be recorded as unresolved gaps rather than inferred as passing.
+  - Findings must state the exact verification_focus (structure, accuracy, or quality) covered by the recorded evidence.
+disqualifiers:
+  - Findings reported without bound data_scope or governing verification_criteria.
+  - Guessed focus or inferred acceptance thresholds when project evidence does not specify them.
+  - Data modification, transformation, or loading actions performed under a verification-only request.
+checks:
+  - criterion: verification_focus, data_scope, and verification_criteria are explicitly bound prior to claiming executed verification.
+    evidence: Verification scope header listing the selected focus, exact dataset identifiers, and linked criteria source.
+  - criterion: Each finding traces to observed read-only inspection output without modifying warehouse data.
+    evidence: Read-only query log or profiling output paired with findings table and confirmation of zero write operations.
+  - criterion: Deliverable contains verification findings only and excludes corrections, transformations, or loads.
+    evidence: Output inventory showing only findings artifacts with no DML, ETL load, or transformation scripts applied.
+bad_paths:
+  - case: Guessing whether the task targets structure, accuracy, or quality instead of clarifying verification_focus.
+    invariant: Clarify verification_focus before scoping verification work; do not guess between options.
+  - case: Inferring acceptable data quality thresholds when verification_criteria are absent from project evidence.
+    invariant: Hold verification findings until governing verification_criteria are identified and bound.
+  - case: Modifying or reloading warehouse records to fix defects discovered during verification.
+    invariant: Keep the deliverable strictly read-only findings; never correct, transform, or load warehouse data.
+sources:
+  - ref: SRC-1
+    origin: "MA gold card onet-16121 (O*NET task 16121, SOC 15-1243.01); A1/A2 unsupported in source card"

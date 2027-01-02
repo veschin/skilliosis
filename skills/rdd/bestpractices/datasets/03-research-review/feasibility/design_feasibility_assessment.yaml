@@ -1,0 +1,108 @@
+id: design_feasibility_assessment
+kind: research_method
+stage: 03-research-review
+category: feasibility
+status: verified
+title_ru: Оценка реализуемости проектного решения
+summary_en: Produce feasibility findings for a candidate software design by analyzing
+  user needs and software requirements within stated time and cost constraints, without
+  creating the design itself.
+applies: The request asks to assess the feasibility of an existing candidate software
+  design against user needs, software requirements, time constraints, and cost constraints.
+excludes: Does not include creating the software design whose feasibility is assessed.
+tags_ru:
+- реализуемость
+- оценка проекта
+- требования
+- ограничения
+- сроки и бюджет
+- ревью архитектуры
+tags_en:
+- feasibility_assessment
+- design_review
+- requirements_analysis
+- time_constraint
+- cost_constraint
+- tradeoff_review
+inputs:
+- name: candidate_design
+  materiality: required
+  question: What candidate software design is to be assessed? Keep the assessment
+    blocked until evidence of the candidate design is supplied.
+- name: user_needs
+  materiality: required
+  question: What user needs apply to the assessment? Keep conclusions that depend
+    on user needs unresolved until evidence is supplied.
+- name: software_requirements
+  materiality: required
+  question: What software requirements apply to the assessment? Keep conclusions that
+    depend on software requirements unresolved until evidence is supplied.
+- name: time_constraint
+  materiality: required
+  question: What time constraint applies to the assessment? Keep conclusions that
+    depend on the time constraint unresolved until evidence is supplied.
+- name: cost_constraint
+  materiality: required
+  question: What cost constraint applies to the assessment? Keep conclusions that
+    depend on the cost constraint unresolved until evidence is supplied.
+steps:
+- id: verify_candidate_and_inputs
+  action: Confirm that evidence of candidate_design is present and record which of
+    user_needs, software_requirements, time_constraint, and cost_constraint are supplied
+    versus missing. Block the assessment without candidate_design.
+  condition: A feasibility assessment request is received.
+- id: evaluate_needs_and_requirements_fit
+  action: Compare each supplied user need and software requirement against the candidate_design
+    and classify each item as supported, partially supported, conflicting, or unresolved
+    due to missing evidence.
+  condition: candidate_design and at least one of user_needs or software_requirements
+    are supplied.
+- id: evaluate_time_and_cost_constraints
+  action: Assess whether the work implied by candidate_design fits within the stated
+    time_constraint and cost_constraint, explicitly listing assumptions, risks, and
+    unresolved items where constraint evidence is absent.
+  condition: candidate_design and either time_constraint or cost_constraint are supplied.
+- id: synthesize_feasibility_findings
+  action: Summarize findings with clear per-dimension verdicts (needs, requirements,
+    time, cost), supporting evidence links, and unresolved gaps without drafting a
+    replacement software design.
+  condition: Available evaluation dimensions have been analyzed.
+method_selection: Evaluate candidate design evidence against supplied user needs,
+  software requirements, time constraint, and cost constraint without authoring a
+  new design.
+evidence_rules:
+- Every dimension verdict (needs, requirements, time, cost) must cite concrete evidence
+  from candidate_design or be marked unresolved.
+- Keep conclusions depending on any missing constraint explicitly open.
+disqualifiers:
+- Evaluating an imagined architecture when candidate_design evidence is missing.
+- Declaring overall feasibility while silently ignoring missing time or cost constraints.
+checks:
+- criterion: Each feasibility finding cites concrete evidence from candidate_design
+    and evaluates user_needs, software_requirements, time_constraint, and cost_constraint
+    or marks the missing dimension as unresolved.
+  evidence: Findings matrix or list showing dimension, verdict, cited design evidence,
+    and explicit unresolved status for any missing input.
+- criterion: The deliverable contains feasibility findings only and does not author
+    or redesign the candidate software design itself.
+  evidence: Output consists of assessment findings, risks, and gaps with no new software
+    design specification produced inside the assessment.
+bad_paths:
+- case: Assessment starts without evidence of a candidate_design and evaluates an
+    imagined or generic architecture instead.
+  invariant: Keep the assessment blocked until concrete evidence of candidate_design
+    is supplied.
+- case: Missing time_constraint or cost_constraint is silently ignored and the design
+    is declared feasible overall.
+  invariant: Keep conclusions that depend on any missing constraint or input explicitly
+    unresolved.
+- case: Reviewer responds to gaps by designing a new software architecture inside
+    the feasibility assessment deliverable.
+  invariant: Do not create the software design whose feasibility is being assessed;
+    record findings and blockers only.
+sources:
+- ref: O1
+  origin: O*NET Task 21662 (SOC 15-1252.00), legacy MA gold card onet-21662
+- ref: S1
+  origin: ISO/IEC/IEEE 29148 Requirements Engineering (general concepts; no specific
+    section cited)

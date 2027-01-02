@@ -1,0 +1,66 @@
+id: statistical_model_comparison
+kind: research_method
+stage: 02-research
+category: options
+status: verified
+title_ru: Сравнение статистических моделей на оценочной выборке
+summary_en: Compare candidate models' statistical performance on a confirmed evaluation dataset using a specified performance measure.
+applies: When candidate models, an evaluation dataset, and a statistical performance measure are confirmed and need an apples-to-apples performance comparison.
+excludes: Model development and other separately commissioned outputs are outside this comparison.
+tags_ru:
+  - сравнение_моделей
+  - статистика
+  - метрики_качества
+  - оценочная_выборка
+  - ресерч
+tags_en:
+  - statistical_model_comparison
+  - candidate_models
+  - evaluation_dataset
+  - performance_measure
+  - model_evaluation
+inputs:
+  - name: candidate_models
+    materiality: required
+    question: Which candidate models are to be compared?
+  - name: evaluation_dataset
+    materiality: required
+    question: Which evaluation dataset is to be used?
+  - name: measure
+    materiality: required
+    question: Which statistical performance measure is specified?
+steps:
+  - id: verify_comparison_inputs
+    action: Confirm the exact candidate model list, evaluation dataset identity, and statistical performance measure before running any evaluation.
+    condition: A statistical model comparison request is received.
+  - id: freeze_evaluation_protocol
+    action: Lock the identical dataset split, preprocessing pipeline, and scoring definition across all candidate models so comparisons share one baseline.
+    condition: All candidate models, evaluation dataset, and performance measure are confirmed.
+  - id: compute_comparable_metrics
+    action: Evaluate every candidate model on the frozen evaluation dataset using the specified measure and record raw outputs alongside run metadata.
+    condition: The evaluation protocol is frozen and runnable on every candidate model.
+  - id: compile_comparison_table
+    action: Produce a side-by-side comparison table with exact measure values, units, evaluation dataset identifier, and observed failures or skipped runs.
+    condition: Scoring outputs are collected for all candidate models.
+method_selection: Use uniform batch scoring on the identical frozen evaluation dataset whenever all candidate models are runnable; run a quick dry-run check on a small sample first if runtime or compatibility is uncertain.
+evidence_rules:
+  - Every reported score must come from observed evaluation output on the confirmed evaluation dataset using the specified measure.
+  - Missing candidate models, unavailable datasets, or unspecified measures hold the comparison rather than being inferred or filled from prior reports.
+  - Model run failures, timeouts, or incompatible inputs must be logged explicitly instead of being silently dropped from the comparison.
+disqualifiers:
+  - Comparing models evaluated on different dataset splits, different preprocessing pipelines, or incompatible performance measures.
+  - Substituting training-set scores, memory estimates, or published claims for observed evaluation-dataset measurements.
+  - Expanding scope to train, tune, or develop new models inside the comparison task.
+checks:
+  - criterion: Every candidate model in the confirmed list is scored on the same evaluation dataset using the exact specified measure.
+    evidence: Side-by-side comparison table plus raw scorer logs showing identical dataset checksum, measure name, and score per model ID.
+  - criterion: No unconfirmed inputs were inferred and model development or unrelated outputs are excluded from the deliverable.
+    evidence: Input checklist recording confirmed names for candidate_models, evaluation_dataset, and measure with scope limited to comparison output.
+bad_paths:
+  - case: Comparison proceeds while candidate_models, evaluation_dataset, or measure is missing or inferred from defaults.
+    invariant: Hold the comparison until all three required inputs are explicitly identified and confirmed.
+  - case: Scores for different models are computed on mismatched splits or with slightly different metric definitions.
+    invariant: Every compared score originates from the single frozen evaluation dataset and exact specified measure definition.
+sources:
+  - ref: SRC-1
+    origin: "O*NET task 21827 (SOC 15-2051.00), MA gold card onet-21827"

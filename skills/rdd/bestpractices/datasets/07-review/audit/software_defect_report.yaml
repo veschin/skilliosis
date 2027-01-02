@@ -1,0 +1,57 @@
+id: software_defect_report
+kind: procedure
+stage: 07-review
+category: audit
+status: verified
+title_ru: Регистрация и передача отчёта о дефекте ПО
+summary_en: Document a confirmed observed software defect in the designated bug tracker and communicate it to the designated developer destination.
+applies: When an observed software defect must be documented in a bug tracking system and reported to developers.
+excludes: Implementing or fixing the defect, testing software, and other development work are outside this deliverable.
+tags_ru:
+  - дефект
+  - баг_трекер
+  - отчётность
+  - коммуникация
+  - разработка
+tags_en:
+  - defect_report
+  - bug_tracker
+  - issue_documentation
+  - developer_handoff
+  - audit
+inputs:
+  - name: observed_defect
+    materiality: required
+    question: What observed software defect is to be documented?
+  - name: bug_tracker
+    materiality: required
+    question: Which bug tracking system is to be used?
+  - name: developer_destination
+    materiality: required
+    question: Which software developer should receive the defect report?
+steps:
+  - id: verify_defect_inputs
+    action: Confirm the observed defect details, the target bug tracking system, and the developer destination before creating or sending any record.
+    condition: A request to document and report an observed software defect is received.
+  - id: record_defect_in_tracker
+    action: Log the documented observed defect inside the confirmed bug tracking system using factual observed behavior without modifying code or re-running unrelated tests.
+    condition: Both observed_defect and bug_tracker are explicitly provided and confirmed.
+  - id: communicate_to_developer
+    action: Send the recorded defect report reference to the confirmed developer destination so the recipient can act on the documented issue.
+    condition: The defect record exists in bug_tracker and developer_destination is confirmed.
+return_trigger: Return to the requester if observed_defect is unconfirmed, bug_tracker is unspecified, or developer_destination is missing before recording or sending the report.
+checks:
+  - criterion: The observed defect is recorded factually in the confirmed bug_tracker with an observable record identifier.
+    evidence: Bug tracker issue URL or ticket ID showing the logged observed defect details and timestamp.
+  - criterion: The defect report is delivered to the confirmed developer_destination without code fixes or extra testing edits.
+    evidence: Notification receipt or message link referencing the tracker ID plus clean working tree showing no code changes.
+bad_paths:
+  - case: Drafting or filing a defect report when observed_defect is unconfirmed or assumed.
+    invariant: Keep defect documentation and reporting blocked until the observed defect is provided and confirmed.
+  - case: Filing into an arbitrary default tracker when bug_tracker is unspecified.
+    invariant: Keep tracker-dependent documentation blocked until the bug tracking system is provided and confirmed.
+  - case: Sending the report to an assumed recipient or attempting to fix the defect inline.
+    invariant: Keep communication blocked until developer_destination is confirmed and exclude defect fixes and software testing.
+sources:
+  - ref: SRC-1
+    origin: O*NET task 14641 (SOC 15-1253.00, request onet-14641, archetype software_defect_report)

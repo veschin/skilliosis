@@ -1,0 +1,64 @@
+id: analytical_input_validation
+kind: research_method
+stage: 03-research-review
+category: screening
+status: verified
+title_ru: Валидация входных данных для анализа
+summary_en: Define data requirements and assess gathered information as valid for a stated analysis objective by applying judgment and statistical tests.
+applies: When validating whether gathered information satisfies defined data requirements for a known analysis objective prior to executing downstream analysis.
+excludes: Excludes performing the downstream analysis the validated information would feed.
+tags_ru:
+  - валидация_данных
+  - требования_к_данным
+  - статистические_тесты
+  - проверка_входных_данных
+  - скрининг
+tags_en:
+  - analytical_input_validation
+  - data_requirements
+  - statistical_tests
+  - data_quality
+  - input_screening
+inputs:
+  - name: analysis_objective
+    materiality: required
+    question: "What analysis objective is this work intended to support? (basis: O1; if unknown, keep the objective unresolved; do not infer it or assess input suitability against an assumed objective.)"
+  - name: source_dataset
+    materiality: required
+    question: "What dataset or information source is available to gather information from? (basis: O1; if unknown, keep the source unresolved; do not treat a filename or an unprovided source as an available dataset.)"
+  - name: data_requirements
+    materiality: required
+    question: "What data requirements apply to the information to be gathered? (basis: O1; if unknown, keep the requirements unresolved; do not invent project-specific requirements or infer them from the dataset alone.)"
+steps:
+  - id: verify_required_inputs
+    action: Confirm that analysis_objective, source_dataset, and data_requirements are each explicitly supplied and accessible; hold unresolved items open without assumption.
+    condition: An analytical input validation request is received.
+  - id: apply_judgment_and_tests
+    action: Assess the gathered information against each defined data requirement using documented judgment criteria and statistical tests appropriate to the data type and objective.
+    condition: All three required inputs (analysis_objective, source_dataset, data_requirements) are resolved and accessible.
+  - id: report_validity_status
+    action: Record pass, fail, or unresolved status per data requirement with observed test outputs, stopping before any downstream analysis execution.
+    condition: Judgment review and statistical checks have executed on the accessible dataset.
+method_selection: Select judgment checks for semantic/contextual fit against the analysis objective and statistical tests matching the measured variable types and stated data requirements before running downstream analysis.
+evidence_rules:
+  - Every validity assessment must trace to an accessible source_dataset, a stated analysis_objective, and an explicit data requirement.
+  - Statistical test outputs must report actual executed results; a filename or unprovided source cannot be treated as an available dataset.
+disqualifiers:
+  - Assessing input suitability against an inferred or assumed analysis_objective.
+  - Treating a bare filename or unprovided source as a validated or available dataset.
+  - Inventing project-specific data_requirements or inferring them solely from the dataset itself.
+checks:
+  - criterion: Every data requirement has an explicit validity status backed by documented judgment or an executed statistical test result.
+    evidence: Validation report table listing each data requirement ID, applied test or judgment rule, observed output value, and pass/fail/unresolved status.
+  - criterion: Missing analysis_objective, unprovided source_dataset, or absent data_requirements remain marked unresolved rather than inferred.
+    evidence: Input-gate checklist showing provenance for each of the three inputs and confirming zero validation claims against missing inputs.
+  - criterion: Validation stops prior to executing the downstream analysis that the validated inputs would feed.
+    evidence: Scope check of the output artifact verifying only input-validation results appear and downstream analytical findings or models are absent.
+bad_paths:
+  - case: Assessing dataset suitability by inventing data_requirements from the dataset itself or assuming an unstated analysis_objective.
+    invariant: Keep missing analysis_objective and data_requirements unresolved; do not infer objectives or invent project-specific requirements from the dataset alone.
+  - case: Treating a filename mention as an accessible dataset, or proceeding to run the downstream analysis inside the validation step.
+    invariant: Require an actually provided, accessible source_dataset and exclude downstream analysis from this deliverable.
+sources:
+  - ref: ONET-7382
+    origin: "O*NET Task 7382 (SOC 15-2031.00) via legacy MA gold card datasets/gold/7382/card.json"

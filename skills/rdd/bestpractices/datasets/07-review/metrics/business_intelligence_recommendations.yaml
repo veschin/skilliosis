@@ -1,0 +1,61 @@
+id: business_intelligence_recommendations
+kind: research_method
+stage: 07-review
+category: metrics
+status: verified
+title_ru: Рекомендации на основе синтеза данных бизнес-аналитики
+summary_en: Synthesize confirmed current business intelligence or trend data into actionable recommendations directed at a confirmed target action or decision.
+applies: When producing recommendations for action supported by synthesized current business intelligence or trend data for a confirmed target action or decision.
+excludes: Making the decisions the recommendations support, or executing the recommended actions, is not part of this deliverable.
+tags_ru:
+  - бизнес_аналитика
+  - рекомендации
+  - данные_трендов
+  - синтез_данных
+  - поддержка_решений
+tags_en:
+  - business_intelligence
+  - recommendations
+  - trend_data
+  - data_synthesis
+  - decision_support
+inputs:
+  - name: analysis_results
+    materiality: required
+    question: What current business intelligence or trend data is available to support the recommendations, and how is it confirmed?
+  - name: recommendation_target
+    materiality: required
+    question: What action or decision are the recommendations intended to support, and how is that target confirmed?
+steps:
+  - id: confirm_data_and_target
+    action: Verify that current business intelligence or trend data is confirmed and that the target decision or action is explicitly stated.
+    condition: A request for business-intelligence-backed recommendations has been received.
+  - id: define_synthesis_criteria
+    action: Freeze relevance, recency, and aggregation criteria mapping input BI or trend metrics to the confirmed recommendation_target before synthesizing options.
+    condition: Both analysis_results and recommendation_target are confirmed.
+  - id: synthesize_supported_recommendations
+    action: Combine the confirmed trend data into candidate recommendations showing explicit evidence links, assumptions, and expected directional impact on the target.
+    condition: Synthesis criteria are frozen and verified data covers the target scope.
+  - id: screen_out_decision_execution
+    action: Audit outputs to confirm recommendations inform the decision without claiming authority to make the decision or execute recommended actions.
+    condition: Draft recommendations with evidence links are prepared.
+method_selection: Use descriptive trend aggregation when historical time series cleanly bound the target, comparative cohort or segment synthesis when multiple drivers compete, and gap-to-target attribution when explicit decision thresholds are provided; freeze criteria before drafting recommendations.
+evidence_rules:
+  - Every recommendation must cite the specific current business intelligence metric, trend dataset, period, and synthesis rule that supports it.
+  - Missing, stale, or unconfirmed analysis_results must be reported as unresolved and block dependent recommendations rather than filled with speculation.
+disqualifiers:
+  - Stale or unconfirmed BI/trend datasets lacking documented provenance or coverage for the stated recommendation_target.
+  - Recommendations that omit supporting metric links, decide on behalf of stakeholders, or prescribe unauthorized execution of actions.
+checks:
+  - criterion: Both analysis_results and recommendation_target are confirmed with documented provenance before recommendations are drafted.
+    evidence: Evidence register listing confirmed BI/trend source datasets, data freshness timestamps, and verbatim target decision statement.
+  - criterion: Every recommendation links to verified synthesized metrics and excludes decision-making or action execution claims.
+    evidence: Recommendation matrix pairing each proposed action with supporting metric locators, period, and explicit non-execution boundary note.
+bad_paths:
+  - case: Recommendations are issued without confirmed current BI or trend data, relying on assumptions or generic best practices.
+    invariant: Keep analysis_results unresolved and block recommendations that lack confirmed supporting data.
+  - case: Analyst assumes authority to approve the decision or execute the recommended operational actions.
+    invariant: Deliver evidence-backed recommendations only; making decisions and executing recommended actions remain strictly excluded.
+sources:
+  - ref: SRC-1
+    origin: "O*NET Task 16149 (SOC 15-2051.01), MA gold card onet-16149"

@@ -1,0 +1,58 @@
+id: network_observability_procedure
+kind: procedure
+stage: 08-integration
+category: delivery
+status: verified
+title_ru: Регламент наблюдения, прогнозирования и отчётности по сети
+summary_en: Define a procedure to track, project, or report network availability, reliability, capacity, or utilization without executing those activities.
+applies: When asked to document a procedure for tracking, projecting, or reporting availability, reliability, capacity, or utilization within a defined network scope.
+excludes: Performing the actual tracking, capacity projection, monitoring collection, or report generation is out of scope.
+tags_ru:
+  - наблюдаемость_сети
+  - доступность
+  - надёжность
+  - ёмкость
+  - утилизация
+tags_en:
+  - network_observability
+  - availability
+  - reliability
+  - capacity
+  - utilization
+inputs:
+  - name: network_scope
+    materiality: required
+    question: "What network scope does the procedure cover?"
+  - name: measure
+    materiality: required
+    question: "Which availability, reliability, capacity, or utilization measure or measures does the procedure address?"
+  - name: observation_purpose
+    materiality: required
+    question: "Which of tracking, projection, or reporting should the procedure serve?"
+steps:
+  - id: bind_scope_measures_purpose
+    action: Confirm the covered network scope, exact measures (availability, reliability, capacity, or utilization), and observation purpose (tracking, projection, or reporting); leave missing items unresolved without inferring them.
+    condition: A network observability procedure has been requested.
+  - id: define_metric_semantics
+    action: Specify metric definitions, measurement units, data collection points, sampling cadence, and data quality checks for each confirmed measure in scope.
+    condition: network_scope, measure, and observation_purpose are explicitly confirmed.
+  - id: author_purpose_workflow
+    action: Document the repeatable workflow steps for each requested purpose (tracking thresholds, projection inputs and assumptions, or reporting schedule and audience).
+    condition: Metric definitions and collection points are documented.
+  - id: verify_deliverable_boundary
+    action: Confirm the output defines the repeatable procedure only and excludes live monitoring output, forecasts, or completed status reports.
+    condition: Draft observability procedure is complete.
+return_trigger: "Return to requester clarification if network_scope, the target measure (availability, reliability, capacity, utilization), or observation_purpose (tracking, projection, reporting) is unresolved."
+checks:
+  - criterion: Procedure explicitly covers only the confirmed network scope, measures, and observation purposes with clear definitions and units.
+    evidence: Procedure specification table mapping each confirmed measure and purpose to its formula/definition, unit, collection point, and cadence.
+  - criterion: No executed tracking logs, generated forecasts, or completed network reports are substituted for the procedure.
+    evidence: Review checklist verifying the artifact contains repeatable instructions rather than one-off operational measurements.
+bad_paths:
+  - case: Silently choosing availability or utilization metrics when the measure input was not specified, or assuming reporting when tracking was requested.
+    invariant: Keep unresolved measure and observation_purpose fields explicitly blocked rather than selecting or inferring them.
+  - case: Delivering a one-time utilization snapshot or forecast chart instead of the requested observation procedure.
+    invariant: Deliver the repeatable procedure only; exclude performing the tracking, projection, or reporting itself.
+sources:
+  - ref: ONET-18973
+    origin: "O*NET task 18973 (SOC 15-1241.00), MA gold card onet-18973 (18973/card.json); note source supplies deliverable and fields only, procedural steps and checks authored as draft."

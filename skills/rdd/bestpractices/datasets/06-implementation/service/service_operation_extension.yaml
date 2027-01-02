@@ -1,0 +1,127 @@
+id: service_operation_extension
+kind: engineering_rule
+stage: 06-implementation
+category: service
+status: verified
+title_ru: Добавление новой операции в существующий сервис
+summary_en: Expose a new caller-visible operation on a service that already exists.
+applies: A new callable operation is requested for an existing service. That scope
+  may be recognized even when the caller's intended domain result is still unknown.
+excludes: Creating a new service, changing only an existing operation, or an internal
+  refactor. A generic request to add an endpoint does not identify the domain behavior;
+  do not assume a read, write, protocol, public audience or compatibility rule.
+tags_ru:
+- эндпоинт
+- операция
+- сервис
+- апи
+- api
+- совместимость
+- разработка
+tags_en:
+- service_operation_extension
+- endpoint
+- api
+- rpc
+- http
+- backwards_compatibility
+- aip
+inputs:
+- name: service_context
+  materiality: required
+  question: Which existing service is to gain an operation?
+- name: behavior
+  materiality: required
+  question: Who calls the operation, and what should that caller obtain or change?
+- name: input
+  materiality: project
+  question: Which caller-supplied data or presence constraints affect that result?
+- name: output
+  materiality: project
+  question: Which caller-visible return or state evidence must the operation produce?
+- name: protocol
+  materiality: project
+  question: What interface protocol does the existing service use for this caller?
+steps:
+- id: service_operation_observed
+  action: Inspect the existing interface and exercise the new operation with a representative
+    request through that interface (P2); derive expected observations from agreed
+    behavior.
+  condition: An existing service and the new operation's domain effect are established.
+- id: existing_public_contract_preserved
+  action: Review the API delta with the actual policy and exercise affected old requests
+    or clients; use P1 and P3–P7 only where Google AIP scope applies or the project
+    adopts it.
+  condition: The operation affects an AIP-governed or equivalent independently consumed
+    public API and its existing same-major consumer surface.
+rules:
+- id: aip180_consumer_scope
+  condition: Considering whether to apply Google AIP-180.
+  guidance: Its model has independent consumers, potentially multiple languages, and
+    no enforced common upgrade; specific guidance generally assumes protobuf and JSON
+    (P10). For a same-team or upgrade-controlled service inspect its own promises;
+    the public policy is not automatic.
+- id: aip180_new_component
+  condition: Adding a method or other component to an in-scope API without a major-version
+    change.
+  guidance: New components are generally allowed under AIP-180. Maintain the existing
+    consumer contract; the ban on new required fields applies to existing request
+    messages or resources, not a wholly new request type used only by a new method.
+- id: aip180_no_new_required_request_field
+  condition: Adding a field to an existing request message or resource of a public
+    or independently consumed API covered by AIP-180, with no major-version change.
+  guidance: Do not add a required field. Check the scope of the actual consumer contract;
+    a wholly new request type or a same-team service without this policy is not covered
+    by this rule.
+- id: aip180_preserve_omission_behavior
+  condition: Adding a client-populated field to the existing surface of an API covered
+    by AIP-180 without a major-version change.
+  guidance: An optional addition may be compatible only with applicable compatibility
+    requirements met; when the field is omitted, preserve prior behavior.
+- id: aip203_optional_to_required
+  condition: Changing an existing protobuf request field under AIP-203 field behavior.
+  guidance: Changing an implicitly or explicitly optional existing field to REQUIRED
+    is backwards incompatible.
+- id: aip203_required_to_optional
+  condition: Relaxing an existing protobuf request field under AIP-203 field behavior.
+  guidance: Changing REQUIRED to OPTIONAL is listed as compatible for field behavior;
+    this does not establish compatibility of unrelated implementation, wire or semantic
+    changes.
+checks:
+- criterion: A client invokes the operation against a controlled fixture and receives
+    the expected response or observes the intended state change. Route registration
+    or a successful status on its own does not establish the domain result.
+  evidence: Client request/response log or fixture state dump proving the caller-visible
+    domain result through the real service interface.
+- criterion: Diff against the prior contract and observe affected old requests with
+    previous valid inputs and any new optional field omitted. Under AIP scope, no
+    new required field is imposed on any existing request or resource, and prior behavior
+    is preserved. Without the old contract or representative client, report a compatibility
+    evidence gap, not success.
+  evidence: Contract diff against the prior API schema plus execution log of old valid
+    client requests with new optional fields omitted (or explicit gap report).
+bad_paths:
+- case: Route returns HTTP 200 without verifying actual domain state or payload.
+  invariant: Observe the real caller-visible domain response or state change against
+    a controlled fixture.
+- case: New required field added to an existing public request message without major
+    version bump.
+  invariant: Preserve prior valid requests with new optional fields omitted; report
+    compatibility evidence gap if prior contract is absent.
+sources:
+- ref: P2
+  origin: gRPC Core concepts, Service definition (interface construct)
+- ref: P3
+  origin: Google AIP-180, Guidance (consumer and deployment scope)
+- ref: P1
+  origin: Google AIP-180, Adding components (same-major change guidance)
+- ref: P4
+  origin: Google AIP-180, Adding components (required fields rule)
+- ref: P5
+  origin: Google AIP-180, Adding components (preserved default behavior rule)
+- ref: P6
+  origin: Google AIP-203, Backwards compatibility (optional-to-required rule)
+- ref: P7
+  origin: Google AIP-203, Backwards compatibility (required-to-optional rule)
+- ref: P10
+  origin: Google AIP-180, Guidance (transport format assumption)

@@ -1,0 +1,57 @@
+id: warehouse_process_model
+kind: procedure
+stage: 04-design
+category: process
+status: verified
+title_ru: Моделирование процессов хранилища данных
+summary_en: Design a data warehouse process model covering the requested sourcing, loading, transformation, and extraction scope without implementing, executing, or verifying a built system.
+applies: When designing a data warehouse process model for confirmed sourcing, loading, transformation, and extraction scope from project evidence.
+excludes: Implementing or executing the modeled processes, or verifying a built system, is not part of this deliverable.
+tags_ru:
+  - хранилище_данных
+  - модель_процессов
+  - трансформация
+  - проектирование
+tags_en:
+  - data_warehouse
+  - process_model
+  - etl_design
+  - sourcing_loading
+inputs:
+  - name: warehouse_scope
+    materiality: required
+    question: What warehouse process scope is requested, confirmed from the customer's request or other project evidence?
+  - name: data_sources
+    materiality: required
+    question: Which data sources are in scope, confirmed from the customer's request or other project evidence?
+  - name: warehouse_process_requirements
+    materiality: required
+    question: What requirements govern the warehouse processes, confirmed from the customer's request or other project evidence?
+steps:
+  - id: bind_process_inputs
+    action: Confirm warehouse_scope, data_sources, and warehouse_process_requirements from the customer's request or other project evidence before modeling.
+    condition: A data warehouse process modeling request is received with unresolved inputs.
+  - id: model_process_flows
+    action: Model the requested sourcing, loading, transformation, and extraction flows strictly within the confirmed warehouse_scope, data_sources, and requirements.
+    condition: warehouse_scope, data_sources, and warehouse_process_requirements are confirmed from project evidence.
+  - id: confirm_design_only_boundary
+    action: Check that the process model traces every flow to confirmed requirements and excludes process implementation, execution, or verification of a built system.
+    condition: Draft warehouse process model has been produced.
+return_trigger: Return to requirements clarification if warehouse_scope, data_sources, or warehouse_process_requirements are missing, inferred without evidence, or if evaluation criteria for the model are not supplied.
+checks:
+  - criterion: warehouse_scope, data_sources, and warehouse_process_requirements are confirmed from project evidence prior to finalizing the model.
+    evidence: Model preamble referencing confirmed customer request or project artifacts for scope, sources, and process requirements.
+  - criterion: Process model covers each requested part of sourcing, loading, transformation, and extraction without inventing extra sources or rules.
+    evidence: Flow inventory table mapping each modeled process stage to its confirmed data source and requirement identifier.
+  - criterion: Deliverable excludes implementation code, execution artifacts, and built-system verification reports.
+    evidence: Output directory listing confirming only process model design artifacts are delivered.
+bad_paths:
+  - case: Inferring warehouse_scope or data_sources from generic occupational task wording.
+    invariant: Keep scope and source identities unresolved until confirmed from customer request or project evidence.
+  - case: Inventing transformation rules or constraints absent from warehouse_process_requirements.
+    invariant: Keep missing requirements unresolved; do not invent rules or constraints.
+  - case: Including process execution or built-system verification inside a modeling-only deliverable.
+    invariant: Keep implementation, execution, and built-system verification strictly outside this deliverable scope.
+sources:
+  - ref: SRC-1
+    origin: "MA gold card onet-16132 (O*NET task 16132, SOC 15-1243.01); A1/A2 unsupported in source card"

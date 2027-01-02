@@ -1,0 +1,58 @@
+id: network_architecture_design
+kind: procedure
+stage: 04-design
+category: architecture
+status: verified
+title_ru: Проектирование архитектуры сети
+summary_en: Create a conceptual, logical, or physical network design matching the requested network scope and confirmed requirements without implementing or operating it.
+applies: When asked to design a conceptual, logical, or physical network architecture against a defined scope and confirmed requirements.
+excludes: Implementation, deployment, configuration, and ongoing operation of the designed network are out of scope.
+tags_ru:
+  - архитектура_сети
+  - концептуальный_проект
+  - логический_проект
+  - физический_проект
+  - топология
+tags_en:
+  - network_architecture
+  - conceptual_design
+  - logical_design
+  - physical_design
+  - topology
+inputs:
+  - name: network_scope
+    materiality: required
+    question: "What network scope is to be designed?"
+  - name: network_requirements
+    materiality: required
+    question: "What requirements must the network design satisfy?"
+  - name: network_design_level
+    materiality: required
+    question: "Which requested design level or levels apply: conceptual, logical, or physical?"
+steps:
+  - id: confirm_scope_and_level
+    action: Record the bounded network scope, confirmed requirements, and requested design level or levels (conceptual, logical, or physical); leave dependent decisions unresolved when inputs are missing.
+    condition: A network architecture design request has been received.
+  - id: model_requested_levels
+    action: Produce the requested design artifacts strictly at the confirmed level or levels (conceptual topology/roles, logical addressing/routing/segmentation, or physical links/devices/interfaces).
+    condition: network_scope, network_requirements, and network_design_level are confirmed.
+  - id: trace_requirements
+    action: Map each confirmed requirement to the specific design element that satisfies it, flagging any gap or conflict explicitly rather than inventing requirements.
+    condition: Draft design artifacts exist for all requested levels.
+  - id: enforce_design_boundary
+    action: Remove any deployment scripts, operational runbooks, or live device configurations so the output remains strictly a network design deliverable.
+    condition: Requirement traceability matrix is complete.
+return_trigger: "Return to requirements clarification if network_scope is ambiguous, network_requirements contain unconfirmed assumptions, or network_design_level (conceptual, logical, physical) is unresolved."
+checks:
+  - criterion: Delivered design matches every requested level (conceptual, logical, or physical) and covers the full agreed network scope.
+    evidence: Design artifact index listing each requested level with corresponding diagrams/tables scoped to network_scope.
+  - criterion: Every confirmed requirement traces to a concrete design element with zero unconfirmed invented requirements.
+    evidence: Traceability table mapping requirement IDs from network_requirements to design components, links, or policies.
+bad_paths:
+  - case: Jumping directly to physical cabling or device configs when only a conceptual or logical design was requested, or silently omitting a requested level.
+    invariant: Produce only and all requested network_design_level outputs without guessing or dropping explicitly requested levels.
+  - case: Inventing throughput, redundancy, or security requirements to fill missing network_requirements inputs.
+    invariant: Leave requirement-dependent design decisions unresolved until requirements are explicitly confirmed.
+sources:
+  - ref: ONET-18967
+    origin: "O*NET task 18967 (SOC 15-1241.00), MA gold card onet-18967 (18967/card.json); note source supplies deliverable and fields only, procedural steps and checks authored as draft."

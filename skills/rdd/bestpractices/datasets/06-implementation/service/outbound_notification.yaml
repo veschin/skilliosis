@@ -1,0 +1,76 @@
+id: outbound_notification
+kind: engineering_rule
+stage: 06-implementation
+category: service
+status: verified
+title_ru: Отправка исходящих уведомлений во внешний канал
+summary_en: Send application-originated content to a designated external messaging
+  destination.
+applies: An intended recipient outside the application should receive a message. This
+  can be combined with separately requested scheduled execution.
+excludes: Scheduler configuration alone, internal log output, inbound messages, or
+  a human reading acknowledgment. Channel Adapter is not a required new component.
+tags_ru:
+- уведомление
+- алерт
+- сообщение
+- телеграм
+- канал
+- отправка
+tags_en:
+- outbound_notification
+- alert
+- messaging
+- channel
+- telegram
+- email
+- delivery
+inputs:
+- name: channel
+  materiality: required
+  question: Which outward communication channel is requested?
+- name: recipient
+  materiality: required
+  question: Who should receive the message?
+- name: content
+  materiality: required
+  question: What information should the recipient receive? An example is enough.
+steps:
+- id: notification_received_at_destination
+  action: Use the configured channel's send and destination readback (Telegram sendMessage
+    is a text example, M3–M4); test with representative content.
+  condition: Channel, audience and expected content are established and a controlled
+    destination is authorized.
+rules:
+- id: notify_authorized_dest
+  condition: Testing outbound notification delivery.
+  guidance: Send test payloads strictly to an authorized controlled destination; never
+    send test runs to production audiences.
+- id: notify_receipt_distinction
+  condition: Reporting notification verification evidence.
+  guidance: Report local send log, provider acknowledgment, and destination readback
+    as distinct claims; never equate trigger logs with receipt.
+checks:
+- criterion: Observe the matching message at the authorized destination and verify
+    audience and content. If only provider acknowledgment is observable, report that
+    only and leave destination receipt unverified.
+  evidence: Readback screenshot/log from the authorized test destination verifying
+    recipient and rendered content, or provider delivery receipt marked unverified
+    at destination.
+bad_paths:
+- case: Test message sent to a production or unauthorized channel.
+  invariant: Send test payloads strictly to an authorized controlled destination and
+    verify rendered content there.
+- case: Local trigger log treated as proof of external delivery.
+  invariant: Distinguish local send attempt, provider acknowledgment, and destination
+    readback; never claim unverified receipt.
+sources:
+- ref: M1
+  origin: Hohpe and Woolf, Enterprise Integration Patterns, Channel Adapter (outgoing
+    side of pattern)
+- ref: M2
+  origin: Telegram Bot API, sendMessage (chat_id parameter)
+- ref: M3
+  origin: Telegram Bot API, sendMessage (text operation)
+- ref: M4
+  origin: Telegram Bot API, sendMessage (success response)

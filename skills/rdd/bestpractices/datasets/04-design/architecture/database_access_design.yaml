@@ -1,0 +1,54 @@
+id: database_access_design
+kind: procedure
+stage: 04-design
+category: architecture
+status: verified
+title_ru: Проектирование структур доступа к базе данных
+summary_en: Designs of database application structures—interfaces, data transfer mechanisms, global temporary tables, data partitions, or function-based indexes—that enable efficient access of the generic database structure.
+applies: When designing database application structures to enable efficient access of an existing generic database structure given a known database context and data access requirements.
+excludes: Implementing or deploying the designed database applications is not part of this deliverable.
+tags_ru:
+  - база_данных
+  - проектирование_доступа
+  - партиционирование
+  - индексы
+  - временные_таблицы
+tags_en:
+  - database_access_design
+  - data_transfer
+  - partitioning
+  - function_based_indexes
+  - temporary_tables
+inputs:
+  - name: database_context
+    materiality: required
+    question: "Which database context must the access design address? (basis: MA; if unknown, leave the database context unbound and block context-dependent design decisions.)"
+  - name: data_access_requirements
+    materiality: required
+    question: "Which data access requirements must the design meet? (basis: MA; if unknown, leave the requirements unbound and block design decisions that depend on them.)"
+steps:
+  - id: bind_context_and_requirements
+    action: Record the verified database context and data access requirements from primary documentation; leave any missing input explicitly unbound and block decisions that depend on it.
+    condition: A request asks for designs of database application structures over a generic database structure.
+  - id: design_access_structures
+    action: Specify only the applicable access structures—such as interfaces, data transfer mechanisms, global temporary tables, data partitions, or function-based indexes—traced directly to each bound access requirement.
+    condition: Both database_context and data_access_requirements are bound to verified evidence.
+  - id: verify_scope_boundary
+    action: Confirm the deliverable stops at access-structure design and contains no application implementation or deployment artifacts.
+    condition: Candidate database access structure designs are drafted.
+return_trigger: Either database_context or data_access_requirements is missing or contradictory, forcing a return to Stage 1/2 to resolve inputs before finalizing access-structure decisions.
+checks:
+  - criterion: Every proposed database application structure (interface, data transfer mechanism, global temporary table, data partition, or function-based index) traces to a bound data access requirement and database context.
+    evidence: Design traceability table mapping each access structure element to its exact requirement ID and database context attribute, with zero unbound references.
+  - criterion: No implementation code, DDL execution, or deployment steps are included in the deliverable.
+    evidence: Scope review of the produced design artifact confirming only structural access specifications are present and deployment/implementation sections are absent.
+  - criterion: Missing database context or data access requirements explicitly block dependent design decisions rather than being inferred.
+    evidence: Open-questions block listing any unbound input alongside the specific design decisions held in blocked status.
+bad_paths:
+  - case: Design selects partitions, function-based indexes, or global temporary tables while database_context or data_access_requirements remain unbound.
+    invariant: Keep unknown inputs unbound and block context-dependent or requirement-dependent design decisions until verified evidence is supplied.
+  - case: Design task drifts into implementing or deploying database application code instead of producing the access design.
+    invariant: Restrict the deliverable to designs of database application structures; implementation and deployment remain excluded.
+sources:
+  - ref: ONET-16110
+    origin: "O*NET Task 16110 (SOC 15-1243.00) via legacy MA gold card datasets/gold/16110/card.json"

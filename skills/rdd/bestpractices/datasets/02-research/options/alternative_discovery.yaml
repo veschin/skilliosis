@@ -1,0 +1,72 @@
+id: alternative_discovery
+kind: research_method
+stage: 02-research
+category: options
+status: verified
+title_ru: Поиск альтернативных решений и технологий
+summary_en: Find candidate options that plausibly fit a stated decision need.
+applies: A search for products, technologies or approaches to meet a need or replace
+  an incumbent; bounded to a candidate list with fit notes.
+excludes: A comparison of already-known candidates without a search, a separately
+  requested eligibility report, a migration plan or implementation.
+tags_ru:
+- поиск
+- альтернативы
+- технологии
+- кандидаты
+- замена
+- ресерч
+tags_en:
+- alternative_discovery
+- options
+- candidates
+- research
+- literature_search
+- replacement
+inputs:
+- name: target
+  materiality: required
+  question: What kind of option should the search return?
+- name: incumbent
+  materiality: conditional
+  question: If this is a replacement, what must it replace?
+- name: use_case
+  materiality: required
+  question: What workload or use case should a candidate support?
+steps:
+- id: candidate_list
+  action: Use NASA's related-systems literature search (D7); record the source and
+    how each option fits the stated use case.
+  condition: A candidate search is requested and the target and use case are known.
+method_selection: Use primary-source literature and related-systems search bounded
+  to the stated target and use case; do not substitute a benchmark for discovery.
+evidence_rules:
+- Every candidate option must cite an identifiable primary source and a concrete fit
+  note for the stated use case.
+- If zero candidates qualify, record exact search queries, inspected sources, and
+  disqualification reasons.
+disqualifiers:
+- Candidates listed from memory without an identifiable source or fit rationale.
+- Unsupported suitability or superiority claims presented as verified facts.
+checks:
+- criterion: 'Inspect the delivered list: every candidate has an identifiable source
+    and fit note. If none are verified, the result instead records what was searched
+    and why no candidate qualified.'
+  evidence: Candidate table listing each option's source URL/document and fit rationale,
+    or a search log naming queried sources and disqualification reasons.
+bad_paths:
+- case: Candidate listed from memory without verifiable source or fit rationale.
+  invariant: Every candidate must include an identifiable source and concrete fit
+    note for the stated use case.
+- case: Search returns zero qualifying options.
+  invariant: Record exact search scope, queries, and why each inspected candidate
+    failed rather than inventing options.
+sources:
+- ref: D1
+  origin: NASA Systems Engineering Handbook, §6.8.1.2.2, Identify Alternative Solutions
+    (activity)
+- ref: D2
+  origin: NASA Systems Engineering Handbook, §6.8.1.2, Process Activities (context)
+- ref: D7
+  origin: NASA Systems Engineering Handbook, §6.8.1.2.2, Identify Alternative Solutions
+    (search method)

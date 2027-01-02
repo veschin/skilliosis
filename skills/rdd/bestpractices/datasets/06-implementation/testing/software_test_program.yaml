@@ -1,0 +1,61 @@
+id: software_test_program
+kind: engineering_rule
+stage: 06-implementation
+category: testing
+status: verified
+title_ru: Программа тестирования ПО по областям качества
+summary_en: Define a software test program covering customer-requested quality areas anchored strictly to a confirmed target revision and design basis.
+applies: When designing a test program for customer-requested software quality areas, which may include database impacts, software scenarios, regression testing, negative testing, error or bug retests, and usability.
+excludes: Software implementation and debugging, which are independently commissioned deliverables outside this test-program scope.
+tags_ru:
+  - программа_тестирования
+  - качество
+  - регрессия
+  - негативные_тесты
+  - сценарии
+tags_en:
+  - test_program
+  - quality_areas
+  - regression_testing
+  - negative_testing
+  - usability
+inputs:
+  - name: target_under_test
+    materiality: required
+    question: What software or software revision is the test program for?
+  - name: design_basis
+    materiality: required
+    question: What customer-provided requirements, design materials, or other basis should inform the test program?
+steps:
+  - id: bind_revision_and_basis
+    action: Record the exact software or revision identifier and the customer-provided requirements or design materials governing the test program.
+    condition: Customer requests a test program for specific software quality areas.
+  - id: map_quality_areas
+    action: Map each requested quality area such as database impacts, software scenarios, regression testing, negative testing, error or bug retests, and usability to verifiable test objectives derived from design_basis.
+    condition: Both target_under_test and design_basis are explicitly confirmed.
+  - id: publish_test_program
+    action: Output the structured test program defining scope, target quality areas, and exclusions without implementing or debugging production software.
+    condition: All requested quality areas trace directly to confirmed requirements or design materials.
+rules:
+  - id: unresolved_target_guard
+    condition: When the target software or software revision is not explicitly specified.
+    guidance: Keep target_under_test unresolved and do not substitute a filename, source identifier, or assumed revision.
+  - id: unresolved_basis_guard
+    condition: When customer-provided requirements or design materials are missing or ambiguous.
+    guidance: Keep design_basis unresolved and do not infer requirements or design choices into the test program.
+  - id: quality_area_traceability
+    condition: When specifying coverage for database impacts, scenarios, regression, negative testing, bug retests, or usability.
+    guidance: Include only quality areas requested by the customer and trace every test objective to the confirmed design_basis.
+checks:
+  - criterion: The test program explicitly names the confirmed software revision and customer-provided design_basis.
+    evidence: Test program header referencing the exact target revision ID and linked requirements or design document identifiers.
+  - criterion: Every listed quality area and test objective maps to a customer-requested area with zero implementation or debugging changes.
+    evidence: Traceability table connecting each objective to a requested quality area plus repository diff confirming no production code edits.
+bad_paths:
+  - case: Substituting a filename or guessed commit hash as target_under_test when revision is unspecified.
+    invariant: Keep target_under_test unresolved until the exact software or revision is confirmed.
+  - case: Inferring unstated customer requirements or adding implementation and debugging fixes inside the test program task.
+    invariant: Every objective traces to confirmed design_basis and software implementation and debugging remain excluded.
+sources:
+  - ref: SRC-1
+    origin: O*NET task 14640 (SOC 15-1253.00, request onet-14640, archetype software_test_program)

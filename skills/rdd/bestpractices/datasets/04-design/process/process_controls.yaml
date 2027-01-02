@@ -1,0 +1,63 @@
+id: process_controls
+kind: procedure
+stage: 04-design
+category: process
+status: verified
+title_ru: Проектирование контрольных точек и гейтов процесса
+summary_en: State who decides at a process control point, using what criterion and
+  evidence, and what follows each result.
+applies: A reusable process requires defined authority to start, branch, approve,
+  return or stop work at a named decision point.
+excludes: Listing work steps without any decision, accepting just one deliverable,
+  or designing a system access-control policy.
+tags_ru:
+- гейт
+- контроль
+- полномочия
+- решение
+- приемка
+- остановка
+tags_en:
+- process_controls
+- gate
+- decision_point
+- authority
+- postcondition
+- approval
+inputs:
+- name: decision_assignment
+  materiality: required
+  question: At which point must someone decide what, and which role has the authority?
+- name: completion_condition
+  materiality: conditional
+  question: If the decision can end the work, what observed condition lets it stop?
+steps:
+- id: control_point_enforceable
+  action: Denote the APQC control point (A7); record actor responsibility, entry or
+    exit conditions, and dispositions using the related SPEM constructs (S8, S6, S7).
+  condition: A repeatable control point and its decision role and criterion are established.
+return_trigger: Walkthrough shows work can be declared complete while a mandatory
+  postcondition is false or decision authority is unnamed.
+checks:
+- criterion: 'Walk a case with sufficient evidence and one without it: the stated
+    role can choose the documented disposition from the evidence and the work cannot
+    be declared complete while a required postcondition is false.'
+  evidence: Control-point specification plus walkthrough logs of both a sufficient-evidence
+    case (approved) and a missing-evidence case (blocked).
+bad_paths:
+- case: Control gate allows completion while a mandatory postcondition is false or
+    unverified.
+  invariant: Walk both sufficient-evidence and missing-evidence cases; block completion
+    whenever a required postcondition fails.
+- case: Decision authority inferred from participation or tool access.
+  invariant: Name the responsible role, exact evidence criterion, and allowed dispositions
+    (approve/return/stop) explicitly.
+sources:
+- ref: A7
+  origin: APQC Cross-Industry PCF 7.4, p. 31, 21452 (process control activity)
+- ref: S7
+  origin: OMG SPEM 2.0 Method Content, WorkDefinition-postcondition (completion constraint)
+- ref: S8
+  origin: OMG SPEM 2.0 Method Content, RoleDefinition (responsibilities)
+- ref: S6
+  origin: OMG SPEM 2.0 Method Content, WorkDefinition-precondition (start constraint)

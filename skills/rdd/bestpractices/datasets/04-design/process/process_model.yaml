@@ -1,0 +1,67 @@
+id: process_model
+kind: procedure
+stage: 04-design
+category: process
+status: verified
+title_ru: Проектирование повторяемого рабочего процесса
+summary_en: Model how repeatable work moves from an entry condition to a beneficiary-visible
+  result.
+applies: The request is for a reusable workflow for repeated work within an identifiable
+  process boundary.
+excludes: A date-bound plan for one pilot, reporting past performance, or specifying
+  only who decides at a known control point.
+tags_ru:
+- процесс
+- воркфлоу
+- этапы
+- шаги
+- передача
+- проектирование
+tags_en:
+- process_model
+- workflow
+- stages
+- handoffs
+- apqc
+- spem
+inputs:
+- name: goal
+  materiality: required
+  question: Who benefits from the process and what observable result should it produce?
+- name: workflow
+  materiality: conditional
+  question: What starts a case, what steps or handoffs are known, and where should
+    it end?
+steps:
+- id: reusable_workflow_walked_through
+  action: Model the APQC activity (A4) with SPEM's goal, entry constraints, steps
+    and work products (S1, S6, S5, S3). Walk a representative case through the model.
+  condition: The beneficiary, desired result and boundary of the repeated work are
+    known.
+return_trigger: Representative case walkthrough fails to move from declared entry
+  precondition to observable beneficiary end state.
+checks:
+- criterion: A representative case starts under the declared entry condition, follows
+    the documented route and reaches the declared result with traceable handoffs.
+    Exercise each material branch represented in this scope or record its evidence
+    gap.
+  evidence: Documented process diagram/steps plus walkthrough trace of representative
+    happy and branch cases from entry condition to end state.
+bad_paths:
+- case: Workflow lacks explicit entry precondition or observable beneficiary end state.
+  invariant: Define concrete entry condition, ordered steps, work products, and observable
+    terminal result.
+- case: Material branch or error return loop left untested in walkthrough.
+  invariant: Walk both representative happy and branch/failure cases through the model
+    or record explicit evidence gaps.
+sources:
+- ref: A4
+  origin: APQC Cross-Industry PCF 7.4, p. 31, 16390 (process activity)
+- ref: S1
+  origin: OMG SPEM 2.0 Method Content, TaskDefinition (goal)
+- ref: S5
+  origin: OMG SPEM 2.0 Method Content, Step (work unit)
+- ref: S6
+  origin: OMG SPEM 2.0 Method Content, WorkDefinition-precondition (start constraint)
+- ref: S3
+  origin: OMG SPEM 2.0 Method Content, TaskDefinition (work products)

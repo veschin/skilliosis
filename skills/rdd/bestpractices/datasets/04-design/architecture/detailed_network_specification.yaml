@@ -1,0 +1,55 @@
+id: detailed_network_specification
+kind: procedure
+stage: 04-design
+category: architecture
+status: verified
+title_ru: Подготовка детальной спецификации сети
+summary_en: Prepare detailed network specifications—including diagrams, charts, equipment configurations, or recommended technologies—from a confirmed network design and scope.
+applies: When preparing detailed network specifications for an existing, confirmed network design and scope, including diagrams, charts, equipment configurations, or recommended technologies.
+excludes: Does not include implementing the specification or producing a new network design.
+tags_ru:
+  - спецификация_сети
+  - схемы_сети
+  - конфигурация_оборудования
+  - архитектура_сети
+  - рекомендуемые_технологии
+tags_en:
+  - network_specification
+  - network_diagrams
+  - equipment_configuration
+  - recommended_technologies
+  - network_scope
+inputs:
+  - name: network_design
+    materiality: required
+    question: What network design is in scope?
+  - name: network_scope
+    materiality: required
+    question: What network scope applies to the specification?
+steps:
+  - id: verify_confirmed_design_and_scope
+    action: Confirm both the network design and the network scope from customer-provided project evidence without inferring missing design decisions.
+    condition: A request to prepare detailed network specifications has been received.
+  - id: inventory_specification_artifacts
+    action: List the required specification artifacts (diagrams, charts, equipment configurations, or recommended technologies) traceable to the confirmed design and scope.
+    condition: Confirmed customer evidence defines both network_design and network_scope.
+  - id: author_detailed_specifications
+    action: Produce each in-scope diagram, chart, equipment configuration block, and technology recommendation with explicit traceability back to the confirmed network design.
+    condition: Specification artifact inventory matches the confirmed design and scope without gaps.
+  - id: verify_scope_boundary
+    action: Audit the drafted specification to confirm no new network design was invented and no implementation steps or live changes were executed.
+    condition: Draft specification artifacts are assembled for review.
+return_trigger: Customer-provided evidence for network_design or network_scope is missing, ambiguous, or contradictory, or drafting reveals that a new network design must be created before specification can proceed.
+checks:
+  - criterion: Both network_design and network_scope trace directly to confirmed customer-provided project evidence with no inferred boundaries.
+    evidence: Traceability matrix mapping each specification section to its source customer design document and scope statement reference.
+  - criterion: Deliverable contains only detailed specification artifacts (diagrams, charts, equipment configurations, recommended technologies) and excludes implementation actions.
+    evidence: Package manifest and diff confirming presence of specification artifacts only and absence of live deployment or change scripts.
+bad_paths:
+  - case: Specification author fills in missing network design details by guessing topologies or equipment roles instead of holding work.
+    invariant: Without customer-provided design evidence, defining design content is blocked and the design is never inferred.
+  - case: Work expands from documenting the confirmed design into producing a brand-new network design or executing the specification.
+    invariant: Hold the deliverable strictly to detailed specification of the confirmed design; exclude new design creation and implementation.
+sources:
+  - ref: SRC-1
+    origin: "O*NET Task 18982 (SOC 15-1241.00), MA gold card onet-18982"

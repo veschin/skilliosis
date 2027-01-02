@@ -1,0 +1,63 @@
+id: replicable_test_procedure_documentation
+kind: engineering_rule
+stage: 06-implementation
+category: testing
+status: verified
+title_ru: Документирование воспроизводимой процедуры тестирования
+summary_en: Document an existing test procedure so it ensures replicability and compliance with explicitly confirmed applicable standards.
+applies: When documenting an existing test procedure for replication and compliance with applicable standards.
+excludes: Does not include designing or executing tests, or independently evaluating compliance.
+tags_ru:
+  - документация
+  - воспроизводимость
+  - процедура_тестирования
+  - стандарты
+  - комплаенс
+tags_en:
+  - test_procedure
+  - replicability
+  - documentation
+  - standards_compliance
+  - testing
+inputs:
+  - name: existing_test_procedure
+    materiality: required
+    question: Which existing test procedure is to be documented for replication?
+  - name: applicable_standards
+    materiality: required
+    question: Which standards apply to the compliance of the test procedure?
+steps:
+  - id: confirm_procedure_and_standards
+    action: Obtain and confirm the exact existing test procedure document and the list of applicable standards governing compliance before authoring documentation.
+    condition: A request to document a test procedure for replicability and standards compliance is received.
+  - id: structure_replicable_steps
+    action: Rewrite the confirmed existing test procedure into clear, deterministic, reproducible instructions aligned strictly with the stated applicable standards.
+    condition: Both existing_test_procedure and applicable_standards are provided and confirmed.
+  - id: review_scope_boundary
+    action: Verify the finished document captures replicability and standards mapping without designing new tests, executing tests, or performing an independent compliance evaluation.
+    condition: Draft documentation of the existing test procedure is complete.
+rules:
+  - id: require_existing_procedure
+    condition: When the existing test procedure document is not provided or confirmed.
+    guidance: Keep procedure-dependent documentation blocked until the source procedure document is explicitly provided and confirmed.
+  - id: require_applicable_standards
+    condition: When applicable compliance standards are absent or unspecified.
+    guidance: Keep standards-dependent documentation blocked and do not invent standard names or section numbers.
+  - id: documentation_only_boundary
+    condition: When documenting the procedure for replication and compliance.
+    guidance: Do not design new test cases, execute tests, or issue an independent compliance evaluation verdict.
+checks:
+  - criterion: Every documented step reproduces the confirmed existing_test_procedure without altering test design or adding unverified steps.
+    evidence: Side-by-side mapping table linking each documented step to the corresponding item in existing_test_procedure.
+  - criterion: Every compliance reference names only confirmed applicable_standards without fabricated section numbers or execution claims.
+    evidence: Standards citation check listing each referenced standard verbatim alongside confirmation that no test execution or compliance verdict was emitted.
+bad_paths:
+  - case: Authoring a replicable procedure from memory when existing_test_procedure is missing.
+    invariant: Keep procedure-dependent work blocked until the existing test procedure document is provided and confirmed.
+  - case: Inventing standard identifiers or section numbers when applicable_standards is unspecified.
+    invariant: Keep standards-dependent documentation blocked until applicable standards are provided and confirmed.
+  - case: Executing the tests or issuing an independent compliance sign-off during documentation work.
+    invariant: Test design, test execution, and independent compliance evaluation remain excluded from this deliverable.
+sources:
+  - ref: SRC-1
+    origin: O*NET task 14648 (SOC 15-1253.00, request onet-14648, archetype replicable_test_procedure_documentation)

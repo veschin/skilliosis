@@ -1,0 +1,64 @@
+id: network_performance_analysis
+kind: research_method
+stage: 07-review
+category: metrics
+status: verified
+title_ru: Анализ производительности сети и отчётов ввода-вывода
+summary_en: Monitor and analyze network performance and data input/output reports to detect problems, identify inefficient computer resource use, or perform capacity planning.
+applies: When monitoring and analyzing network performance and reports on data input or output to produce findings for problem detection, resource-efficiency evaluation, or capacity planning.
+excludes: Does not include independently commissioned network changes, implementation, or other deliverables not explicitly requested.
+tags_ru:
+  - производительность_сети
+  - мониторинг_сети
+  - ввод_вывод
+  - планирование_емкости
+  - диагностика_проблем
+tags_en:
+  - network_performance
+  - network_monitoring
+  - input_output_reports
+  - capacity_planning
+  - resource_efficiency
+inputs:
+  - name: network_scope
+    materiality: required
+    question: What network scope is being assessed, and how is that scope confirmed?
+  - name: performance_observations
+    materiality: required
+    question: What performance observations or reports on data input or output are available, and how are they confirmed as applicable to the network scope?
+  - name: analysis_purpose
+    materiality: required
+    question: "Which purpose applies: detecting problems, identifying inefficient use of computer resources, performing capacity planning, or another purpose explicitly requested, and how is it confirmed?"
+steps:
+  - id: confirm_scope_and_purpose
+    action: Confirm the target network scope and the requested analysis purpose before inspecting observations or drawing findings.
+    condition: A network performance assessment request has been submitted with at least candidate scope metadata.
+  - id: validate_input_output_observations
+    action: Verify that every performance observation and data input or output report applies to the confirmed network scope and record measurement windows and units.
+    condition: Network scope is confirmed and raw observations or reports are available.
+  - id: select_analysis_protocol
+    action: Freeze the comparison baselines, thresholds, and analytical method aligned with the confirmed purpose before scanning bulk telemetry.
+    condition: Scope, applicable observations, and analysis purpose are all confirmed.
+  - id: synthesize_findings_without_changes
+    action: Produce evidence-backed findings detecting problems, inefficient resource use, or capacity constraints, strictly excluding unrequested network changes.
+    condition: Analysis protocol is frozen and verified telemetry covers the target scope.
+method_selection: Choose targeted log and input/output report inspection for bounded problem detection, baseline-vs-observed utilization profiling for resource-efficiency checks, or time-series trend extrapolation for capacity planning; freeze the selected method and baselines before collecting conclusions.
+evidence_rules:
+  - Every finding must cite the exact performance observation, input/output report locator, time window, and unit of measurement confirming the condition inside the declared network scope.
+  - Missing observations, unconfirmed scope mappings, or ambiguous baselines must be recorded as unresolved and block dependent findings rather than filled by inference.
+disqualifiers:
+  - Reports or telemetry whose applicability to the declared network scope is unconfirmed or spans mismatched observation windows.
+  - Unverified problem, inefficiency, or capacity claims lacking measured input/output data or conflating analysis with unauthorized network changes.
+checks:
+  - criterion: All three required inputs (network_scope, performance_observations, analysis_purpose) are confirmed and explicitly mapped before findings are reported.
+    evidence: Findings header table listing confirmed scope identifier, report filenames or query windows, measurement units, and stated analysis purpose.
+  - criterion: Every reported problem, inefficiency, or capacity finding cites verbatim observation metrics without proposing or executing unrequested network changes.
+    evidence: Structured findings table where each row links a metric value and source report locator to one finding, with zero change-execution commands included.
+bad_paths:
+  - case: Analysis begins on unconfirmed telemetry or reports from an adjacent segment, producing findings for the wrong network scope.
+    invariant: Keep observations unresolved and block scope-dependent analysis until applicability to the confirmed network scope is verified.
+  - case: Assessment slips into commissioning or executing network configuration changes that were not explicitly requested.
+    invariant: Restrict deliverable strictly to monitoring, analysis, and evidence-backed findings; exclude implementation and unrequested network changes.
+sources:
+  - ref: SRC-1
+    origin: "O*NET Task 18979 (SOC 15-1241.00), MA gold card onet-18979"

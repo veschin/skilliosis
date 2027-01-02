@@ -1,0 +1,66 @@
+id: automated_test_tool_development
+kind: engineering_rule
+stage: 06-implementation
+category: testing
+status: verified
+title_ru: Разработка инструмента автоматизированного тестирования
+summary_en: Design or develop an automated testing tool strictly against confirmed tool requirements and target under test, without executing test runs or producing test-results reports.
+applies: When designing or developing an automated testing tool governed by confirmed requirements and a confirmed target under test.
+excludes: Do not execute tests with the tool or produce a test-results report; the deliverable is the automated testing tool itself.
+tags_ru:
+  - автотесты
+  - инструмент_тестирования
+  - разработка
+  - требования
+  - контракт
+tags_en:
+  - automated_test_tool
+  - test_tooling
+  - engineering_rule
+  - requirements_traceability
+  - implementation
+inputs:
+  - name: test_tool_requirements
+    materiality: required
+    question: "What requirements govern the automated testing tool? If unresolved, hold requirements-dependent design and development work; do not infer or invent requirements."
+  - name: target_under_test
+    materiality: required
+    question: "What target is the automated testing tool intended to test? If unresolved, hold target-dependent design and development work; do not infer a target."
+steps:
+  - id: verify_requirements_and_target
+    action: Record every confirmed requirement and the exact target_under_test interface boundary before writing tool architecture or code.
+    condition: Both test_tool_requirements and target_under_test are supplied from authoritative sources.
+  - id: design_tool_contract
+    action: Define the tool CLI or API contract, input schemas, exit codes, and error reporting strictly from the confirmed requirements without adding test-execution campaigns.
+    condition: Requirements and target boundary are confirmed and contain no unresolved contradictions.
+  - id: implement_tool_artifact
+    action: Build the automated testing tool artifact and minimal packaging needed to invoke it against the specified target interface.
+    condition: Tool contract is finalized and traces directly to test_tool_requirements.
+  - id: verify_scope_boundary
+    action: Inspect delivered files and outputs to confirm the deliverable is the tool itself and does not include executed test-run results or invented requirements.
+    condition: Tool implementation is ready for handoff.
+rules:
+  - id: no_inferred_requirements
+    condition: test_tool_requirements is missing, ambiguous, or incomplete for a requested capability.
+    guidance: Hold requirements-dependent design and development work immediately; do not infer or invent requirements to unblock coding.
+  - id: no_inferred_target
+    condition: target_under_test is unspecified or lacks a verifiable interface boundary.
+    guidance: Hold target-dependent design and development work; never guess the target system, protocol, or schema.
+  - id: deliverable_boundary_only
+    condition: Completing and packaging the automated testing tool for handoff.
+    guidance: Deliver the automated testing tool itself; do not execute tests with the tool against the target or produce a test-results report within this scope.
+checks:
+  - criterion: Every implemented capability and interface option of the automated testing tool traces to a confirmed entry in test_tool_requirements.
+    evidence: Traceability table mapping each tool command, flag, or module path to its source requirement identifier.
+  - criterion: Tool adapter targets the confirmed target_under_test interface without hardcoded assumptions for an unconfirmed system.
+    evidence: Source file listing and interface schema reference showing explicit binding to the declared target_under_test contract.
+  - criterion: Handoff bundle contains the automated testing tool deliverable and excludes executed test-results reports.
+    evidence: Repository diff and output directory listing confirming no test-run result report artifacts were generated.
+bad_paths:
+  - case: Engineer invents missing requirements or assumes a target system to start coding early.
+    invariant: Hold requirements-dependent or target-dependent work until test_tool_requirements and target_under_test are confirmed.
+  - case: Task expands to running test campaigns with the tool and delivering a test-results report instead of the tool itself.
+    invariant: Keep scope strictly to designing or developing the automated testing tool; do not execute tests or report test results.
+sources:
+  - ref: ONET-14659
+    origin: "O*NET Task 14659 (SOC 15-1253.00) via metacognitive-autonomy gold card onet-14659"

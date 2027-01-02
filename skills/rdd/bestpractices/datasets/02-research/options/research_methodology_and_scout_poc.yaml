@@ -1,0 +1,77 @@
+id: research_methodology_and_scout_poc
+kind: research_method
+stage: 02-research
+category: options
+status: verified
+title_ru: Выбор методологии исследования и разведочные PoC до сбора данных
+summary_en: Design the optimal research methodology, run 1 to 2 cheap scout PoCs on high-signal hypotheses to surface candidates, and freeze rival options, criteria, and disconfirming checks before collecting decision-bearing outcomes.
+applies: Stage 02-research for comparative evaluations, solution discovery, external evidence verification, or architectural trade-off studies before running bulk data collection or full benchmarks.
+excludes: Skip for trivial one-off lookups or narrow fact extraction from an already completed single result; do not collect decision-bearing final outcomes before the methodology is frozen.
+tags_ru:
+  - ресерч
+  - методология
+  - разведочный_poc
+  - гипотезы
+  - альтернативы
+  - заморозка
+tags_en:
+  - research_method
+  - scout_poc
+  - preregistration
+  - rival_options
+  - disconfirming_evidence
+  - discovery
+inputs:
+  - name: problem_and_constraints
+    materiality: required
+    question: What concrete decision problem, volume, SLA, existing decisions, and contradictions define the research scope?
+  - name: candidate_seed_hypotheses
+    materiality: required
+    question: Which owner-proposed solutions and high-signal alternative hypotheses should be screened first?
+  - name: primary_source_access
+    materiality: conditional
+    question: Which official docs, engineering blogs, papers, or local datasets are accessible as primary sources?
+steps:
+  - id: define_problem_and_resolve_contradictions
+    action: "Record exact owner wording, authorized scope, input boundaries, and constraints; resolve contradicting inputs before searching or running experiments."
+    condition: A research request or hypothesis comparison enters Stage 02-research.
+  - id: audit_owner_options_and_discover_alternatives
+    action: "Critically examine the owner's proposed solutions for hidden assumptions, then search primary sources to discover alternatives and label each by maturity (production practice, vendor claim, or research prototype)."
+    condition: Problem constraints and scope boundaries are documented.
+  - id: run_cheap_scout_pocs
+    action: "Design the optimal research method and run 1 to 2 cheap, bounded scout PoCs on the highest-signal hypotheses to reveal surprising failure modes or promising candidates before committing to bulk collection."
+    condition: Paper screening leaves high-impact unknowns that can be probed cheaply without collecting final decision-bearing outcomes.
+  - id: screen_mandatory_vs_preferred
+    action: "Separate mandatory eligibility criteria (pass, fail, unknown) from preferred features and do not rank a discovery-only candidate list or incomparable results."
+    condition: Candidate options and scout observations have been gathered.
+  - id: preregister_and_freeze_methodology
+    action: "Record problem, alternatives, closest rival, disconfirming observation, common units, controls, negative cases, and stopping rules, then freeze the methodology before collecting decision-bearing outcomes."
+    condition: Discovery and scout PoCs are complete and the study is ready for outcome collection.
+method_selection: Choose primary-source inspection when authoritative published specifications answer the mandatory criteria directly; choose 1 to 2 cheap scout PoCs when behavior under real inputs or contention is unknown; escalate to a frozen comparative evaluation only after criteria, closest rival, and disconfirming observations are registered.
+evidence_rules:
+  - Every factual finding from discovery must cite a primary source (vendor doc, engineering blog, paper, or local snapshot) with verbatim quote and URL or file locator.
+  - Mark any reasoning from memory or analogy explicitly as [INFERENCE] and report missing public data explicitly as unknown or NOT FOUND.
+  - Use planning/discovery tags for inputs gathered before freeze and keep decision-bearing outcome collection strictly after methodology freeze.
+disqualifiers:
+  - Bulk data collection or ranking conclusions produced before methodology, mandatory criteria, closest rival, and disconfirming checks are frozen.
+  - Secondary aggregator or marketing claims cited as proven behavior when an original primary source exists or can be checked.
+  - Mixing incompatible measurement units, unmatched trial conditions, or unverified assumptions into a single ranking.
+checks:
+  - criterion: Research methodology explicitly registers problem, alternatives, closest rival, mandatory vs preferred criteria, disconfirming observation, and stopping reasons before bulk collection.
+    evidence: Frozen design artifact (such as design.json or preregistration record) containing all required fields and timestamp/seal prior to outcome runs.
+  - criterion: Every candidate option lists its maturity class, primary-source quote and locator, weak assumptions, and what remains to be verified.
+    evidence: Alternatives table with columns for option, pros, cons, maturity, primary source with verbatim quote, and verification check.
+  - criterion: Any scout PoC executed during discovery is clearly bounded, low-cost, and separated from final decision-bearing evidence.
+    evidence: Discovery log distinguishing planning/scout artifacts from post-freeze outcome runs and naming the decision each scout informed.
+bad_paths:
+  - case: Agent jumps straight to dumping large volumes of web pages or benchmark runs without selecting a methodology or defining criteria.
+    invariant: Select the highest-signal method and run at most 1 to 2 cheap scout PoCs first; freeze criteria and rival options before collecting decision-bearing outcomes.
+  - case: Agent agrees uncritically with the owner's initial proposal and searches only for confirming material.
+    invariant: Act as a scientific opponent; expose hidden assumptions, register the closest rival, and define a concrete disconfirming observation before testing.
+  - case: Discovery cites secondary aggregator sites instead of opening and quoting the primary source.
+    invariant: Open primary sources directly, keep quotes verbatim in the original language, and flag secondary sources only when the original is unreachable.
+sources:
+  - ref: SRC-1
+    origin: "owner skill: evidence-based-research/SKILL.md (phases 0-4, discovery, preregistration, freeze, MA method boundary)"
+  - ref: SRC-2
+    origin: "owner skill: researcher/SKILL.md (scientific opponent workflow, maturity labels, primary-source quote+URL rules)"

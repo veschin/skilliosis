@@ -1,0 +1,55 @@
+id: network_disaster_recovery_plan
+kind: procedure
+stage: 08-integration
+category: delivery
+status: verified
+title_ru: План аварийного восстановления сети
+summary_en: Author a disaster recovery plan for a specified network scope addressing confirmed recovery requirements without executing the recovery itself.
+applies: When asked to create a network disaster recovery plan for a defined network scope and confirmed recovery requirements.
+excludes: Executing the disaster recovery, performing live failovers, or deploying backup infrastructure is out of scope.
+tags_ru:
+  - аварийное_восстановление
+  - план_восстановления
+  - сеть
+  - отказоустойчивость
+  - непрерывность
+tags_en:
+  - disaster_recovery
+  - network_resilience
+  - recovery_plan
+  - continuity
+  - failover_plan
+inputs:
+  - name: network_scope
+    materiality: required
+    question: "What network scope must the plan cover?"
+  - name: recovery_requirements
+    materiality: required
+    question: "What recovery requirements must the plan address?"
+steps:
+  - id: bind_scope_and_requirements
+    action: Confirm the covered network scope and explicit recovery requirements (such as target recovery objectives or priorities supplied by the requester); leave missing items unresolved without inferring them.
+    condition: A network disaster recovery plan has been requested.
+  - id: map_failure_scenarios
+    action: Enumerate critical failure scenarios for the in-scope network components and dependencies, linking each scenario to the affected recovery requirements.
+    condition: network_scope and recovery_requirements are explicitly established.
+  - id: document_recovery_sequence
+    action: Write the ordered recovery, restoration, escalation, and verification sequence for each mapped failure scenario, including roles, prerequisites, and decision triggers.
+    condition: Failure scenarios for the bound scope are documented.
+  - id: exclude_live_execution
+    action: Confirm the deliverable is strictly a written recovery plan and contains no claims of executed recovery, live cutovers, or untested failover success.
+    condition: Draft recovery plan document is assembled.
+return_trigger: "Return to requester clarification if network_scope omits critical boundaries or recovery_requirements are missing or inferred rather than confirmed."
+checks:
+  - criterion: Every confirmed recovery requirement and in-scope network segment is addressed by documented failure scenarios and ordered recovery steps.
+    evidence: Coverage matrix linking each network_scope asset and recovery_requirements item to plan sections and restoration triggers.
+  - criterion: Plan clearly separates documented recovery instructions from live execution evidence and makes no unverified claim that recovery was executed.
+    evidence: Review note verifying plan language uses prescriptive instructions and marks any unexecuted tests as pending verification.
+bad_paths:
+  - case: Inferring RTO, RPO, or covered network segments from memory when recovery_requirements or network_scope are absent.
+    invariant: Keep missing network_scope and recovery_requirements unresolved rather than fabricating recovery targets.
+  - case: Reporting a disaster recovery plan as proven recovery readiness or actually performing live recovery actions during planning.
+    invariant: Produce only the disaster recovery plan deliverable; exclude executing the recovery itself.
+sources:
+  - ref: ONET-18968
+    origin: "O*NET task 18968 (SOC 15-1241.00), MA gold card onet-18968 (18968/card.json); note source supplies deliverable and fields only, procedural steps and checks authored as draft."

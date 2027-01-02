@@ -1,0 +1,61 @@
+id: warehouse_business_rule_implementation
+kind: engineering_rule
+stage: 06-implementation
+category: service
+status: verified
+title_ru: Реализация подтверждённых бизнес-правил хранилища данных
+summary_en: Implement confirmed business rules for a target data warehouse revision via stored procedures, middleware, or other technologies without specifying the business rules themselves.
+applies: When implementing already-confirmed business rules against a confirmed data warehouse revision using stored procedures, middleware, or other agreed technologies.
+excludes: Specifying the business rules themselves is not part of this deliverable.
+tags_ru:
+  - хранилище_данных
+  - бизнес_правила
+  - хранимые_процедуры
+  - разработка
+tags_en:
+  - data_warehouse
+  - business_rules
+  - stored_procedures
+  - implementation
+inputs:
+  - name: business_rules
+    materiality: required
+    question: Which business rules are to be implemented?
+  - name: warehouse_revision
+    materiality: required
+    question: Which warehouse revision is the implementation target?
+steps:
+  - id: bind_rules_and_revision
+    action: Confirm the exact set of approved business_rules and the target warehouse_revision before writing any stored procedure, middleware, or other implementation code.
+    condition: A request to implement warehouse business rules has been received.
+  - id: implement_confirmed_rules
+    action: Implement only the confirmed business_rules against the bound warehouse_revision using the selected stored procedure, middleware, or other technology.
+    condition: business_rules and warehouse_revision are resolved from project evidence.
+  - id: trace_implementation_to_rules
+    action: Record explicit traceability linking each implemented routine or middleware component to its confirmed rule identifier and target warehouse revision.
+    condition: Implementation code for the confirmed rules has been authored.
+rules:
+  - id: no_unconfirmed_rules
+    condition: A business rule is absent, draft, or lacks confirmation in project evidence.
+    guidance: Hold the rule unresolved and do not implement any business rule that has not been confirmed.
+  - id: bind_target_revision
+    condition: The target warehouse_revision is missing or ambiguous.
+    guidance: Block implementation against a specific warehouse revision until the exact target revision is confirmed.
+  - id: no_rule_specification
+    condition: A caller asks the implementation step to invent or define missing business policy.
+    guidance: Do not specify business rules during implementation; route missing rule definitions back to the specification owner.
+checks:
+  - criterion: Every implemented stored procedure, middleware unit, or code artifact maps to a confirmed rule in business_rules.
+    evidence: Traceability table or commit summary pairing each implemented module name with a confirmed business rule reference.
+  - criterion: Implementation targets the confirmed warehouse_revision with no unconfirmed rules introduced.
+    evidence: Revision identifier in deployment metadata or migration header matching the confirmed warehouse_revision and diff free of unapproved rules.
+bad_paths:
+  - case: Implementing guessed or unconfirmed business rules to avoid blocking delivery.
+    invariant: Hold unconfirmed rules unresolved and never implement rules lacking confirmation.
+  - case: Specifying or altering business rules inside stored procedures or middleware instead of implementing confirmed ones.
+    invariant: Keep business rule specification strictly outside this implementation deliverable.
+  - case: Coding against an assumed warehouse revision when warehouse_revision is unresolved.
+    invariant: Block revision-specific implementation until warehouse_revision is confirmed from project evidence.
+sources:
+  - ref: SRC-1
+    origin: "MA gold card onet-16125 (O*NET task 16125, SOC 15-1243.01); A1/A2 unsupported in source card"

@@ -108,3 +108,8 @@ E0 -> E1 -> E2 -> E3 -> E4 -> E5. E3 starts only after TZ and task contract are 
 - Artifact formats (TZ, TODO, task frontmatter, scenarios, evidence) are fixed in `docs/contracts/rdd-artifacts.md`.
 - Tasks live in `tasks/`; Gherkin lives in `scenarios/`; TODO is only an index.
 - A conflicting task stops and records a blocker; it does not silently change the contract.
+
+## 2027-01-02 Amendment — Canonical 8-Stage E2E & Embedded Bestpractices Subskill
+
+- Supersedes the external `ma` reference inside FR-12 with the embedded `bestpractices` YAML->SQLite v3 subskill (`bestpractices/SUBSKILL.md`, `bestpractices/bestpractices.sqlite`, 4 typed templates, 76 verified practices across `00-cross-cutting` and `01-analysis`..`08-integration`).
+- Locks the canonical 8-stage E2E lifecycle (`01-analysis`..`08-integration`) plus cross-cutting PoC/review layer (`00-cross-cutting`) as the single top-level flow for complex tasks, restricting Stage 1 exclusively to the future target result, boundaries, constraints, and failure scenarios; the ten-step loop runs strictly as a leaf-task sub-loop inside Stages 6-8.

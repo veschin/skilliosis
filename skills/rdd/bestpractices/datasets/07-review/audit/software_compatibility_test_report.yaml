@@ -1,0 +1,54 @@
+id: software_compatibility_test_report
+kind: procedure
+stage: 07-review
+category: audit
+status: verified
+title_ru: Отчёт о тестировании совместимости ПО
+summary_en: Report how the software under test behaves across explicitly named programs, hardware, operating systems, or network environments.
+applies: When testing and reporting compatibility of software against specified programs, hardware, operating systems, or network environments.
+excludes: Functional feature testing of the software's own capabilities.
+tags_ru:
+  - совместимость
+  - тестирование
+  - окружения
+  - отчёт
+  - аудит
+tags_en:
+  - compatibility_testing
+  - environment_matrix
+  - test_report
+  - interoperability
+  - audit
+inputs:
+  - name: target_under_test
+    materiality: required
+    question: Which software is placed under compatibility test?
+  - name: compatibility_targets
+    materiality: required
+    question: With which programs, hardware, operating systems, or network environments must compatibility be tested?
+steps:
+  - id: confirm_software_and_targets
+    action: Confirm the exact software placed under compatibility test and enumerate every requested program, hardware, operating system, or network environment target.
+    condition: A software compatibility test request is received.
+  - id: verify_compatibility_matrix
+    action: Run the prescribed or approved compatibility check for target_under_test against each named compatibility target and record actual observed behavior per target.
+    condition: target_under_test, compatibility_targets, and the approved test method or criteria are confirmed.
+  - id: compile_compatibility_report
+    action: Publish the compatibility test result matrix stating observed behavior for each named target while excluding functional feature testing of the software's own capabilities.
+    condition: All confirmed compatibility targets have recorded observations or explicit blocked entries.
+return_trigger: Return to the requester if target_under_test is unidentified, any compatibility_target is unnamed, or no compatibility test method and acceptance criteria are approved.
+checks:
+  - criterion: Every named compatibility target has an explicit observed compatibility outcome or blocked status in the report.
+    evidence: Compatibility matrix table listing target_under_test, each compatibility_target, environment version, and raw observed output.
+  - criterion: Report scope covers environment and interoperability behavior only, excluding functional feature testing of the software's own capabilities.
+    evidence: Scope review note confirming every matrix entry checks compatibility against a named target rather than standalone feature logic.
+bad_paths:
+  - case: Running compatibility checks before the software under test is identified.
+    invariant: Hold the compatibility test until target_under_test is explicitly identified.
+  - case: Reporting compatibility for unnamed programs, hardware, OSes, or networks.
+    invariant: Hold testing against any compatibility target that has not been explicitly named.
+  - case: Substituting functional feature tests for compatibility checks against requested targets.
+    invariant: Functional feature testing of the software's own capabilities remains excluded from the compatibility report.
+sources:
+  - ref: SRC-1
+    origin: O*NET task 14655 (SOC 15-1253.00, request onet-14655-compatibility, archetype software_compatibility_test_report)

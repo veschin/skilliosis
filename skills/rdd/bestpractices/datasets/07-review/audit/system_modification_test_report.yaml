@@ -1,0 +1,54 @@
+id: system_modification_test_report
+kind: procedure
+stage: 07-review
+category: audit
+status: verified
+title_ru: Отчёт о тестировании предлагаемых изменений системы
+summary_en: Produce test findings for proposed system modifications before implementation against an explicitly confirmed test basis.
+applies: When test findings are required for proposed system modifications prior to implementation.
+excludes: Implementing system modifications and other deliverables not included in this test-findings scope.
+tags_ru:
+  - тестирование
+  - изменения
+  - аудит
+  - отчёт
+  - верификация
+tags_en:
+  - system_modification
+  - test_report
+  - pre_implementation
+  - test_findings
+  - audit
+inputs:
+  - name: target_under_test
+    materiality: required
+    question: What proposed system modification is the target under test?
+  - name: test_basis
+    materiality: required
+    question: What test basis applies to the target under test?
+steps:
+  - id: confirm_target_and_basis
+    action: Confirm the exact proposed system modification under test and the authoritative test basis defining evaluation criteria before running any check.
+    condition: A pre-implementation test-findings request has been received.
+  - id: execute_scoped_verification
+    action: Evaluate the confirmed proposed modification solely against the stated test basis and record observed pass, fail, or blocked outcomes with raw evidence.
+    condition: Both target_under_test and test_basis are explicitly identified and approved.
+  - id: assemble_findings_report
+    action: Compile the test findings separating observed results, deviations from the test basis, and unresolved blockers without proposing or applying implementation changes.
+    condition: Verification checks for the proposed modification have completed or hit a documented blocker.
+return_trigger: Return to the requesting stage if target_under_test is unresolved, test_basis is missing or contradictory, or verification requires implementing the modification to proceed.
+checks:
+  - criterion: Every test finding in the report traces explicitly to the confirmed target_under_test and stated test_basis.
+    evidence: Findings matrix mapping each result row to a specific proposed modification item and test_basis criterion with raw run output.
+  - criterion: Unresolved targets or missing test criteria are recorded as blocked rather than filled with inferred assumptions.
+    evidence: Report blocker table showing unresolved inputs and confirming zero fabricated pass results for blocked items.
+bad_paths:
+  - case: Selecting or inferring a proposed system modification when target_under_test is missing.
+    invariant: Keep target_under_test unresolved and keep testing that target blocked until explicitly identified.
+  - case: Inventing acceptance criteria when test_basis is absent to produce a pass report.
+    invariant: Keep test_basis unresolved and block assessment against criteria until an authoritative basis is confirmed.
+  - case: Implementing the proposed modification while tasked only with pre-implementation test findings.
+    invariant: Modification implementation remains excluded from the test-findings deliverable.
+sources:
+  - ref: SRC-1
+    origin: O*NET task 14639 (SOC 15-1253.00, request onet-14639, archetype system_modification_test_report)

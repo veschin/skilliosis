@@ -1,0 +1,42 @@
+# Template: kind=research_method
+# Use for: research methodology design, option discovery, comparative evaluation, eligibility screening, evidence distillate audit.
+id: example_research_method_id
+kind: research_method
+stage: 02-research
+category: options
+status: draft
+title_ru: Краткое русское название методики исследования
+summary_en: One-sentence English summary of the research or audit methodology.
+applies: Exact condition when this research methodology applies.
+excludes: Exact boundaries where this methodology MUST NOT be applied.
+tags_ru:
+  - ресерч
+  - методология
+  - факты
+tags_en:
+  - research_method
+  - evidence
+  - evaluation
+inputs:
+  - name: decision_question
+    materiality: required
+    question: What concrete decision or hypothesis must the research resolve?
+steps:
+  - id: select_and_freeze_method
+    action: Choose the highest-signal research method (or cheap scout PoC) and freeze criteria before bulk collection.
+    condition: Research scope and target decision are established.
+method_selection: Rule for choosing between primary-source inspection, controlled scout PoC, or comparative experiment before bulk work.
+evidence_rules:
+  - Every factual claim must link to a verbatim quote, observed tool output, or reproducible measurement with provenance label.
+  - Missing evidence is reported as NOT FOUND or unknown, never filled from memory.
+disqualifiers:
+  - Opinion wording without source anchor, unverified secondary blog claims, or incomparable benchmark units.
+checks:
+  - criterion: Every published finding traces to verified evidence and complies with the registered research method.
+    evidence: Audit table or distillate artifact showing provenance labels, source locators, and zero unverified claims.
+bad_paths:
+  - case: Bulk data collection or conclusions start before research methodology and criteria are chosen.
+    invariant: Freeze methodology, rival options, and disconfirming checks before gathering decision-bearing outcomes.
+sources:
+  - ref: SRC-1
+    origin: Exact primary source, skill, or standard name (no invented section numbers).

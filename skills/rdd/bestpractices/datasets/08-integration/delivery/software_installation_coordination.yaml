@@ -1,0 +1,58 @@
+id: software_installation_coordination
+kind: procedure
+stage: 08-integration
+category: delivery
+status: verified
+title_ru: Координация установки программного обеспечения
+summary_en: Coordinate the installation of a named software system in a confirmed target environment within the explicitly requested installation scope.
+applies: When coordinating installation of the specific software system or deployment artifact named in the request for a confirmed target environment and installation scope.
+excludes: Software development, procurement, operation, and post-installation support are excluded; the duty covers coordinating the installation only.
+tags_ru:
+  - установка_по
+  - координация_развертывания
+  - целевая_среда
+  - артефакт_развертывания
+  - объем_установки
+tags_en:
+  - software_installation
+  - deployment_coordination
+  - target_environment
+  - deployment_artifact
+  - installation_scope
+inputs:
+  - name: deployment_artifact
+    materiality: required
+    question: What software system or deployment artifact is to be installed?
+  - name: target_environment
+    materiality: required
+    question: What target environment is the installation intended for?
+  - name: installation_scope
+    materiality: required
+    question: What installation scope is requested?
+steps:
+  - id: confirm_installation_inputs
+    action: Verify the exact deployment_artifact, target_environment, and installation_scope from the request without inferring any value from role or task IDs.
+    condition: A software installation coordination request has been submitted.
+  - id: sequence_installation_handoffs
+    action: Build the coordination schedule identifying installation participants, prerequisites, handoff order, and target environment access dependencies within the confirmed scope.
+    condition: Artifact identity, target environment, and installation scope are all explicitly confirmed.
+  - id: coordinate_execution_and_log_status
+    action: Track completion of each scheduled installation step against the confirmed scope and record observed completion status and handoff timestamps.
+    condition: Coordination schedule and prerequisites are confirmed with responsible participants.
+  - id: close_coordination_boundary
+    action: Confirm the named software system is installed in the target environment and hand off cleanly without drifting into operations or post-installation support.
+    condition: All in-scope installation steps report completed status.
+return_trigger: Deployment artifact, target environment, or installation scope is unconfirmed, or coordination encounters missing prerequisites or out-of-scope requests for development, procurement, operation, or post-installation support.
+checks:
+  - criterion: All three required inputs (deployment_artifact, target_environment, installation_scope) are explicitly confirmed before scheduling or executing coordination steps.
+    evidence: Installation intake record showing exact artifact name/version, target environment identifier, and signed-off scope boundary.
+  - criterion: Coordination covers installation handoffs only and excludes development, procurement, operation, and post-installation support tasks.
+    evidence: Completed coordination log with participant handoff timestamps and zero open development, procurement, or ongoing support action items.
+bad_paths:
+  - case: Coordinator guesses the software artifact or target environment from an occupation code or prior project instead of waiting for confirmation.
+    invariant: Keep unresolved artifact, environment, or scope fields blocked and never infer them from task identifiers or neighboring work.
+  - case: Coordination duty expands into ongoing system operation, bug fixes, procurement, or post-installation support.
+    invariant: Enforce strict installation-only scope and stop or redirect requests for development, procurement, operation, or post-installation support.
+sources:
+  - ref: SRC-1
+    origin: "O*NET Task 21666 (SOC 15-1252.00), MA gold card onet-21666"

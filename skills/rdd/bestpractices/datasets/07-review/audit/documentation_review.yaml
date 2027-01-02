@@ -1,0 +1,61 @@
+id: documentation_review
+kind: procedure
+stage: 07-review
+category: audit
+status: verified
+title_ru: Ревью программной документации и отчёт о замечаниях
+summary_en: Review in-scope software documentation for technical accuracy, compliance, completeness, or risk mitigation and report findings without rewriting the documents.
+applies: Assessment tasks requesting a review of software documentation for technical accuracy, compliance, completeness, or risk mitigation.
+excludes: Does not rewrite or correct the documentation; only the review findings are requested.
+tags_ru:
+  - ревью_документации
+  - техническая_точность
+  - полнота_документов
+  - аудит_рисков
+tags_en:
+  - documentation_review
+  - technical_accuracy
+  - compliance_check
+  - risk_mitigation
+inputs:
+  - name: review_focus
+    materiality: required
+    question: "Which review purpose applies: technical_accuracy, compliance, completeness, or risk_mitigation? (If unknown, clarify before scoping; do not guess.)"
+  - name: documentation_scope
+    materiality: required
+    question: Which software documentation is in scope for the review? (If absent, hold the review until the documentation in scope is identified and bound.)
+  - name: review_criteria
+    materiality: required
+    question: What criteria or references define technical accuracy, compliance, or completeness for this documentation? (If absent, hold findings until governing criteria are identified.)
+  - name: risk_context
+    materiality: conditional
+    question: Which risks should the documentation review mitigate? (Required when review_focus is risk_mitigation; otherwise hold the risk-mitigation portion until identified.)
+steps:
+  - id: confirm_focus_and_scope
+    action: Confirm review_focus among technical_accuracy, compliance, completeness, or risk_mitigation, and inventory every document version in documentation_scope before starting checks.
+    condition: A software documentation review request is received.
+  - id: bind_governing_criteria
+    action: Map each in-scope document to its applicable review_criteria (and risk_context when review_focus is risk_mitigation), flagging any ungrounded criterion as unresolved.
+    condition: review_focus and documentation_scope are identified and frozen.
+  - id: inspect_and_record_findings
+    action: Inspect each in-scope document against the bound criteria and record every discrepancy with exact document locator, violated criterion, observed defect, and severity or risk link.
+    condition: Governing review_criteria (and risk_context if applicable) are confirmed.
+  - id: compile_findings_report
+    action: Consolidate all findings and unresolved scope or criterion gaps into a review report without editing or rewriting the source documentation files.
+    condition: All in-scope documents have been inspected against their bound criteria.
+return_trigger: Unresolved review_focus, unidentified documentation_scope, missing governing review_criteria, or missing risk_context for a risk-mitigation review.
+checks:
+  - criterion: Every reported finding cites an exact document location, the violated criterion or risk item, and the concrete discrepancy observed.
+    evidence: Findings table containing document name, section or line locator, criterion or risk ID, and observed text vs expected rule.
+  - criterion: Every document in documentation_scope is accounted for in the review report, including documents with zero findings and any skipped items marked unresolved.
+    evidence: Coverage matrix listing every in-scope document version alongside its review status and finding count.
+  - criterion: Source software documentation remains unmodified because the deliverable is review findings only.
+    evidence: Diff or file-status check showing zero edits to the reviewed documentation files after the review completed.
+bad_paths:
+  - case: Reviewer guesses review_focus or invents compliance and accuracy criteria instead of obtaining governing references.
+    invariant: Clarify review_focus and hold findings until governing review_criteria (and risk_context when applicable) are identified.
+  - case: Reviewer rewrites or patches the software documentation during the assessment instead of reporting findings only.
+    invariant: Emit findings and locations only; exclude rewriting or correcting source documentation from this deliverable.
+sources:
+  - ref: ONET-14647
+    origin: "Legacy MA gold card onet-14647 (O*NET task_id 14647, soc_code 15-1253.00): archetype documentation_review; note A1/A2 were unsupported in raw duty statement."

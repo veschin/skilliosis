@@ -1,0 +1,57 @@
+id: performance_report
+kind: procedure
+stage: 07-review
+category: metrics
+status: verified
+title_ru: Отчет по измеренной производительности процесса
+summary_en: Measure and report observed performance of an existing process for an
+  identified population and period.
+applies: The request needs evidence of how an operating process performed, measured
+  over a stated or governed observation window.
+excludes: Designing a replacement process, predicting future performance without observations,
+  or delivering a one-project schedule.
+tags_ru:
+- производительность
+- отчет
+- метрики
+- замер
+- окно
+- ревью
+tags_en:
+- performance_report
+- metrics
+- measurement
+- observation_window
+- audit
+- baseline
+inputs:
+- name: measure
+  materiality: required
+  question: Which measurable process behavior should the report show?
+- name: observation_window
+  materiality: required
+  question: Which closed period or bounded sample should the metric describe?
+steps:
+- id: observed_process_performance_reported
+  action: Measure and report per the APQC activity (A8). Locally define the metric,
+    select observations inside the window, compute results and state missingness.
+  condition: An existing process, metric and observation window are established and
+    relevant observations can be inspected.
+return_trigger: Reported metrics cannot be independently recomputed from raw observations
+  within tolerance or missingness was hidden as zero.
+checks:
+- criterion: Recompute the reported values from the referenced observations using
+    the stated population, time bounds and formula. Values match within stated rounding
+    or measurement tolerance; insufficient observations are labelled as a reporting
+    gap.
+  evidence: Report document citing raw observation dataset, exact population/time
+    window/formula, missingness count, and an independent recomputation log.
+bad_paths:
+- case: Missing data points silently counted as zero or dropped without disclosure.
+  invariant: Report data coverage and missingness separately from observed zero values.
+- case: Summary numbers cannot be recomputed from raw observations.
+  invariant: Document exact population, time bounds, and formula so an independent
+    auditor reproduces values within tolerance.
+sources:
+- ref: A8
+  origin: APQC Cross-Industry PCF 7.4, p. 31, 16395 (process reporting activity)

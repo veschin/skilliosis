@@ -1,0 +1,63 @@
+id: analysis_visualization
+kind: research_method
+stage: 02-research
+category: profiling
+status: verified
+title_ru: Визуализация результатов анализа данных
+summary_en: Create graphs, charts, or other visualizations that accurately convey confirmed data analysis results to a specified audience.
+applies: When confirmed data analysis results and an intended audience are provided and must be conveyed through graphs, charts, or other visualizations.
+excludes: Does not include performing the data analysis, choosing an analysis method, or producing a separate report or recommendation unless independently requested.
+tags_ru:
+  - визуализация
+  - графики
+  - диаграммы
+  - анализ_данных
+  - аудитория
+tags_en:
+  - analysis_visualization
+  - charts
+  - graphs
+  - data_analysis
+  - intended_audience
+inputs:
+  - name: analysis_results
+    materiality: required
+    question: What analysis results must the visualization convey?
+  - name: intended_audience
+    materiality: required
+    question: Who is the intended audience for the visualization?
+steps:
+  - id: confirm_results_and_audience
+    action: Verify that the exact analysis results to plot and the intended audience are explicitly provided before selecting any chart layout.
+    condition: A request to visualize data analysis results is received.
+  - id: select_faithful_chart_form
+    action: Map each confirmed result series to a chart type, axis scale, and label set appropriate for the intended audience without distorting magnitudes.
+    condition: Analysis results and intended audience are confirmed.
+  - id: render_and_label_visuals
+    action: Generate the graphs or charts directly from the confirmed result values with explicit titles, axis labels, units, and legends.
+    condition: Chart specifications match the data shape and audience needs.
+  - id: audit_visual_fidelity
+    action: Cross-check plotted values, scales, units, and annotations against the source analysis results to confirm exact correspondence.
+    condition: Candidate visualization files are rendered and ready for inspection.
+method_selection: Match chart encoding directly to the structure of the confirmed analysis results (comparisons, trends, distributions, or relationships) and readability expectations of the intended audience.
+evidence_rules:
+  - Every plotted point, bar, label, and annotation must trace directly to the confirmed analysis_results input.
+  - Missing analysis results or an unspecified intended audience remain unresolved and block dependent design choices rather than being invented.
+  - Axis scales, units, baselines, and legends must match the underlying result units without hidden truncation or rescaling.
+disqualifiers:
+  - Performing new data analysis, re-aggregating raw data, or choosing an analysis method inside the visualization task.
+  - Appending unrequested written reports, strategic conclusions, or recommendations beyond the visualizations.
+  - Using unconfirmed placeholder values, truncated axes without disclosure, or unreadable labels mismatched to the audience.
+checks:
+  - criterion: Plotted values, labels, units, and legends match the confirmed analysis_results without distortion or omission.
+    evidence: Rendered chart artifact paired with a value-by-value audit check against the source analysis_results table or file.
+  - criterion: Visualization format and labeling fit the confirmed intended_audience and stay strictly within visualization scope.
+    evidence: Checklist confirming intended_audience match, readable typography/legend review, and absence of unrequested analysis or recommendations.
+bad_paths:
+  - case: Visualization is sketched with invented numbers or an assumed audience before inputs are confirmed.
+    invariant: Keep unresolved analysis_results and intended_audience blocked until explicitly provided and confirmed.
+  - case: Author performs extra statistical analysis or adds unrequested recommendations alongside the chart.
+    invariant: Limit output strictly to graphs, charts, or visualizations conveying the supplied analysis_results.
+sources:
+  - ref: SRC-1
+    origin: "O*NET task 21828 (SOC 15-2051.00), MA gold card onet-21828"

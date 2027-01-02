@@ -1,0 +1,60 @@
+id: system_malfunction_recovery
+kind: procedure
+stage: 08-integration
+category: delivery
+status: verified
+title_ru: Восстановление нормальной работы после сбоя системы
+summary_en: Restore normal functioning after troubleshooting a confirmed program or system malfunction, excluding general maintenance or unrelated changes.
+applies: When a confirmed program or system malfunction must be troubleshot to restore normal functioning against an explicit operational definition.
+excludes: Does not include general system maintenance or changes unrelated to restoring normal functioning.
+tags_ru:
+  - сбой_системы
+  - устранение_неисправностей
+  - восстановление
+  - нормальная_работа
+  - эксплуатация
+tags_en:
+  - malfunction_recovery
+  - troubleshooting
+  - service_restoration
+  - incident_response
+  - operations
+inputs:
+  - name: observed_problem
+    materiality: required
+    question: "What problem was observed? Confirm with a customer-provided description or direct evidence; without it, block malfunction identification and troubleshooting."
+  - name: affected_system
+    materiality: required
+    question: "Which program or system is affected? Confirm with customer-provided identification or direct evidence; without it, block targeting and do not guess."
+  - name: normal_operation_definition
+    materiality: required
+    question: "What constitutes normal functioning for the affected program or system? Confirm with an operational definition or applicable evidence; without it, block restoration claims."
+steps:
+  - id: confirm_incident_inputs
+    action: Verify direct evidence for observed_problem, affected_system, and normal_operation_definition before attempting any troubleshooting or recovery action.
+    condition: Customer-provided descriptions or direct evidence are available for all three inputs.
+  - id: isolate_malfunction_cause
+    action: Inspect evidence scoped strictly to affected_system and observed_problem to pinpoint the malfunction without making unrelated maintenance changes.
+    condition: Problem description and affected system identity are confirmed by direct evidence.
+  - id: apply_minimal_restoration
+    action: Apply only the targeted corrective action required to resolve the identified malfunction and restore affected_system toward normal functioning.
+    condition: Malfunction cause is linked to observed_problem and the corrective step excludes unrelated system maintenance.
+  - id: verify_normal_functioning
+    action: Check affected_system against every criterion in normal_operation_definition and record observed pass/fail evidence before declaring restoration.
+    condition: Targeted corrective action has finished executing on affected_system.
+return_trigger: Stop and return for direct evidence if observed_problem, affected_system, or normal_operation_definition is missing, or if post-fix checks fail any clause of normal_operation_definition.
+checks:
+  - criterion: Troubleshooting targets the exact affected_system linked by direct evidence to observed_problem.
+    evidence: Incident record citing the direct problem report, system identifier, and diagnostic output linking the symptom to that system.
+  - criterion: Applied change is limited to resolving the confirmed malfunction with zero general maintenance or unrelated modifications.
+    evidence: Minimal change diff or command log showing only the restoration action tied to the identified malfunction cause.
+  - criterion: Restored normal functioning is verified explicitly against normal_operation_definition rather than assumed.
+    evidence: Post-recovery verification output matching each clause in normal_operation_definition with observed pass values and timestamps.
+bad_paths:
+  - case: Responder infers an unconfirmed malfunction, guesses the affected system, or claims recovery without a normal_operation_definition.
+    invariant: Block identification, targeting, or restoration claims unless observed_problem, affected_system, and normal_operation_definition have direct evidence.
+  - case: Recovery ticket bundles general system maintenance, opportunistic upgrades, or unrelated configuration changes.
+    invariant: Exclude general system maintenance and changes unrelated to restoring normal functioning of the affected system.
+sources:
+  - ref: ONET-20950
+    origin: "O*NET Task 20950 (SOC 15-1211.00) via metacognitive-autonomy gold card onet-20950"

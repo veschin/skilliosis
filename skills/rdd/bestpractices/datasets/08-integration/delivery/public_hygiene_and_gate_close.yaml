@@ -1,0 +1,63 @@
+id: public_hygiene_and_gate_close
+kind: procedure
+stage: 08-integration
+category: delivery
+status: verified
+title_ru: Проверка чистоты, синхронизации артефактов и закрытие приёмочного гейта
+summary_en: Verify deterministic artifact sync, repository/naming hygiene, and complete
+  audit against the pinned result card before reporting done.
+applies: Stage 8 final release and acceptance gate for any completed feature, skill,
+  dataset, or milestone.
+excludes: Mid-work checkpoint updates while tasks or audits remain open.
+tags_ru:
+- приемка
+- релиз
+- чистота
+- синхронизация
+- гейт
+- интеграция
+- аудит
+tags_en:
+- acceptance
+- gate_close
+- hygiene
+- truth_sync
+- deterministic_build
+- release
+inputs:
+- name: pinned_card
+  materiality: required
+  question: Which pinned result card scenarios, constraints, and deliverables must
+    be audited before closing?
+- name: repo_visibility
+  materiality: conditional
+  question: Is the target repository public (requiring strict internal-name and secret
+    scrub) or machine-local?
+steps:
+- id: verify_sync_and_hygiene
+  action: Confirm all derived artifacts (compiled SQLite, generated indexes, docs)
+    match their single source of truth via deterministic verify commands, and check
+    naming/secret hygiene for repo visibility.
+  condition: E2E integration smoke passed.
+- id: audit_against_card
+  action: Compare every tree node, scenario, and constraint from the pinned result
+    card against observed outputs; reopen any discrepancy before presenting the acceptance
+    sheet.
+  condition: Sync and hygiene checks exit 0.
+return_trigger: Deterministic build/verify hash mismatches, naming or secret hygiene
+  fails, or any pinned result card item shows a discrepancy.
+checks:
+- criterion: Deterministic build verification exits 0, zero discrepancies remain against
+    the pinned result card, and acceptance report leads with observed visual/tabular
+    evidence and exact runnable commands.
+  evidence: Output of deterministic verify command and full card-to-result audit checklist.
+bad_paths:
+- case: Derived index or compiled database is stale after last-minute YAML edits,
+    or task is declared done before final audit.
+  invariant: Fail release gate on hash mismatch (`build_db.py --verify` != 0); never
+    report done until final audit passes.
+sources:
+- ref: RDD-BP-01
+  origin: RDD Done Means Audited & Acceptance Sheet
+- ref: RDD-BP-05-14
+  origin: RDD Public-Safe Naming & Repository Hygiene

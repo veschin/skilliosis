@@ -1,0 +1,69 @@
+id: automated_test_script_update
+kind: engineering_rule
+stage: 06-implementation
+category: testing
+status: verified
+title_ru: Актуализация существующих автотестовых скриптов
+summary_en: Update existing automated test scripts strictly to ensure currency with confirmed target behavior and requested changes.
+applies: When updating existing automated test scripts to keep them current with the target under test.
+excludes: Do not create new test coverage or change the target under test; only updating the existing automated test scripts is in scope.
+tags_ru:
+  - автотесты
+  - актуализация
+  - скрипты
+  - сопровождение
+  - тесты
+tags_en:
+  - automated_tests
+  - test_scripts
+  - script_maintenance
+  - currency_update
+  - testing
+inputs:
+  - name: existing_test_scripts
+    materiality: required
+    question: Which existing automated test scripts are in scope for the update?
+  - name: target_under_test
+    materiality: required
+    question: What current behavior of the target under test are the scripts intended to cover?
+  - name: requested_change
+    materiality: required
+    question: What change is requested to bring the in-scope scripts up to date?
+steps:
+  - id: lock_script_scope
+    action: Confirm the exact set of existing automated test scripts, the current behavior of target_under_test, and the requested_change before editing any file.
+    condition: An automated test script currency update request is received.
+  - id: apply_minimal_script_updates
+    action: Modify only the confirmed existing automated test scripts to match requested_change and the current target_under_test behavior without adding new coverage or altering the target.
+    condition: All three inputs (existing_test_scripts, target_under_test, and requested_change) are confirmed.
+  - id: confirm_update_boundaries
+    action: Inspect the diff to verify only in-scope existing scripts changed and no new test coverage or target-under-test modifications were introduced.
+    condition: Script edits are complete and ready for inspection.
+rules:
+  - id: no_inferred_script_set
+    condition: When the existing automated test scripts in scope are not explicitly identified.
+    guidance: Keep the script selection unresolved; do not infer scripts or treat their absence as an empty set.
+  - id: no_inferred_target_behavior
+    condition: When current behavior of target_under_test is not stated or confirmed.
+    guidance: Keep target_under_test and its relevant behavior unresolved; do not infer expected behavior from the old scripts alone.
+  - id: no_invented_update
+    condition: When requested_change is missing or unspecified.
+    guidance: Keep requested_change unresolved and do not invent script modifications.
+  - id: update_only_no_new_coverage
+    condition: When editing automated test scripts to ensure currency.
+    guidance: Modify only the in-scope existing scripts; never add new test coverage or alter the target under test.
+checks:
+  - criterion: File diffs touch only the explicitly named existing_test_scripts and implement only the confirmed requested_change.
+    evidence: Git diff stat and patch listing only in-scope script paths with zero changes to target_under_test or new test files.
+  - criterion: Updated scripts align strictly with the confirmed current behavior of target_under_test.
+    evidence: Change log mapping each edited script assertion or step to its corresponding requested_change item and target behavior note.
+bad_paths:
+  - case: Treating an unspecified script list as an empty set or guessing which scripts to edit.
+    invariant: Keep existing_test_scripts unresolved until explicitly named and confirmed.
+  - case: Inferring the current behavior of target_under_test solely by reading outdated test scripts.
+    invariant: Keep target_under_test behavior unresolved until confirmed independently of the scripts.
+  - case: Adding new test coverage or modifying target_under_test code during a currency update.
+    invariant: Only updating the existing in-scope automated test scripts is permitted.
+sources:
+  - ref: SRC-1
+    origin: O*NET task 14650 (SOC 15-1253.00, request onet-14650, archetype automated_test_script_update)

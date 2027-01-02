@@ -1,0 +1,85 @@
+id: database_architecture
+kind: procedure
+stage: 04-design
+category: architecture
+status: verified
+title_ru: Разработка архитектуры базы данных
+summary_en: Develop and document a database architecture aligned with a confirmed
+  database context and business requirements, without implementing or operating it.
+applies: The request asks to develop and document a database architecture for a specified
+  database context and business requirements.
+excludes: Implementing or operating the documented database architecture is not part
+  of this deliverable.
+tags_ru:
+- база данных
+- архитектура бд
+- модель данных
+- схема данных
+- проектирование бд
+- документация
+tags_en:
+- database_architecture
+- data_modeling
+- storage_design
+- schema_architecture
+- db_design
+inputs:
+- name: database_context
+  materiality: required
+  question: Which database context applies to the architecture? If unresolved, hold
+    the context unresolved and block architecture work that depends on it.
+- name: business_requirements
+  materiality: required
+  question: Which business requirements should the architecture address? If unresolved,
+    hold the requirements unresolved and block architecture work that depends on them.
+steps:
+- id: capture_context_and_requirements
+  action: Record the confirmed database_context and business_requirements with explicit
+    source links. Leave dependent architectural decisions blocked while either input
+    remains unresolved.
+  condition: A database architecture request is received and context or requirements
+    need confirmation.
+- id: document_architecture_views
+  action: Document the logical data domains, core entities or collections, relationships,
+    storage engine boundaries, and key access patterns required within database_context.
+  condition: Both database_context and business_requirements are confirmed.
+- id: trace_requirements_to_structure
+  action: Map each business requirement to the architectural component, data structure,
+    or constraint that satisfies it, and record any unresolved trade-off or missing
+    input as an explicit gap.
+  condition: Draft architecture components and views are documented.
+- id: record_operational_boundaries_and_constraints
+  action: Specify architectural constraints relevant to consistency, retention, backup
+    posture, security boundaries, and scaling limits as design statements without
+    deploying or operating the database.
+  condition: Core data structures and requirement mappings are complete.
+return_trigger: Database context or business requirements are unresolved or a requirement
+  cannot trace to any structural element.
+checks:
+- criterion: The documented architecture explicitly names the database_context and
+    maps every provided business requirement to a concrete structural element or records
+    an open gap.
+  evidence: Architecture document contains a context summary and a traceability table
+    or list linking each business requirement to entities, stores, or gaps.
+- criterion: The deliverable stays strictly at the design and documentation level
+    and does not claim live deployment, migration execution, or runtime tuning.
+  evidence: Document contains architectural specifications, diagrams, or DDL-level
+    intent only, with no unrequested deployment scripts or operational run logs.
+bad_paths:
+- case: Architecture is drafted before database_context or business_requirements are
+    confirmed, relying on assumed workload or domain rules.
+  invariant: Keep dependent architecture work blocked until database_context and business_requirements
+    are explicitly supplied.
+- case: Business requirements are listed in an intro section but never mapped to concrete
+    data structures, relationships, or constraints.
+  invariant: Every provided business requirement must trace to an architectural element
+    or an explicit documented gap.
+- case: Deliverable drifts into implementing, deploying, or operating the database
+    in a live environment.
+  invariant: Keep implementation and operation strictly outside this deliverable boundary.
+sources:
+- ref: O1
+  origin: O*NET Task 16115 (SOC 15-1243.00), legacy MA gold card onet-16115
+- ref: S1
+  origin: ISO/IEC/IEEE 42010 Systems and Software Engineering - Architecture Description
+    (general concepts; no specific section cited)

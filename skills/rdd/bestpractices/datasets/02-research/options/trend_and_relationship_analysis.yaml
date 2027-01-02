@@ -1,0 +1,63 @@
+id: trend_and_relationship_analysis
+kind: research_method
+stage: 02-research
+category: options
+status: verified
+title_ru: Анализ трендов, связей и факторов в данных
+summary_en: Produce a report identifying trends, relationships, or factors affecting research results from a confirmed source dataset and objective.
+applies: When a source dataset and analysis objective are confirmed and require a report identifying trends, relationships, or factors affecting research results.
+excludes: Does not add a research method, verification procedure, or independently commissioned neighboring deliverable.
+tags_ru:
+  - анализ_трендов
+  - взаимосвязи
+  - факторы
+  - исследование_данных
+  - отчет
+tags_en:
+  - trend_analysis
+  - relationship_analysis
+  - factor_identification
+  - source_dataset
+  - analysis_objective
+inputs:
+  - name: source_dataset
+    materiality: required
+    question: What source dataset is to be analyzed?
+  - name: analysis_objective
+    materiality: required
+    question: What analysis objective defines the trends, relationships, or factors to report?
+steps:
+  - id: confirm_dataset_and_objective
+    action: Verify the identity, availability, and scope of the source dataset along with the confirmed analysis objective before running any inspection.
+    condition: A trend, relationship, or factor analysis request is received.
+  - id: profile_dataset_structure
+    action: Inspect dataset schema, record counts, missingness, ranges, and time or grouping axes relevant to the stated analysis objective.
+    condition: Source dataset identity, availability, and analysis objective are confirmed.
+  - id: extract_trends_and_factors
+    action: Compute and document observable trends, relationships, or factors affecting research results strictly scoped to the confirmed objective.
+    condition: Dataset profiling confirms the required fields are present and readable.
+  - id: draft_scoped_report
+    action: Compile the report listing each identified trend, relationship, or factor alongside exact dataset slices, counts, and caveats on missing data.
+    condition: Analysis outputs cover the confirmed objective without unrequested extra deliverables.
+method_selection: Start with deterministic descriptive profiling of the confirmed source dataset to verify coverage and distributions, then apply only exploratory cuts directly tied to the confirmed analysis_objective.
+evidence_rules:
+  - Every reported trend, relationship, or factor must cite the exact source_dataset slice, record count, and observed numeric summary.
+  - Unconfirmed dataset identity, unavailable files, or missing analysis objectives hold dependent analysis rather than being assumed.
+  - Observed correlations or co-movements must be described as associations without claiming unestablished causation.
+disqualifiers:
+  - Inventing an external research method, separate verification procedure, or neighboring deliverable not commissioned by the request.
+  - Reporting trends or factor effects from incomplete reads, memory, or unverified dataset assumptions.
+  - Presenting causal claims when only observational relationships exist in the source dataset.
+checks:
+  - criterion: Report identifies trends, relationships, or factors strictly aligned with the confirmed analysis_objective and source_dataset.
+    evidence: Structured report artifact mapping each finding to a concrete dataset column, filter slice, sample size, and observed summary statistic.
+  - criterion: Unavailable data or missingness is surfaced explicitly and no uncommissioned neighboring deliverable is added.
+    evidence: Data-coverage section listing missing/null counts and scope check confirming no extra research method or verification procedure was invented.
+bad_paths:
+  - case: Analysis begins before source_dataset availability or analysis_objective is confirmed.
+    invariant: Hold dataset-dependent and scope-dependent analysis until both required inputs are explicitly confirmed.
+  - case: Observed relationship in the dataset is reported as a proven cause or extrapolated outside the dataset scope.
+    invariant: Label every finding with the exact observed association, dataset slice, and boundary caveat.
+sources:
+  - ref: SRC-1
+    origin: "O*NET task 21832 (SOC 15-2051.00), MA gold card onet-21832"

@@ -1,0 +1,67 @@
+id: warehouse_test_artifact_design
+kind: engineering_rule
+stage: 06-implementation
+category: testing
+status: verified
+title_ru: Разработка тестовых артефактов хранилища данных
+summary_en: Design test plans, test fixture files, and test scripts for data warehouse testing at requested levels from unit to integration without executing tests or implementing warehouse changes.
+applies: When creating requested test plans, test fixture files, or test scripts for a confirmed data warehouse target and design basis at specified test levels from unit to integration.
+excludes: Executing the tests, implementing warehouse changes, or reporting test results is not part of this deliverable.
+tags_ru:
+  - хранилище_данных
+  - тестовые_артефакты
+  - тест_план
+  - тестирование
+tags_en:
+  - data_warehouse
+  - test_artifacts
+  - test_plan
+  - testing
+inputs:
+  - name: target_under_test
+    materiality: required
+    question: What warehouse target is the test artifact intended to address, confirmed from project evidence that identifies the target?
+  - name: design_basis
+    materiality: required
+    question: What project requirements or design constraints should govern the test artifact, confirmed from project evidence?
+  - name: warehouse_test_artifact
+    materiality: required
+    question: Which test artifact output or outputs are requested, and at what test levels?
+steps:
+  - id: bind_test_scope
+    action: Confirm target_under_test, design_basis, and the exact requested outputs (test_plan, test_files, test_scripts) plus test levels from unit to integration.
+    condition: A warehouse test artifact design request is received.
+  - id: author_requested_artifacts
+    action: Create only the requested test plans, test fixture files, or test scripts traced directly to the confirmed target_under_test and design_basis.
+    condition: target_under_test, design_basis, and warehouse_test_artifact scope are confirmed from project evidence.
+  - id: check_artifact_boundaries
+    action: Verify every authored artifact matches the requested test levels and excludes test execution logs, result reports, and warehouse implementation changes.
+    condition: Requested test artifacts have been drafted.
+rules:
+  - id: no_guessed_target
+    condition: target_under_test is missing or not confirmed by project evidence.
+    guidance: Request the missing target evidence and do not guess the warehouse target under test.
+  - id: no_invented_design_basis
+    condition: Project requirements or design constraints are absent from evidence.
+    guidance: Request the missing design_basis evidence and do not invent requirements or test constraints.
+  - id: preserve_requested_outputs
+    condition: Only a subset of test_plan, test_files, or test_scripts is requested or scope is partially unresolved.
+    guidance: Clarify only the unresolved scope and do not guess or drop explicitly requested outputs and test levels.
+  - id: exclude_execution_and_changes
+    condition: A test artifact task borders on running tests or altering warehouse code.
+    guidance: Do not execute tests, implement warehouse changes, or report test results within this deliverable.
+checks:
+  - criterion: Every requested test artifact maps to the confirmed target_under_test, design_basis, and stated test level.
+    evidence: Artifact index table pairing each test plan, fixture file, or script path with its target, basis reference, and test level.
+  - criterion: Deliverable excludes test execution outputs, test result reports, and warehouse implementation edits.
+    evidence: File listing or diff confirming only requested test design artifacts were created or updated.
+bad_paths:
+  - case: Inventing test requirements or constraints when design_basis is missing from project evidence.
+    invariant: Request missing design_basis evidence and never invent requirements or constraints.
+  - case: Dropping an explicitly requested artifact type or test level without clarification.
+    invariant: Preserve every explicitly requested output across test_plan, test_files, and test_scripts at the stated levels.
+  - case: Executing tests, reporting test results, or modifying warehouse implementation code during artifact design.
+    invariant: Keep test execution, result reporting, and warehouse changes strictly outside this deliverable scope.
+sources:
+  - ref: SRC-1
+    origin: "MA gold card onet-16130 (O*NET task 16130, SOC 15-1243.01); A1/A2 unsupported in source card"

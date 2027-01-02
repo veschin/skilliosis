@@ -1,0 +1,58 @@
+id: system_information_flow_specification
+kind: procedure
+stage: 04-design
+category: architecture
+status: verified
+title_ru: Спецификация информационных потоков системы
+summary_en: Specify the input sources accessed by a bounded system and plan how system results are distributed and used.
+applies: When a system boundary, input sources, and output distribution/use requirements must be captured in an information flow specification.
+excludes: Excludes implementing the system and producing a separate recommendation or analysis output.
+tags_ru:
+  - информационные_потоки
+  - спецификация
+  - источники_данных
+  - распределение_результатов
+  - границы_системы
+tags_en:
+  - information_flow
+  - system_specification
+  - input_sources
+  - output_distribution
+  - system_boundary
+inputs:
+  - name: input_sources
+    materiality: required
+    question: What sources provide the inputs that the system accesses?
+  - name: output_use_requirements
+    materiality: required
+    question: How are the system results to be distributed and used?
+  - name: system_boundary
+    materiality: required
+    question: What system does this specification cover?
+steps:
+  - id: bind_system_scope
+    action: Confirm and lock the exact system boundary before documenting any accessed inputs or output distribution paths.
+    condition: An information flow specification request is initiated.
+  - id: catalog_input_sources
+    action: List every confirmed input source accessed by the system, noting the data category, access direction, and boundary interface.
+    condition: Both system_boundary and input_sources are explicitly confirmed.
+  - id: plan_output_distribution
+    action: Document how each system result is distributed and used, identifying consumers, delivery paths, and intended usage rules from confirmed requirements.
+    condition: Both system_boundary and output_use_requirements are explicitly confirmed.
+  - id: assemble_flow_specification
+    action: Combine the bound system scope, input-source catalog, and output distribution/use plan into one specification flagging any unresolved blocked sections.
+    condition: Available input and output sections are drafted strictly from confirmed facts.
+return_trigger: Return to input gathering immediately if system_boundary is unbound or if an input source or output-use requirement is missing, conflicting, or inferred rather than confirmed.
+checks:
+  - criterion: Every documented input source and output distribution path traces to confirmed inputs within the bound system_boundary.
+    evidence: Specification table listing each input_source, output consumer, delivery path, and confirmed source reference with zero inferred entries.
+  - criterion: Unresolved input sources or output-use requirements are explicitly marked blocked rather than guessed, and no implementation is included.
+    evidence: Completeness checklist confirming blocked markers for missing items and absence of implementation code or separate analysis recommendations.
+bad_paths:
+  - case: Specification fills in missing input_sources, output_use_requirements, or system_boundary from typical architecture assumptions.
+    invariant: Keep missing fields unresolved and leave their dependent specification sections explicitly blocked.
+  - case: Author embeds system implementation code or appends separate recommendations and analysis outputs.
+    invariant: Restrict the deliverable strictly to the specification of inputs accessed and distribution/use of system results.
+sources:
+  - ref: SRC-1
+    origin: "O*NET task 3484 (SOC 15-1211.00), MA gold card onet-3484"

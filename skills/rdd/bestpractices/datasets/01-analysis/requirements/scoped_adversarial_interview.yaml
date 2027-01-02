@@ -1,0 +1,67 @@
+id: scoped_adversarial_interview
+kind: procedure
+stage: 01-analysis
+category: requirements
+status: verified
+title_ru: Сфокусированное состязательное интервью по требованиям
+summary_en: Conduct a one-question-at-a-time adversarial interview that checks repo/docs first, proposes a recommended answer with each question, separates sourced facts from assumptions and gaps, and never builds during discovery.
+applies: Stage 01-analysis whenever requirements, scope, boundaries, invariants, or load-bearing assumptions are unclear, contradictory, or ungrounded before research or implementation starts.
+excludes: Never writes production code, configs, or implementation files; skips questions already answerable from repository files, docs, or explicit owner statements; aborts immediately if the owner explicitly orders direct execution.
+tags_ru:
+  - интервью
+  - требования
+  - допущения
+  - вопросы
+  - аналитика
+tags_en:
+  - adversarial_interview
+  - grill_me
+  - requirements
+  - assumptions
+  - claim_states
+inputs:
+  - name: owner_request
+    materiality: required
+    question: What exact outcome and scope did the owner state in their own wording?
+  - name: repo_and_docs_context
+    materiality: required
+    question: Which existing specs, code, configs, or prior decisions in the repo already answer parts of this request?
+  - name: decision_tree_branches
+    materiality: conditional
+    question: Which unresolved forks remain after checking available sources, ordered by dependency and impact?
+steps:
+  - id: inspect_sources_first
+    action: "Read accessible repository files, existing requirements, specs, and docs to list available sources and explicitly name what is missing before asking the owner anything."
+    condition: A repository, document set, or prior specification exists for the task.
+  - id: decompose_and_lock_why
+    action: "Decompose multi-part requests into distinct tasks and conditions, and confirm the locked purpose (why this direction exists) before walking downstream design branches."
+    condition: The request contains multiple tasks, conditions, or an unstated purpose.
+  - id: ask_one_question_with_recommendation
+    action: "Walk the decision tree one focused question at a time, attaching a concrete recommended answer and challenging load-bearing assumptions with failure scenarios instead of asking open-ended walls of questions."
+    condition: An unresolved decision cannot be answered from existing sources and materially affects the target result.
+  - id: classify_every_claim
+    action: "Label every resulting statement strictly as sourced fact ([S:<id>]), flagged assumption ([ASM:<id>] with consequence if wrong), or open question ([GAP:<id>] naming who can answer), removing all untagged float claims."
+    condition: Sufficient answers have been collected to draft the alignment or requirements artifact.
+  - id: emit_alignment_and_stop
+    action: "Present the concise alignment summary (intent, decisions with rejected alternatives, terminology, open risks, out of scope, and source/GAP/ASM registers) and stop for owner confirmation without writing implementation files."
+    condition: Every branch of the decision tree is either decided or explicitly flagged as an open risk or gap.
+return_trigger: A contradiction between sources, an unanswerable load-bearing assumption, or an unconfirmed purpose blocks progress and requires returning to the owner for an explicit decision before leaving Stage 01-analysis.
+checks:
+  - criterion: Zero questions asked to the owner were already answerable from accessible repository files or provided documents.
+    evidence: Sources-first list showing consulted files/specs alongside the exact unresolved questions derived after inspection.
+  - criterion: Every turn during the interview asks one focused decision question with a concrete recommendation rather than a batched open-ended questionnaire.
+    evidence: Interview transcript excerpt showing single-question turns, proposed defaults, and explicit failure challenges.
+  - criterion: Final alignment artifact contains zero untagged float claims and ends with explicit source, assumption, and open-question registers.
+    evidence: Completed alignment document with [S:<id>] citations on factual statements and separate [ASM] and [GAP] sections.
+bad_paths:
+  - case: Agent dumps a wall of generic or repo-answerable questions instead of inspecting existing docs first.
+    invariant: Inspect available sources first; ask only unresolved owner-authoritative decisions, one focused question at a time with a recommendation.
+  - case: Agent starts editing code or configs while requirements and load-bearing assumptions are still unresolved.
+    invariant: Never write production code or implementation files during the interview; deliver the alignment doc and wait for explicit go.
+  - case: Unsourced guesses or inferences are written in the same confident prose voice as verified facts.
+    invariant: Every claim is explicitly GROUNDED [S:<id>], FLAGGED [ASM:<id>]/[GAP:<id>], or deleted; float statements are forbidden.
+sources:
+  - ref: SRC-1
+    origin: "owner skill: rdd/grill-me.md (adapted from Matt Pocock's grill-me/grilling)"
+  - ref: SRC-2
+    origin: "owner skill: systems-analyst/SKILL.md (no-FLOAT rule, claim states, citation protocol, output contract)"

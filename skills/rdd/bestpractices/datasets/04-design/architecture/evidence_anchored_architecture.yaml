@@ -1,0 +1,67 @@
+id: evidence_anchored_architecture
+kind: procedure
+stage: 04-design
+category: architecture
+status: verified
+title_ru: Архитектурное проектирование с опорой на факты и требования
+summary_en: Design subsystem architecture, contracts, and boundaries strictly from synthesized Stage 1 requirements and Stage 3 research distillate facts, citing a source ID for every choice and returning to Stage 1 or 2 when backing is missing.
+applies: Stage 04-design when designing subsystem architecture, storage, data flows, module boundaries, or interface contracts inside an existing system where fabrication is unacceptable.
+excludes: Does not authorize writing production implementation code, inventing unquoted defaults for load-bearing forks, or bypassing missing requirements/evidence with assumptions.
+tags_ru:
+  - архитектура
+  - проектирование
+  - трассировка
+  - контракты
+  - границы
+  - без_выдумок
+tags_en:
+  - architecture_design
+  - evidence_anchored
+  - traceability
+  - quote_anchored
+  - boundaries
+  - fail_closed
+inputs:
+  - name: stage1_tz_and_quotes
+    materiality: required
+    question: Which locked contract items, constraints, and verbatim owner quotes from Stage 1 define what must be built?
+  - name: stage3_research_distillate
+    materiality: required
+    question: Which verified, provenance-labeled facts from the Stage 3 distillate prove candidate constraints and limits?
+  - name: existing_architecture_context
+    materiality: conditional
+    question: Which current modules, storage schemas, or interface boundaries must the new design integrate with or preserve?
+steps:
+  - id: verify_why_and_contract_inputs
+    action: "Confirm that Stage 1 requirements (locked purpose, constraints, quotes) and Stage 3 distillate artifacts exist and are approved before drafting any architectural decision."
+    condition: Entering Stage 04-design from completed analysis and research review.
+  - id: map_components_to_sources
+    action: "Draft subsystem components, storage/data flows, boundaries, and contracts so every architectural decision, limit, and interface cites its exact requirement or distillate evidence ID."
+    condition: All required Stage 1 and Stage 3 inputs are available and verified.
+  - id: lock_vocabulary_and_codex
+    action: "Enforce consistent locked terminology (zero agent-invented synonyms or unquoted labels) and record shared stack rules, forbidden patterns, and module verifiers so two workers cannot diverge."
+    condition: Architecture components and interfaces are mapped to source IDs.
+  - id: scan_for_unbacked_decisions
+    action: "Diff the complete design document against Stage 1 requirements and Stage 3 distillate facts; flag every orphan choice, unquoted default, or inference as [GAP] and remove agent-invented claims."
+    condition: Draft architecture document and contract mapping are complete.
+  - id: resolve_gaps_or_hand_back
+    action: "Escalate every [GAP] to Stage 1 (missing requirement or owner decision) or Stage 2 (missing factual evidence) before freezing the design for Stage 05 prototyping or Stage 06 implementation."
+    condition: The traceability diff finds one or more choices without verified backing.
+return_trigger: Any load-bearing architectural choice, capacity number, or interface boundary lacks a verified Stage 1 requirement/quote or Stage 3 distillate fact, forcing a return to Stage 01-analysis (owner decision) or Stage 02-research (missing evidence).
+checks:
+  - criterion: Every architectural decision, boundary, and numeric limit in the design cites a concrete Stage 1 requirement/quote ID or Stage 3 distillate evidence ID.
+    evidence: Traceability matrix or claims graph check (such as `ref.sh check` and `ref.sh orphans`) showing zero orphan decisions grounded on pending or superseded claims.
+  - criterion: Zero agent-invented labels, unquoted "reasonable defaults", or inferences appear inside the frozen design specification.
+    evidence: Diff scan report against source contract and distillate confirming every added term, threshold, and choice traces to an approved source or is listed under [GAP].
+bad_paths:
+  - case: Architect fills a missing throughput, retention, or consistency rule with a "typical" default from memory.
+    invariant: No quote or measured distillate fact means nothing is assumed; flag the fork as [GAP] and return to Stage 1 or Stage 2.
+  - case: Design cites superseded, pending, or unverified exploratory claims to justify a hard-to-reverse boundary.
+    invariant: Ground architectural decisions only on approved Stage 1 requirements and verified Stage 3 distillate facts.
+  - case: Architect quietly implements production code or fixes adjacent modules instead of producing the locked design and contract.
+    invariant: Keep design and development domains separate; never produce unrequested implementation inside Stage 04-design.
+sources:
+  - ref: SRC-1
+    origin: "owner skill: architect-partner/SKILL.md (quote-anchored rule, WHY gate, REF graph grammar, CODEX completeness, zero fabrication)"
+  - ref: SRC-2
+    origin: "owner skill: systems-analyst/SKILL.md (citation protocol and [GAP] handling)"

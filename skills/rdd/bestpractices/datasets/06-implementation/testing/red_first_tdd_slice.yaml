@@ -1,0 +1,66 @@
+id: red_first_tdd_slice
+kind: engineering_rule
+stage: 06-implementation
+category: testing
+status: verified
+title_ru: Вертикальный срез разработки через падающие bad-path тесты
+summary_en: Implement each vertical slice by writing failing bad-path and contract
+  tests first, then the smallest clean code wired into the live entrypoint.
+applies: Stage 6 implementation of any executable module, validator, API, CLI command,
+  or data builder.
+excludes: Pure read-only exploration or non-executable prose updates.
+tags_ru:
+- разработка
+- tdd
+- тесты
+- вертикальный срез
+- bad paths
+- минимальный код
+tags_en:
+- implementation
+- red_first_tdd
+- vertical_slice
+- bad_paths
+- minimal_code
+- live_link
+inputs:
+- name: task_scenarios
+  materiality: required
+  question: Which bad-path and happy-path scenarios govern this vertical slice?
+- name: live_entrypoint
+  materiality: required
+  question: Which real product entrypoint or dependency graph must invoke the new
+    code?
+steps:
+- id: prove_red_first
+  action: Write automated tests for bad paths first and happy paths second; run them
+    before implementing the target logic and confirm they fail for the right reason.
+  condition: Task design and scenarios are locked.
+- id: implement_minimal_and_prune
+  action: Write the smallest clean implementation that passes all tests and wires
+    into the real entrypoint; delete speculative helpers or dead code exposed during
+    implementation.
+  condition: Red-first failure output is observed.
+rules:
+- id: tdd_red_before_code
+  condition: Implementing any executable vertical slice.
+  guidance: Write bad-path and contract tests first and observe them fail for the
+    right reason before writing implementation code.
+- id: tdd_live_entrypoint_link
+  condition: Closing an implemented slice.
+  guidance: Wire every new module into the real product entrypoint and delete unused
+    helpers; unit tests alone never justify orphan code.
+checks:
+- criterion: Bad-path tests failed prior to implementation, all tests pass after implementation,
+    and every new file is reachable from the real entrypoint with zero orphan helpers.
+  evidence: Observed red-before-fix log, green-after-fix log, and live-link check.
+bad_paths:
+- case: Code is written first and tests are retrofitted afterward without ever failing,
+    or tested code sits isolated in an unwired folder.
+  invariant: Never close a slice on unwired unit tests or untested error paths; wire
+    to live entrypoint and verify failure detection.
+sources:
+- ref: RDD-BP-06
+  origin: RDD Ten-Step Task Pipeline (Steps 4-7)
+- ref: RDD-BP-07
+  origin: RDD Zero Trust Link Rule

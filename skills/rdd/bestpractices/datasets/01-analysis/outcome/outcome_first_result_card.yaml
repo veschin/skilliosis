@@ -1,0 +1,71 @@
+id: outcome_first_result_card
+kind: procedure
+stage: 01-analysis
+category: outcome
+status: verified
+title_ru: Карточка будущего результата без деталей реализации
+summary_en: Align strictly on the visible future outcome, boundaries, constraints,
+  and non-goals before discussing stack or implementation.
+applies: Any complex build, redesign, migration, or multi-step task at Stage 1 before
+  research or architecture starts.
+excludes: One-line typo fixes, trivial single-command lookups, or already pinned tasks
+  mid-execution.
+tags_ru:
+- аналитика
+- результат
+- карточка
+- границы
+- постановка задачи
+- сценарии
+tags_en:
+- outcome_first
+- result_card
+- analysis
+- boundaries
+- framing
+- acceptance
+inputs:
+- name: target_outcome
+  materiality: required
+  question: What visible result must exist for the user or consumer when the task
+    is complete?
+- name: boundaries
+  materiality: required
+  question: What explicitly changes, what stays untouched, and what is out of scope?
+- name: constraints
+  materiality: conditional
+  question: Which hard constraints (latency, budget, compatibility, security, deadlines)
+    bound the result?
+steps:
+- id: capture_visible_result
+  action: Draw a single-screen visual of the target result (schema, diff, I/O contract,
+    tree, or render) showing what changes and what stays untouched, excluding implementation
+    internals.
+  condition: A non-trivial task enters Stage 1 (Analysis).
+- id: enumerate_scenarios_and_limits
+  action: List up to 5 concrete user/system scenarios (failure paths first) and up
+    to 5 hard constraints; mark unknowns as explicit assumptions or at most one blocking
+    question.
+  condition: Target visual is drafted.
+return_trigger: Owner rejects the outcome card, scope boundaries remain ambiguous,
+  or later evidence contradicts a pinned constraint.
+checks:
+- criterion: Stage 1 output contains a concrete visual of the desired future outcome,
+    explicit changes/stays boundaries, and zero premature technology stack or internal
+    class/table choices unless mandated by the owner.
+  evidence: Pinned result card (card.json or approved chat card) verified against
+    the owner's request.
+bad_paths:
+- case: Model jumps straight into choosing frameworks, schemas, or file layouts before
+    the future result is agreed.
+  invariant: Strip premature implementation choices and align strictly on observable
+    behavior and acceptance boundaries first.
+- case: Owner request names a vague goal ("improve performance", "make it better")
+    without an observable target.
+  invariant: Ask one focused question naming concrete measurable outcomes rather than
+    guessing scope.
+sources:
+- ref: RDD-BP-01
+  origin: RDD Result Card & Attention Budget
+- ref: OWNER-E2E-01
+  origin: Owner 8-Stage E2E Best-Practice Workflow (Stage 1 Outcome-Only Rule)

@@ -1,0 +1,70 @@
+id: risk_retiring_probe_poc
+kind: probe_oracle
+stage: 00-cross-cutting
+category: poc
+status: verified
+title_ru: Минимальный PoC-прототип для снятия главного архитектурного риска
+summary_en: Run a minimal isolated probe PoC on the 1-2 hardest technical risks with
+  apples-to-apples measurements before full implementation.
+applies: Stage 5 whenever architecture relies on an unproven storage engine, retrieval
+  accuracy, performance budget, external API, or worker model workflow.
+excludes: Full production implementation, uncalibrated mock demos presented as shipped
+  features, or trivial already-proven CRUD.
+tags_ru:
+- прототипирование
+- прототип
+- poc
+- риски
+- бенчмарк
+- сравнение
+- эксперимент
+tags_en:
+- prototyping
+- probe_poc
+- risk_retirement
+- benchmark
+- apples_to_apples
+- experiment
+inputs:
+- name: target_risk
+  materiality: required
+  question: Which single architectural risk or hypothesis must this PoC prove or falsify?
+- name: comparison_baselines
+  materiality: required
+  question: Which concrete alternatives and pass/fail thresholds are measured under
+    identical inputs?
+steps:
+- id: execute_isolated_probe
+  action: Build the smallest executable probe comparing real candidates on representative
+    real inputs (including negative/failure cases) using identical measurement formulas
+    and single-threaded local discipline.
+  condition: Risk hypothesis and measurable thresholds are declared.
+- id: extract_recipe_and_traps
+  action: Record observed metrics, surface every discovered failure mode, and encode
+    the winning recipe and guardrails back into the design before Stage 6 implementation.
+  condition: Probe run completes with reproducible output.
+hypothesis: Isolate and test the specific uncertain technical, retrieval, performance,
+  or feasibility claim on real representative inputs instead of guessing.
+calibration:
+  reference_pass: Known baseline or winning candidate passes all positive and negative
+    test cases reproducibly under identical inputs.
+  planted_bad_fail: Naive or intentionally broken rival exhibits the predicted failure
+    mode (crash, wrong recall, budget overflow, or non-zero exit).
+stop_threshold: Stop probing once observed metrics clearly prove or falsify the hypothesis
+  and all discovered traps are encoded into the owning stage.
+checks:
+- criterion: PoC produces reproducible command output comparing alternatives apples-to-apples
+    on both happy and negative cases, and explicitly names the design changes triggered
+    by observed defects.
+  evidence: Executable probe script and observed output table with metrics and failure-mode
+    findings.
+bad_paths:
+- case: PoC compares mismatched execution modes (in-process call vs OS spawn) or uses
+    toy fixtures that hide real failure modes.
+  invariant: Invalidate the benchmark and re-run apples-to-apples on real representative
+    inputs before moving to implementation.
+sources:
+- ref: RDD-BP-02
+  origin: RDD Critical-Risk PoCs (kind=probe)
+- ref: RDD-BP-10
+  origin: RDD PoC -> Accept -> Scale Calibration

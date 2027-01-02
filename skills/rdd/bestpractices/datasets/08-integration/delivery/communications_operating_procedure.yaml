@@ -1,0 +1,58 @@
+id: communications_operating_procedure
+kind: procedure
+stage: 08-integration
+category: delivery
+status: verified
+title_ru: Регламент установки, эксплуатации и диагностики систем связи
+summary_en: Produce a written operating procedure for installation, use, or troubleshooting of identified communications hardware or software.
+applies: When asked to write a documented procedure covering installation, use, or troubleshooting for specific communications hardware or software.
+excludes: Neighboring communications engineering, design, procurement, or execution work outside the requested written procedure is out of scope.
+tags_ru:
+  - регламент
+  - связь
+  - установка
+  - эксплуатация
+  - диагностика
+tags_en:
+  - operating_procedure
+  - communications
+  - installation
+  - troubleshooting
+  - runbook
+inputs:
+  - name: affected_system
+    materiality: required
+    question: "Which communications hardware or software does the requested procedure concern?"
+  - name: procedure_scope
+    materiality: required
+    question: "Which written procedure output or outputs are requested, and what scope is specified for each?"
+  - name: procedure_purpose
+    materiality: required
+    question: "Which procedure purpose or purposes apply: installation, use, or troubleshooting?"
+steps:
+  - id: confirm_target_and_purpose
+    action: Confirm the exact communications hardware or software, requested written outputs, and applicable purposes (installation, use, or troubleshooting); block drafting for unidentified systems.
+    condition: A written communications operating procedure has been requested.
+  - id: define_prerequisites
+    action: List prerequisites, required access, target versions or hardware revisions, and safety or rollback preconditions specific to the confirmed system and purpose.
+    condition: affected_system, procedure_scope, and procedure_purpose are explicitly confirmed.
+  - id: author_ordered_steps
+    action: Write numbered, verifiable steps for each requested purpose (installation, use, or troubleshooting) with expected system response and failure branching.
+    condition: Prerequisites and exact scope boundaries for each requested output are documented.
+  - id: verify_completeness
+    action: Check that every explicitly requested purpose and output is covered, and remove any neighboring communications work outside the requested written procedure.
+    condition: Draft written procedure document is assembled.
+return_trigger: "Return to requester clarification if affected_system is unidentified, procedure_scope leaves commissioned outputs ambiguous, or procedure_purpose (installation, use, troubleshooting) is unresolved."
+checks:
+  - criterion: Written procedure targets the exact confirmed communications system and covers every explicitly requested purpose without dropping any.
+    evidence: Traceability checklist mapping affected_system, procedure_scope, and each selected procedure_purpose to numbered document sections.
+  - criterion: Every procedural step states a concrete action and observable expected outcome or troubleshooting branch.
+    evidence: Procedure walkthrough record showing step-by-step inputs, actions, and expected responses reviewed against target documentation.
+bad_paths:
+  - case: Drafting generic installation or troubleshooting steps for an unidentified communications device or software stack.
+    invariant: Do not draft system-specific procedures until affected_system is explicitly confirmed.
+  - case: Silently dropping one requested purpose (for example, omitting troubleshooting when installation and troubleshooting were both requested) or adding unrelated network work.
+    invariant: Cover all explicitly requested outputs and exclude neighboring communications work outside the written procedure.
+sources:
+  - ref: ONET-18966
+    origin: "O*NET task 18966 (SOC 15-1241.00), MA gold card onet-18966 (18966/card.json); note source supplies deliverable and fields only, procedural steps and checks authored as draft."

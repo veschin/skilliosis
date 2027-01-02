@@ -15,3 +15,4 @@ Skill for agent-led product work: result card, one agreement, TZ, separate TODO,
 - `scripts/test_todo.py` -- planted bad-artifact tests
 - `packs/` -- domain pitfalls
 - `grill-me.md` -- grilling procedure
+- `bestpractices/` -- embedded YAML->SQLite v3 subskill (`SUBSKILL.md`, `templates/`, `datasets/`, `bestpractices.sqlite`, `scripts/`, `docs/batch-digitization.md`)

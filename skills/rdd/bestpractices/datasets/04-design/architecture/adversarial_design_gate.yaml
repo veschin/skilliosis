@@ -1,0 +1,62 @@
+id: adversarial_design_gate
+kind: procedure
+stage: 04-design
+category: architecture
+status: verified
+title_ru: Критический аудит архитектуры, потоков данных и границ доступа
+summary_en: Attack every design proposal adversarially first, then lock data flow,
+  request budget, access-control boundary, and keep/fix/remove list.
+applies: Stage 4 before coding any new component, data store, endpoint, sync pipeline,
+  ingestion layer, or integration.
+excludes: Pure Stage 1 outcome framing or minor cosmetic refactoring with unchanged
+  contracts.
+tags_ru:
+- проектирование
+- архитектура
+- критика
+- потоки данных
+- доступ
+- бюджет запросов
+- упрощение
+tags_en:
+- adversarial_design
+- architecture
+- data_flow
+- request_budget
+- access_control
+- keep_fix_remove
+- overengineering
+inputs:
+- name: design_proposal
+  materiality: required
+  question: What components, data flows, storage formats, and external calls are proposed?
+- name: consumer_and_trust_model
+  materiality: required
+  question: Who consumes the interface and what authorization or isolation boundaries
+    apply?
+steps:
+- id: adversarial_attack
+  action: Challenge the proposal with concrete failure modes, operational overhead,
+    security/access-control gaps, and simpler alternatives before endorsing any element.
+  condition: Design draft is ready for architectural review.
+- id: lock_flow_budget_and_deletions
+  action: Draw the end-to-end data flow with request/token budgets, native source-of-truth
+    metadata, explicit authz boundary, and a keep/fix/remove list deleting speculative
+    abstractions.
+  condition: Proposal survives adversarial critique.
+return_trigger: Proposal fails adversarial attack, lacks an access-control boundary
+  on shared data, or relies on unverified assumptions requiring Stage 2/3 evidence.
+checks:
+- criterion: Design explicitly answers why each component exists, documents data flow
+    and request/token budgets, defines access-control boundaries where shared data
+    is read, and lists deleted or avoided abstractions.
+  evidence: Written design contract with adversarial findings resolved and keep/fix/remove
+    table populated.
+bad_paths:
+- case: Design adds custom platform layers, speculative shims, or shared indexing
+    without an access-control boundary.
+  invariant: Reject design back to simplification until speculative abstractions are
+    removed and authz boundaries are defined.
+sources:
+- ref: RDD-BP-05
+  origin: RDD Architecture & Overengineering Gate (#1-#12)
